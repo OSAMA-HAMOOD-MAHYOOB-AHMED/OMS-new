@@ -70,13 +70,21 @@
       </div>
     </section>
 
-    <section v-if="offers.length" class="section" aria-labelledby="offersTitle">
+    <section v-if="products.length" class="section" aria-labelledby="offersTitle">
       <div class="sectionHead">
         <h2 id="offersTitle" class="sectionTitle"><AppIcon name="percent" :size="22" class="offerIcon" />{{ tp('Offers') }}</h2>
         <RouterLink class="more" :to="{ name: 'products', query: { offers: '1' } }">{{ t('common.viewAll') }}</RouterLink>
       </div>
-      <div class="grid">
+      <div v-if="offers.length" class="grid">
         <ProductCard v-for="p in offers" :key="p.productID" :product="p" />
+      </div>
+      <div v-else class="noOffers">
+        <span class="noOffersIcon"><AppIcon name="percent" :size="26" /></span>
+        <div class="noOffersText">
+          <strong>{{ tp('No offers right now') }}</strong>
+          <span>{{ tp('New offers are added here. Meanwhile, check our discount codes.') }}</span>
+        </div>
+        <RouterLink class="noOffersBtn" :to="{ name: 'vouchers' }">{{ tp('Vouchers') }}</RouterLink>
       </div>
     </section>
 
@@ -386,6 +394,50 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+.noOffers {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #e9d9b8;
+}
+.noOffersIcon {
+  width: 54px;
+  height: 54px;
+  border-radius: 27px;
+  background: rgba(212, 175, 105, 0.16);
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.noOffersText {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 200px;
+}
+.noOffersText strong {
+  color: #fff;
+  font-size: 17px;
+}
+.noOffersText span {
+  font-size: 14px;
+}
+.noOffersBtn {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
 }
 .sectionHead {
   display: flex;

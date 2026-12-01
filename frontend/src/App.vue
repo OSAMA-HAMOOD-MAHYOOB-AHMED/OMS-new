@@ -216,11 +216,21 @@
           <RouterLink
             v-if="showShopChrome"
             class="pill"
-            :class="{ on: route.name === 'products' || route.name === 'productDetails' }"
+            :class="{ on: (route.name === 'products' && route.query.offers !== '1') || route.name === 'productDetails' }"
             to="/products"
             @click="closeNav"
           >
             {{ t('shell.products') }}
+          </RouterLink>
+
+          <RouterLink
+            v-if="showShopChrome"
+            class="pill"
+            :class="{ on: route.name === 'products' && route.query.offers === '1' }"
+            :to="{ name: 'products', query: { offers: '1' } }"
+            @click="closeNav"
+          >
+            {{ tp('Offers') }}
           </RouterLink>
 
           <RouterLink v-if="showShopChrome" class="pill" :class="{ on: route.name === 'vouchers' }" to="/vouchers" @click="closeNav">

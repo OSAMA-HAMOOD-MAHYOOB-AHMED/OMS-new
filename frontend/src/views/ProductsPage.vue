@@ -82,7 +82,10 @@
       <p class="error">{{ error }}</p>
       <button class="retry" type="button" @click="load()">{{ t('common.retry') }}</button>
     </div>
-    <p v-else-if="!filtered.length" class="empty">{{ t('products.empty') }}</p>
+    <p v-else-if="!filtered.length" class="empty">
+      {{ offersOnly ? tp('No offers right now. New offers are added here. Meanwhile, check our discount codes.') : t('products.empty') }}
+      <RouterLink v-if="offersOnly" :to="{ name: 'vouchers' }">{{ tp('Vouchers') }}</RouterLink>
+    </p>
 
     <template v-else>
       <div class="resultsBar">

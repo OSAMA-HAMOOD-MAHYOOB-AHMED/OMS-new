@@ -304,7 +304,7 @@ export default function ProductsScreen({ navigation }) {
       ) : null}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
-        {hasOffers ? <Chip label={`% ${tp('Offers')}`} active={offersOnly} onPress={() => setOffersOnly((v) => !v)} /> : null}
+        <Chip label={`% ${tp('Offers')}`} active={offersOnly} onPress={() => setOffersOnly((v) => !v)} />
         <Chip label={t('home.inStockOnly')} active={inStockOnly} onPress={() => setInStockOnly((v) => !v)} />
         <Chip label={`\u200E★ 4+`} active={minRating === 4} onPress={() => setMinRating((r) => (r === 4 ? 0 : 4))} />
         {SORTS.map((s) => (
@@ -334,7 +334,18 @@ export default function ProductsScreen({ navigation }) {
         ListHeaderComponent={header}
         refreshing={refreshing}
         onRefresh={refresh}
-        ListEmptyComponent={!error ? <Empty icon="search" title={t('home.noResults')} message={t('home.noResultsHint')} /> : null}
+        ListEmptyComponent={
+          error ? null : offersOnly && !hasOffers ? (
+            <Empty
+              icon="pricetags-outline"
+              title="No offers right now"
+              message="New offers are added here. Meanwhile, check our discount codes."
+              action={isCustomer ? <Chip label={tp('Vouchers')} active onPress={() => navigation.navigate('Vouchers')} /> : null}
+            />
+          ) : (
+            <Empty icon="search" title={t('home.noResults')} message={t('home.noResultsHint')} />
+          )
+        }
         renderItem={({ item: p }) => (
           <ProductCard
             product={p}
