@@ -22,7 +22,7 @@ export function paymentMethodLabel(method) {
   return method || '—'
 }
 
-export const ORDER_STATUSES = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled']
+export const ORDER_STATUSES = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Return requested', 'Returned']
 
 export const SHIPPING = {
   carrier: 'FedEx',

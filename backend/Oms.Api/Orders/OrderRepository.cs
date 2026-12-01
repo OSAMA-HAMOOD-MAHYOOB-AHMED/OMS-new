@@ -231,7 +231,11 @@ public sealed class OrderRepository(IDbConnectionFactory db)
               o.orderStatus AS OrderStatus,
               o.paymentMethod AS PaymentMethod,
               o.paymentStatus AS PaymentStatus,
-              o.creditStatus AS CreditStatus
+              o.creditStatus AS CreditStatus,
+              o.statusupdatedat AS StatusUpdatedAt,
+              o.discount AS Discount,
+              o.cancelreason AS CancelReason,
+              o.returnreason AS ReturnReason
             FROM "Order" o
             WHERE o.email = @email
             ORDER BY o.orderDate DESC;
@@ -273,6 +277,11 @@ public sealed class OrderRepository(IDbConnectionFactory db)
             PaymentStatus = h.PaymentStatus,
             CreditStatus = h.CreditStatus,
             ShippingTrackingNumber = ShippingInfo.TrackingNumber(h.OrderID),
+            Discount = h.Discount,
+            CancelReason = h.CancelReason,
+            ReturnReason = h.ReturnReason,
+            CanCancel = ShopperRepository.CanCancel(h.OrderStatus),
+            CanReturn = ShopperRepository.CanReturn(h.OrderStatus, h.StatusUpdatedAt ?? h.OrderDate),
             Items = grouped.TryGetValue(h.OrderID, out var its) ? its : Array.Empty<OrderItemResponse>()
         }).ToList();
     }
@@ -286,7 +295,9 @@ public sealed class OrderRepository(IDbConnectionFactory db)
               totalPrice AS TotalPrice,
               orderStatus AS OrderStatus,
               paymentMethod AS PaymentMethod,
-              email AS Email
+              email AS Email,
+              cancelreason AS CancelReason,
+              returnreason AS ReturnReason
             FROM "Order"
             ORDER BY orderDate DESC
             LIMIT @limit;

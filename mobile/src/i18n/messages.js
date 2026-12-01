@@ -29,6 +29,7 @@ export const messages = {
       inStock: 'In stock',
       outOfStock: 'Out of stock',
       onlyLeft: 'Only {n} left',
+      sold: '{n} sold',
       available: '{n} available',
       add: 'Add',
       addToCart: 'Add to cart',
@@ -48,6 +49,8 @@ export const messages = {
       Shipped: 'Shipped',
       Delivered: 'Delivered',
       Cancelled: 'Cancelled',
+      'Return requested': 'Return requested',
+      Returned: 'Returned',
     },
     home: {
       welcome: 'Welcome',
@@ -138,6 +141,7 @@ export const messages = {
       inStock: 'متوفر',
       outOfStock: 'نفدت الكمية',
       onlyLeft: 'باقي {n} فقط',
+      sold: 'تم بيع {n}',
       available: '{n} قطعة متوفرة',
       add: 'أضف',
       addToCart: 'أضف للسلة',
@@ -157,6 +161,8 @@ export const messages = {
       Shipped: 'تم الشحن',
       Delivered: 'تم التوصيل',
       Cancelled: 'ملغي',
+      'Return requested': 'طلب إرجاع',
+      Returned: 'تم الإرجاع',
     },
     home: {
       welcome: 'أهلًا بك',

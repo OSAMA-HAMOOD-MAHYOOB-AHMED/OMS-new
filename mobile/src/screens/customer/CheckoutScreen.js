@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { api } from '../../api/client'
 import { useApi } from '../../api/useApi'
 import { Button, Card, Divider, ErrorBox, Input, Row, Screen, SectionTitle } from '../../components/ui'
 import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
+import { useShopper } from '../../context/ShopperContext'
 import { colors, fonts, radius } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
 import { SHIPPING } from '../../utils/format'
@@ -34,12 +35,23 @@ export default function CheckoutScreen({ navigation }) {
   const discount = coupon ? Math.round(total * coupon.percent) / 100 : 0
   const grandTotal = Math.max(0, total - discount)
 
-  async function applyCoupon() {
+  // A voucher picked on the vouchers screen is applied here.
+  const { pendingCode, setPendingCode } = useShopper()
+  useEffect(() => {
+    if (!pendingCode || coupon) return
+    setCodeInput(pendingCode)
+    setPendingCode('')
+    applyCoupon(pendingCode)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingCode])
+
+  async function applyCoupon(given) {
     setCouponError(null)
-    if (!codeInput.trim()) return
+    const code = (typeof given === 'string' ? given : codeInput).trim()
+    if (!code) return
     setChecking(true)
     try {
-      const res = await api.post('/api/coupons/check', { code: codeInput.trim(), subtotal: total })
+      const res = await api.post('/api/coupons/check', { code, subtotal: total })
       setCoupon({ code: res.data.code, percent: res.data.percent })
       setCodeInput('')
     } catch (e) {

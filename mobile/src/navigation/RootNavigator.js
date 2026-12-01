@@ -21,6 +21,9 @@ import MyOrdersScreen from '../screens/customer/MyOrdersScreen'
 import OrderConfirmationScreen from '../screens/customer/OrderConfirmationScreen'
 import ProductDetailsScreen from '../screens/customer/ProductDetailsScreen'
 import ProductsScreen from '../screens/customer/ProductsScreen'
+import FavouritesScreen from '../screens/customer/FavouritesScreen'
+import NotificationsScreen from '../screens/customer/NotificationsScreen'
+import VouchersScreen from '../screens/customer/VouchersScreen'
 
 import InvoiceScreen from '../screens/common/InvoiceScreen'
 import ProfileScreen from '../screens/common/ProfileScreen'
@@ -111,6 +114,9 @@ function CustomerStack() {
       />
       <Stack.Screen name="Invoice" component={InvoiceScreen} options={{ title: t('titles.invoice') }} />
       <Stack.Screen name="Chat" component={ChatScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Favourites" component={FavouritesScreen} options={{ title: tp('My favourites') }} />
+      <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: tp('Notifications') }} />
+      <Stack.Screen name="Vouchers" component={VouchersScreen} options={{ title: tp('Vouchers') }} />
     </Stack.Navigator>
   )
 }

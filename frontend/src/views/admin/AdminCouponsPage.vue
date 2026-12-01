@@ -30,6 +30,10 @@
           <input v-model="form.active" type="checkbox" />
           {{ tp('Active') }}
         </label>
+        <label class="check">
+          <input v-model="form.isPublic" type="checkbox" />
+          {{ tp('Show on the vouchers page') }}
+        </label>
       </div>
       <p v-if="error" class="msg error" role="alert">{{ tp(error) }}</p>
       <p v-if="ok" class="msg ok" role="status">{{ tp(ok) }}</p>
@@ -52,6 +56,7 @@
               <th>{{ tp('Expires') }}</th>
               <th>{{ tp('Used') }}</th>
               <th>{{ tp('Status') }}</th>
+              <th>{{ tp('Vouchers page') }}</th>
               <th />
             </tr>
           </thead>
@@ -65,6 +70,7 @@
               <td>
                 <span class="pill" :class="state(c).cls">{{ tp(state(c).label) }}</span>
               </td>
+              <td>{{ c.isPublic ? tp('Shown') : '—' }}</td>
               <td class="rowActions">
                 <button class="linkBtn" type="button" @click="edit(c)">{{ tp('Edit') }}</button>
                 <button class="linkBtn danger" type="button" @click="remove(c)">{{ tp('Delete') }}</button>
@@ -91,7 +97,7 @@ const saving = ref(false)
 const error = ref(null)
 const ok = ref(null)
 const editing = ref(false)
-const empty = () => ({ code: '', percent: 10, minSubtotal: 0, expiresAt: '', active: true })
+const empty = () => ({ code: '', percent: 10, minSubtotal: 0, expiresAt: '', active: true, isPublic: false })
 const form = reactive(empty())
 
 function day(iso) {
@@ -128,6 +134,7 @@ function edit(c) {
     minSubtotal: Number(c.minSubtotal),
     expiresAt: c.expiresAt ? c.expiresAt.slice(0, 10) : '',
     active: c.active,
+    isPublic: !!c.isPublic,
   })
   ok.value = null
   error.value = null
@@ -146,6 +153,7 @@ async function save() {
       // End of the chosen day.
       expiresAt: form.expiresAt ? new Date(`${form.expiresAt}T23:59:59`).toISOString() : null,
       active: form.active,
+      isPublic: form.isPublic,
     })
     ok.value = 'Discount code saved.'
     reset()

@@ -9,7 +9,7 @@ namespace Oms.Api.Admin;
 [ApiController]
 [Route("api/admin")]
 [Authorize(Roles = UserRole.Admin)]
-public sealed class AdminController(AdminRepository admin, DashboardRepository dashboards, ProductImageRepository images, CategoryRepository categories) : ControllerBase
+public sealed class AdminController(AdminRepository admin, DashboardRepository dashboards, ProductImageRepository images, CategoryRepository categories, Oms.Api.Orders.ShopperRepository shop) : ControllerBase
 {
     [HttpGet("dashboard")]
     public async Task<ActionResult<SalesDashboardResponse>> Dashboard()
@@ -135,8 +135,10 @@ public sealed class AdminController(AdminRepository admin, DashboardRepository d
         if (string.IsNullOrWhiteSpace(req.Status) || !OrderStatus.Valid.Contains(req.Status))
             return BadRequest($"Invalid status. Valid values: {string.Join(", ", OrderStatus.Valid)}");
 
-        var found = await admin.UpdateOrderStatus(orderID, req.Status);
-        if (!found) return NotFound("Order not found.");
+        // Use the canonical spelling, notify the customer, and restock if the order is cancelled.
+        var status = OrderStatus.Valid.First(s => string.Equals(s, req.Status, StringComparison.OrdinalIgnoreCase));
+        var changed = await shop.SetStatus(orderID, status);
+        if (changed is null) return NotFound("Order not found.");
         return NoContent();
     }
 

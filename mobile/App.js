@@ -17,6 +17,7 @@ import { AppState, View } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AuthProvider } from './src/context/AuthContext'
 import { CartProvider } from './src/context/CartContext'
+import { ShopperProvider } from './src/context/ShopperContext'
 import { CurrencyProvider } from './src/context/CurrencyContext'
 import { LanguageProvider, useI18n } from './src/i18n'
 import RootNavigator from './src/navigation/RootNavigator'
@@ -117,7 +118,9 @@ export default function App() {
           <AuthProvider>
             <CurrencyProvider>
               <CartProvider>
-                <Navigation />
+                <ShopperProvider>
+                  <Navigation />
+                </ShopperProvider>
               </CartProvider>
             </CurrencyProvider>
           </AuthProvider>

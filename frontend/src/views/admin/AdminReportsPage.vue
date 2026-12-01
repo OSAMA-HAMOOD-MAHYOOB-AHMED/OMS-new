@@ -142,13 +142,15 @@ const daily = ref([])
 const breakdown = ref([])
 
 // The order lifecycle used everywhere in the system.
-const STATUSES = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled']
+const STATUSES = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Return requested', 'Returned']
 const STATUS_COLORS = {
   Placed: '#8a8273',
   Processing: '#b45309',
   Shipped: '#b8914f',
   Delivered: '#1f7a4d',
   Cancelled: '#9a2a16',
+  'Return requested': '#c2410c',
+  Returned: '#57514a',
 }
 
 function dayKey(day) {
@@ -182,6 +184,8 @@ const totals = computed(() => {
 
 function normalizeStatus(raw) {
   const s = String(raw || '').toLowerCase()
+  if (s.includes('return requested')) return 'Return requested'
+  if (s.includes('return')) return 'Returned'
   if (s.includes('cancel')) return 'Cancelled'
   if (s.includes('deliver') || s.includes('complete')) return 'Delivered'
   if (s.includes('ship')) return 'Shipped'

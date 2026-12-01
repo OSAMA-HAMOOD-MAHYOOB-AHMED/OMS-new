@@ -51,6 +51,12 @@
               >
                 <option v-for="s in ORDER_STATUSES" :key="s" :value="s">{{ tp(s) }}</option>
               </select>
+              <div v-if="o.returnReason && o.orderStatus.startsWith('Return')" class="reason" dir="auto">
+                {{ tp('Return reason') }}: {{ tp(o.returnReason) }}
+              </div>
+              <div v-else-if="o.cancelReason && o.orderStatus === 'Cancelled'" class="reason" dir="auto">
+                {{ tp('Cancel reason') }}: {{ tp(o.cancelReason) }}
+              </div>
             </td>
             <td>
               <div class="shipLine">{{ SHIPPING.service }}</div>
@@ -73,7 +79,7 @@ import { useCurrency } from '../../composables/useCurrency'
 
 const { tp } = useI18n()
 
-const ORDER_STATUSES = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled']
+const ORDER_STATUSES = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Return requested', 'Returned']
 
 const { format } = useCurrency()
 const orders = ref([])
@@ -131,6 +137,7 @@ function statusClass(status) {
   if (status === 'Shipped') return 'statusShipped'
   if (status === 'Delivered') return 'statusDelivered'
   if (status === 'Cancelled') return 'statusCancelled'
+  if (status === 'Return requested' || status === 'Returned') return 'statusReturn'
   return ''
 }
 
@@ -300,6 +307,8 @@ tbody td {
 .statusShipped   { color: #5b21b6; background: #f5f3ff; border-color: #ddd6fe; }
 .statusDelivered { color: #065f46; background: #ecfdf5; border-color: #a7f3d0; }
 .statusCancelled { color: #991b1b; background: #fef2f2; border-color: #fecaca; }
+.statusReturn    { color: #9a3412; background: #fff7ed; border-color: #fed7aa; }
+.reason { margin-top: 6px; max-width: 220px; font-size: 12px; color: var(--text); line-height: 1.5; }
 
 .btnGhost {
   border: 1px solid var(--border);

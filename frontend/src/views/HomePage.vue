@@ -90,6 +90,16 @@
       </div>
     </section>
 
+    <section v-if="recentlyViewed.length" class="section" aria-labelledby="recentTitle">
+      <div class="sectionHead">
+        <h2 id="recentTitle" class="sectionTitle"><AppIcon name="history" :size="22" class="offerIcon" />{{ tp('Recently viewed') }}</h2>
+        <RouterLink v-if="auth.token && auth.role === 'Customer'" class="more" to="/favourites">{{ tp('My favourites') }}</RouterLink>
+      </div>
+      <div class="grid">
+        <ProductCard v-for="p in recentlyViewed" :key="p.productID" :product="p" />
+      </div>
+    </section>
+
     <section v-for="row in categoryRows" :key="row.name" class="section" :aria-label="categoryLabel(row.name)">
       <div class="sectionHead">
         <h2 class="sectionTitle">{{ categoryLabel(row.name) }}</h2>
@@ -131,6 +141,7 @@ import { loadSettings, localized } from '../stores/settings'
 import { useI18n } from '../i18n'
 import AppIcon from '../components/AppIcon.vue'
 import ProductCard from '../components/ProductCard.vue'
+import { recentIds } from '../utils/recent'
 import { loadCategories, shopCategories } from '../stores/categories'
 
 const { t, tp, isRtl, categoryLabel, categoryIcon } = useI18n()
@@ -165,6 +176,12 @@ const featured = computed(() => {
 })
 
 // ----- Offers and category rows -----
+// Products this visitor opened lately (stored in the browser).
+const recentlyViewed = computed(() => {
+  const byId = new Map(products.value.map((p) => [p.productID, p]))
+  return recentIds.value.map((id) => byId.get(id)).filter(Boolean).slice(0, 4)
+})
+
 const offers = computed(() =>
   products.value
     .filter((p) => isOnSale(p) && Number(p.stockLevel) > 0)

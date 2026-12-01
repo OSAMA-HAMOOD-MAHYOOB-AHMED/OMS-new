@@ -8,6 +8,8 @@ import { Chip, Empty, ErrorBox, Loading } from '../../components/ui'
 import { ROLES, useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
+import { useShopper } from '../../context/ShopperContext'
+import FavButton from '../../components/FavButton'
 import { categoryGroup, tp, useI18n } from '../../i18n'
 import { discountPercent, isOnSale } from '../../utils/pricing'
 import { colors, fonts, radius } from '../../theme'
@@ -38,7 +40,7 @@ export function Stars({ rating, count, size = 12 }) {
   )
 }
 
-function ProductCard({ product: p, onOpen, onAdd, canBuy }) {
+export function ProductCard({ product: p, onOpen, onAdd, canBuy }) {
   const { t, categoryLabel, textAlign } = useI18n()
   const { format } = useCurrency()
   const [justAdded, setJustAdded] = useState(false)
@@ -51,7 +53,7 @@ function ProductCard({ product: p, onOpen, onAdd, canBuy }) {
       <View>
         <Image source={productImageSource(p)} style={styles.image} resizeMode="cover" />
         {out || low ? (
-          <View style={[styles.flag, out && { backgroundColor: '#EEEBE5' }]}>
+          <View style={[styles.flag, sale && { top: 36 }, out && { backgroundColor: '#EEEBE5' }]}>
             <Text style={[styles.flagText, out && { color: '#57514A' }]}>
               {out ? tp('Sold out') : t('common.onlyLeft', { n: p.stockLevel })}
             </Text>
@@ -62,13 +64,23 @@ function ProductCard({ product: p, onOpen, onAdd, canBuy }) {
             <Text style={styles.saleText}>{`\u200E-${discountPercent(p)}%`}</Text>
           </View>
         ) : null}
+        <FavButton productID={p.productID} style={styles.fav} />
       </View>
       <View style={styles.cardBody}>
         <Text style={[styles.cat, { textAlign }]}>{categoryLabel(p.category)}</Text>
         <Text style={[styles.name, { textAlign }]} numberOfLines={2}>
           {p.name}
         </Text>
-        {p.reviewCount ? <Stars rating={p.rating} count={p.reviewCount} /> : null}
+        {p.reviewCount || p.soldCount > 0 ? (
+          <View style={styles.metaRow}>
+            {p.reviewCount ? <Stars rating={p.rating} count={p.reviewCount} /> : null}
+            {p.soldCount > 0 ? (
+              <Text style={styles.sold} numberOfLines={1}>
+                {t('common.sold', { n: p.soldCount })}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
         <View style={styles.cardBottom}>
           <View style={{ flexShrink: 1 }}>
             <Text style={styles.price}>{format(p.price)}</Text>
@@ -103,6 +115,7 @@ export default function ProductsScreen({ navigation }) {
   const isCustomer = role === ROLES.Customer
   const { add } = useCart()
   const { t, textAlign, inputAlign, categoryLabel } = useI18n()
+  const { format } = useCurrency()
   const { data: catData } = useCategories()
   const cats = (catData || []).filter((c) => c.productCount > 0)
   const { data, error, loading, refreshing, refresh, reload } = useApi('/api/products', { initial: [] })
@@ -112,6 +125,10 @@ export default function ProductsScreen({ navigation }) {
   const [sort, setSort] = useState('featured')
   const [inStockOnly, setInStockOnly] = useState(false)
   const [offersOnly, setOffersOnly] = useState(false)
+  const [minRating, setMinRating] = useState(0)
+  const [searchFocused, setSearchFocused] = useState(false)
+  const shopper = useShopper()
+  const { favouriteIds, unread, recentIds, recentSearches, addSearch, clearSearches } = shopper
 
   const products = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -119,6 +136,7 @@ export default function ProductsScreen({ navigation }) {
       if (cat !== 'all' && p.category !== cat) return false
       if (inStockOnly && p.stockLevel <= 0) return false
       if (offersOnly && !isOnSale(p)) return false
+      if (minRating && (Number(p.rating) || 0) < minRating) return false
       if (q && !`${p.name} ${p.category} ${p.productID} ${categoryLabel(p.category)}`.toLowerCase().includes(q)) return false
       return true
     })
@@ -131,8 +149,16 @@ export default function ProductsScreen({ navigation }) {
     if (sort === 'rating')
       list = [...list].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.reviewCount || 0) - (a.reviewCount || 0))
     return list
-  }, [data, query, cat, sort, inStockOnly, offersOnly, categoryLabel])
+  }, [data, query, cat, sort, inStockOnly, offersOnly, minRating, categoryLabel])
   const hasOffers = (data || []).some(isOnSale)
+  const recent = useMemo(() => {
+    const byId = new Map((data || []).map((p) => [p.productID, p]))
+    return recentIds.map((id) => byId.get(id)).filter(Boolean).slice(0, 10)
+  }, [data, recentIds])
+  const openProduct = (p) => {
+    if (query.trim()) addSearch(query)
+    navigation.navigate('ProductDetails', { productID: p.productID, product: p })
+  }
 
   if (loading) return <Loading label={t('home.loadingProducts')} />
 
@@ -146,6 +172,38 @@ export default function ProductsScreen({ navigation }) {
             <Text style={[styles.brand, { textAlign }]}>{t('home.offerTag')}</Text>
           </View>
         </View>
+        {isCustomer ? (
+          <View style={styles.topIcons}>
+            <Pressable
+              onPress={() => navigation.navigate('Favourites')}
+              style={styles.topIcon}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel={tp('My favourites')}
+            >
+              <Ionicons name="heart-outline" size={22} color={colors.ink} />
+              {favouriteIds.length ? (
+                <View style={styles.topBadge}>
+                  <Text style={styles.topBadgeText}>{favouriteIds.length}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+            <Pressable
+              onPress={() => navigation.navigate('Notifications')}
+              style={styles.topIcon}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel={tp('Notifications')}
+            >
+              <Ionicons name="notifications-outline" size={22} color={colors.ink} />
+              {unread ? (
+                <View style={[styles.topBadge, { backgroundColor: colors.danger }]}>
+                  <Text style={[styles.topBadgeText, { color: '#fff' }]}>{unread > 9 ? '9+' : unread}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.search}>
@@ -157,6 +215,9 @@ export default function ProductsScreen({ navigation }) {
           placeholderTextColor={colors.muted}
           style={[styles.searchInput, { textAlign: inputAlign }]}
           returnKeyType="search"
+          onFocus={() => setSearchFocused(true)}
+          onBlur={() => setSearchFocused(false)}
+          onSubmitEditing={() => addSearch(query)}
         />
         {query ? (
           <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityLabel="Clear search">
@@ -164,6 +225,27 @@ export default function ProductsScreen({ navigation }) {
           </Pressable>
         ) : null}
       </View>
+
+      {searchFocused && !query && recentSearches.length ? (
+        <View style={styles.recentSearch}>
+          <View style={styles.recentHead}>
+            <Text style={styles.recentTitle}>{tp('Recent searches')}</Text>
+            <Pressable onPress={clearSearches} hitSlop={8}>
+              <Text style={styles.recentClear}>{tp('Clear')}</Text>
+            </Pressable>
+          </View>
+          <View style={styles.recentChips}>
+            {recentSearches.map((s) => (
+              <Pressable key={s} onPress={() => setQuery(s)} style={styles.recentChip}>
+                <Ionicons name="time-outline" size={13} color={colors.muted} />
+                <Text style={styles.recentChipText} numberOfLines={1}>
+                  {s}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
 
       {!query && cat === 'all' ? (
         <View style={styles.banner}>
@@ -204,9 +286,27 @@ export default function ProductsScreen({ navigation }) {
         })}
       </ScrollView>
 
+      {!query && cat === 'all' && recent.length ? (
+        <View style={{ marginBottom: 16 }}>
+          <Text style={[styles.sectionTitle, { textAlign, marginBottom: 10 }]}>{tp('Recently viewed')}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+            {recent.map((p) => (
+              <Pressable key={p.productID} onPress={() => openProduct(p)} style={styles.recentCard}>
+                <Image source={productImageSource(p)} style={styles.recentImg} resizeMode="cover" />
+                <Text style={styles.recentName} numberOfLines={1}>
+                  {p.name}
+                </Text>
+                <Text style={styles.recentPrice}>{format(p.price)}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
         {hasOffers ? <Chip label={`% ${tp('Offers')}`} active={offersOnly} onPress={() => setOffersOnly((v) => !v)} /> : null}
         <Chip label={t('home.inStockOnly')} active={inStockOnly} onPress={() => setInStockOnly((v) => !v)} />
+        <Chip label={`\u200E★ 4+`} active={minRating === 4} onPress={() => setMinRating((r) => (r === 4 ? 0 : 4))} />
         {SORTS.map((s) => (
           <Chip key={s} label={sortLabel(s, t)} active={sort === s} onPress={() => setSort(s)} />
         ))}
@@ -239,7 +339,7 @@ export default function ProductsScreen({ navigation }) {
           <ProductCard
             product={p}
             canBuy={isCustomer}
-            onOpen={() => navigation.navigate('ProductDetails', { productID: p.productID, product: p })}
+            onOpen={() => openProduct(p)}
             onAdd={() => add(p, 1)}
           />
         )}
@@ -278,6 +378,37 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
   },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
+  topIcons: { flexDirection: 'row', gap: 4 },
+  topIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  topBadge: {
+    position: 'absolute',
+    top: -3,
+    end: -3,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    backgroundColor: colors.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.bg,
+  },
+  topBadgeText: { fontSize: 10, fontFamily: fonts.bold, color: colors.ink },
+  fav: { position: 'absolute', top: 8, end: 8 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 2 },
+  sold: { fontSize: 11, fontFamily: fonts.regular, color: colors.muted },
+  recentSearch: { backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: 12, marginTop: -6, marginBottom: 14 },
+  recentHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  recentTitle: { fontFamily: fonts.semibold, fontSize: 13, color: colors.textSoft },
+  recentClear: { fontFamily: fonts.semibold, fontSize: 13, color: colors.goldText },
+  recentChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  recentChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.sand2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, maxWidth: '100%' },
+  recentChipText: { fontFamily: fonts.regular, fontSize: 13, color: colors.text },
+  recentCard: { width: 112, backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', paddingBottom: 8 },
+  recentImg: { width: '100%', height: 90, backgroundColor: colors.sand2 },
+  recentName: { fontFamily: fonts.medium, fontSize: 11, color: colors.text, paddingHorizontal: 8, marginTop: 6, textAlign: 'left' },
+  recentPrice: { fontFamily: fonts.bold, fontSize: 12, color: colors.text, paddingHorizontal: 8, marginTop: 2, textAlign: 'left' },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logo: { width: 46, height: 46, borderRadius: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border },
   welcome: { fontSize: 12, fontFamily: fonts.regular, color: colors.textSoft },
@@ -349,7 +480,7 @@ const styles = StyleSheet.create({
   saleBadge: {
     position: 'absolute',
     top: 8,
-    end: 8,
+    start: 8,
     backgroundColor: colors.danger,
     borderRadius: 999,
     paddingHorizontal: 8,

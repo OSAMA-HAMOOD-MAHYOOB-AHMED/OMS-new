@@ -41,6 +41,13 @@ public sealed class OrderResponse
     public string ShippingCostLabel { get; init; } = ShippingInfo.CostLabel;
     public string ShippingEstimatedDelivery { get; init; } = ShippingInfo.EstimatedDelivery;
     public string ShippingTrackingNumber { get; init; } = "";
+    public decimal Discount { get; init; }
+    public string? CancelReason { get; init; }
+    public string? ReturnReason { get; init; }
+    /// <summary>The customer can still cancel (it hasn't shipped).</summary>
+    public bool CanCancel { get; init; }
+    /// <summary>Delivered within the return window.</summary>
+    public bool CanReturn { get; init; }
     public required IReadOnlyList<OrderItemResponse> Items { get; init; }
 }
 
@@ -53,5 +60,9 @@ internal sealed class OrderHeaderRow
     public required string PaymentMethod { get; init; }
     public string? PaymentStatus { get; init; }
     public string? CreditStatus { get; init; }
+    public DateTime? StatusUpdatedAt { get; init; }
+    public decimal Discount { get; init; }
+    public string? CancelReason { get; init; }
+    public string? ReturnReason { get; init; }
 }
 

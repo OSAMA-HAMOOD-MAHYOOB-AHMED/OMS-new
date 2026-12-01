@@ -2,10 +2,11 @@
   <article class="card">
     <RouterLink class="media" :to="{ name: 'productDetails', params: { id: product.productID } }" :aria-label="product.name">
       <img :src="productImageUrl(product)" :alt="product.name" loading="lazy" />
-      <span v-if="sale" class="sale" dir="ltr">-{{ off }}%</span>
-      <span v-if="product.stockLevel <= 0" class="flag out">{{ tp('Sold out') }}</span>
-      <span v-else-if="product.stockLevel <= lowStock" class="flag low">{{ t('common.onlyLeft', { n: product.stockLevel }) }}</span>
+      <span v-if="sale" class="sale"><bdi dir="ltr">-{{ off }}%</bdi></span>
+      <span v-if="product.stockLevel <= 0" class="flag out" :class="{ under: sale }">{{ tp('Sold out') }}</span>
+      <span v-else-if="product.stockLevel <= lowStock" class="flag low" :class="{ under: sale }">{{ t('common.onlyLeft', { n: product.stockLevel }) }}</span>
     </RouterLink>
+    <FavButton class="favPos" :product-id="product.productID" :size="19" />
     <button class="quick" type="button" :aria-label="`${tp('Quick view')}: ${product.name}`" @click="quick = true">
       <AppIcon name="eye" :size="18" />
       <span>{{ tp('Quick view') }}</span>
@@ -14,8 +15,11 @@
     <div class="body">
       <span class="cat">{{ categoryLabel(product.category) }}</span>
       <RouterLink class="name" :to="{ name: 'productDetails', params: { id: product.productID } }" dir="auto">{{ product.name }}</RouterLink>
-      <StarRating v-if="product.reviewCount" :value="product.rating" :count="product.reviewCount" show-count />
-      <span v-else-if="product.stockLevel > 0" class="stock"><span class="dot" />{{ t('common.inStock') }}</span>
+      <div class="meta">
+        <StarRating v-if="product.reviewCount" :value="product.rating" :count="product.reviewCount" show-count />
+        <span v-else-if="product.stockLevel > 0" class="stock"><span class="dot" />{{ t('common.inStock') }}</span>
+        <span v-if="product.soldCount > 0" class="sold">{{ t('common.sold', { n: product.soldCount }) }}</span>
+      </div>
       <div class="bottom">
         <span class="prices" dir="ltr">
           <span class="price">{{ format(product.price) }}</span>
@@ -42,6 +46,7 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 import QuickView from './QuickView.vue'
+import FavButton from './FavButton.vue'
 import StarRating from './StarRating.vue'
 import { discountPercent, isOnSale } from '../utils/pricing'
 import { productImageUrl } from '../utils/images'
@@ -108,14 +113,33 @@ function add() {
   height: 100%;
   object-fit: cover;
 }
+.favPos {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  z-index: 1;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.sold {
+  font-size: 12px;
+  color: var(--muted);
+}
 .flag {
   position: absolute;
   top: 12px;
-  inset-inline-end: 12px;
+  inset-inline-start: 12px;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
+}
+.flag.under {
+  top: 44px;
 }
 .flag.low {
   background: #fcebe7;

@@ -77,13 +77,79 @@
             </span>
           </RouterLink>
 
-          <form v-if="showShopChrome" class="search" role="search" @submit.prevent="submitSearch">
-            <label class="srOnly" for="siteSearch">{{ t('shell.searchLabel') }}</label>
-            <input id="siteSearch" v-model.trim="searchText" type="search" :placeholder="t('shell.searchPlaceholder')" />
-            <button type="submit" class="searchBtn" :aria-label="t('shell.search')">
-              <AppIcon name="search" />
-            </button>
-          </form>
+          <div v-if="showShopChrome" class="searchWrap">
+            <form class="search" role="search" @submit.prevent="submitSearch">
+              <label class="srOnly" for="siteSearch">{{ t('shell.searchLabel') }}</label>
+              <input
+                id="siteSearch"
+                ref="searchInput"
+                v-model.trim="searchText"
+                type="search"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="searchSuggest"
+                :aria-expanded="suggestOpen ? 'true' : 'false'"
+                :aria-activedescendant="activeSuggest >= 0 ? `sugg-${activeSuggest}` : undefined"
+                :placeholder="t('shell.searchPlaceholder')"
+                @focus="openSuggest"
+                @click="openSuggest"
+                @blur="suggestOpen = false"
+                @keydown="onSearchKey"
+              />
+              <button type="submit" class="searchBtn" :aria-label="t('shell.search')">
+                <AppIcon name="search" />
+              </button>
+            </form>
+
+            <!-- Suggestions while typing; recent searches and categories before typing. -->
+            <div v-if="suggestOpen" id="searchSuggest" class="suggest" role="listbox" :aria-label="tp('Search suggestions')">
+              <template v-if="!searchText">
+                <template v-if="recentSearches.length">
+                  <div class="suggHead">
+                    <span><AppIcon name="history" :size="16" />{{ tp('Recent searches') }}</span>
+                    <button type="button" class="suggClear" @mousedown.prevent="clearSearches">{{ tp('Clear') }}</button>
+                  </div>
+                  <div class="suggChips">
+                    <button v-for="s in recentSearches" :key="s" type="button" class="suggChip" dir="auto" @mousedown.prevent="pickText(s)">{{ s }}</button>
+                  </div>
+                </template>
+                <div class="suggHead">
+                  <span><AppIcon name="grid" :size="16" />{{ tp('Shop by category') }}</span>
+                </div>
+                <div class="suggChips">
+                  <button v-for="c in shopCats" :key="c.name" type="button" class="suggChip" @mousedown.prevent="pickCategory(c.name)">
+                    {{ categoryLabel(c.name) }}
+                  </button>
+                </div>
+              </template>
+              <template v-else>
+                <button
+                  v-for="(p, i) in suggestions"
+                  :id="`sugg-${i}`"
+                  :key="p.productID"
+                  type="button"
+                  role="option"
+                  class="suggItem"
+                  :class="{ on: i === activeSuggest }"
+                  :aria-selected="i === activeSuggest ? 'true' : 'false'"
+                  @mousedown.prevent="pickProduct(p)"
+                >
+                  <img :src="productImageUrl(p)" alt="" loading="lazy" />
+                  <span class="suggText">
+                    <span class="suggName" dir="auto">{{ p.name }}</span>
+                    <span class="suggCat">{{ categoryLabel(p.category) }}</span>
+                  </span>
+                  <span class="suggPrice" dir="ltr">{{ formatSar(p.price) }}</span>
+                </button>
+                <p v-if="!suggestions.length" class="suggNone">{{ tp('No matching products') }}</p>
+                <button type="button" class="suggAll" @mousedown.prevent="submitSearch">
+                  <AppIcon name="search" :size="16" />
+                  <span>{{ tp('See all results for') }} “<bdi>{{ searchText }}</bdi>”</span>
+                </button>
+              </template>
+            </div>
+          </div>
 
           <div class="actions">
             <button class="ghostLink" type="button" :aria-label="t('shell.switchLanguage')" @click="toggleLocale">
@@ -100,6 +166,14 @@
             </template>
 
             <template v-else>
+              <RouterLink v-if="role === 'Customer'" class="iconLink hidePhone" to="/favourites" :aria-label="tp('My favourites')" :title="tp('My favourites')">
+                <AppIcon name="heart" />
+                <span v-if="favouriteIds.length" class="countBadge">{{ favouriteIds.length }}</span>
+              </RouterLink>
+              <RouterLink v-if="role === 'Customer'" class="iconLink" to="/notifications" :aria-label="tp('Notifications')" :title="tp('Notifications')">
+                <AppIcon name="bell" />
+                <span v-if="unreadCount" class="countBadge alert">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+              </RouterLink>
               <RouterLink v-if="role === 'Customer'" class="ghostLink" to="/profile" :aria-label="t('shell.account')">
                 <AppIcon name="user" />
                 <span class="hideSm">{{ t('shell.account') }}</span>
@@ -149,8 +223,13 @@
             {{ t('shell.products') }}
           </RouterLink>
 
+          <RouterLink v-if="showShopChrome" class="pill" :class="{ on: route.name === 'vouchers' }" to="/vouchers" @click="closeNav">
+            {{ tp('Vouchers') }}
+          </RouterLink>
+
           <template v-if="isAuthed && role === 'Customer'">
             <RouterLink class="pill" to="/customer/orders" @click="closeNav">{{ t('shell.orders') }}</RouterLink>
+            <RouterLink class="pill" :class="{ on: route.name === 'favourites' }" to="/favourites" @click="closeNav">{{ tp('My favourites') }}</RouterLink>
           </template>
 
           <template v-else-if="isAuthed && role === 'Retail Salesperson'">
@@ -200,6 +279,8 @@
           <span class="footerHead">{{ t('shell.footerAccount') }}</span>
           <template v-if="isAuthed && role === 'Customer'">
             <RouterLink to="/customer/orders">{{ t('shell.orders') }}</RouterLink>
+            <RouterLink to="/favourites">{{ tp('My favourites') }}</RouterLink>
+            <RouterLink to="/notifications">{{ tp('Notifications') }}</RouterLink>
             <RouterLink to="/cart">{{ t('shell.cart') }}</RouterLink>
             <RouterLink to="/profile">{{ t('shell.profile') }}</RouterLink>
           </template>
@@ -212,6 +293,7 @@
         <nav class="footerCol" :aria-label="tp('Help')">
           <span class="footerHead">{{ tp('Help') }}</span>
           <RouterLink :to="{ name: 'products', query: { offers: '1' } }">{{ tp('Offers') }}</RouterLink>
+          <RouterLink :to="{ name: 'vouchers' }">{{ tp('Vouchers') }}</RouterLink>
           <RouterLink :to="{ name: 'contact' }">{{ tp('Contact us') }}</RouterLink>
           <RouterLink :to="{ name: 'privacy' }">{{ tp('Privacy policy') }}</RouterLink>
           <a v-if="whatsappLink" :href="whatsappLink" target="_blank" rel="noopener">WhatsApp</a>
@@ -268,7 +350,11 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth'
 import { useCartStore } from './stores/cart'
-import { siteLogoUrl } from './utils/images'
+import { productImageUrl, siteLogoUrl } from './utils/images'
+import { formatSar } from './composables/useCurrency'
+import { catalog, loadCatalog } from './stores/catalog'
+import { favouriteIds, startShopper, stopShopper, unreadCount } from './stores/shopper'
+import { addSearch, clearSearches, recentSearches } from './utils/recent'
 import { useI18n } from './i18n'
 import { loadCategories, shopCategories } from './stores/categories'
 import { loadSettings, localized, whatsappLink } from './stores/settings'
@@ -338,8 +424,79 @@ function isActive(name) {
 
 function submitSearch() {
   const q = searchText.value
+  addSearch(q)
+  suggestOpen.value = false
+  searchInput.value?.blur()
   router.push({ name: 'products', query: q ? { q } : {} }).catch(() => {})
 }
+
+// ----- Search suggestions -----
+const searchInput = ref(null)
+const suggestOpen = ref(false)
+const activeSuggest = ref(-1)
+
+function openSuggest() {
+  suggestOpen.value = true
+  loadCatalog()
+}
+
+const suggestions = computed(() => {
+  const words = searchText.value.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  return catalog.value
+    .filter((p) => {
+      const hay = `${p.name} ${p.category} ${categoryLabel(p.category)} ${p.productID}`.toLowerCase()
+      return words.every((w) => hay.includes(w))
+    })
+    .sort((a, b) => Number(b.stockLevel > 0) - Number(a.stockLevel > 0) || (b.soldCount || 0) - (a.soldCount || 0))
+    .slice(0, 6)
+})
+watch(searchText, () => {
+  activeSuggest.value = -1
+  if (document.activeElement === searchInput.value) suggestOpen.value = true
+})
+
+function onSearchKey(e) {
+  if (e.key === 'Escape') {
+    suggestOpen.value = false
+    return
+  }
+  const n = suggestions.value.length
+  if (!n || !suggestOpen.value) return
+  if (e.key === 'ArrowDown') {
+    e.preventDefault()
+    activeSuggest.value = (activeSuggest.value + 1) % n
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault()
+    activeSuggest.value = activeSuggest.value <= 0 ? n - 1 : activeSuggest.value - 1
+  } else if (e.key === 'Enter' && activeSuggest.value >= 0) {
+    e.preventDefault()
+    pickProduct(suggestions.value[activeSuggest.value])
+  }
+}
+
+function pickProduct(p) {
+  addSearch(searchText.value)
+  suggestOpen.value = false
+  searchInput.value?.blur()
+  router.push({ name: 'productDetails', params: { id: p.productID } }).catch(() => {})
+}
+function pickText(s) {
+  searchText.value = s
+  submitSearch()
+}
+function pickCategory(name) {
+  suggestOpen.value = false
+  searchInput.value?.blur()
+  router.push({ name: 'products', query: { cat: name } }).catch(() => {})
+}
+
+// Favourites and notifications belong to the signed-in customer.
+watch(
+  () => [auth.token, auth.role],
+  ([token, r]) => (token && r === 'Customer' ? startShopper() : stopShopper()),
+  { immediate: true },
+)
 
 watch(
   () => route.fullPath,
@@ -763,10 +920,192 @@ async function logout() {
   .topRow {
     flex-wrap: wrap;
   }
-  .search {
+  .searchWrap {
     order: 3;
     flex-basis: 100%;
   }
+}
+
+@media (max-width: 768px) {
+  .hidePhone {
+    display: none;
+  }
+}
+
+/* Mid-size screens: header buttons show icons only so the search box keeps its room. */
+@media (min-width: 769px) and (max-width: 1180px) {
+  .actions .hideSm {
+    display: none;
+  }
+  .actions .ghostLink,
+  .actions .darkBtn {
+    padding: 0 10px;
+  }
+}
+
+/* Search suggestions */
+.searchWrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.searchWrap .search {
+  width: 100%;
+}
+.suggest {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline: 0;
+  z-index: 30;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(20, 20, 20, 0.16);
+  padding: 8px;
+  max-height: min(70vh, 520px);
+  overflow: auto;
+}
+.suggHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.suggHead span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.suggClear {
+  border: 0;
+  background: none;
+  color: var(--gold-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.suggChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 8px 8px;
+}
+.suggChip {
+  border: 1px solid var(--border);
+  background: var(--sand-2);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.suggChip:hover {
+  border-color: var(--gold);
+}
+.suggItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+  color: var(--ink);
+}
+.suggItem:hover,
+.suggItem.on {
+  background: var(--sand-2);
+}
+.suggItem img {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.suggText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.suggName {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.suggCat {
+  font-size: 12px;
+  color: var(--gold-text);
+}
+.suggPrice {
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.suggNone {
+  margin: 0;
+  padding: 10px 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.suggAll {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 10px 8px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--gold-text);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: start;
+}
+
+/* Favourites and notifications in the header */
+.iconLink {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+.iconLink:hover {
+  background: var(--sand-2);
+}
+.countBadge {
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 1px;
+  min-width: 14px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+}
+.countBadge.alert {
+  background: var(--danger);
+  color: #fff;
 }
 
 @media (max-width: 768px) {

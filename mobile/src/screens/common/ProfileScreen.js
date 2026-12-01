@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons'
 import * as ImagePicker from 'expo-image-picker'
+import { useNavigation } from '@react-navigation/native'
 import { useEffect, useState } from 'react'
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { api } from '../../api/client'
@@ -7,16 +8,19 @@ import { useApi } from '../../api/useApi'
 import { Button, Card, ErrorBox, InfoBox, Input, Loading, Row, Screen, SectionTitle } from '../../components/ui'
 import ContactCard from '../../components/ContactCard'
 import { API_URL } from '../../config'
-import { useAuth } from '../../context/AuthContext'
+import { ROLES, useAuth } from '../../context/AuthContext'
+import { useShopper } from '../../context/ShopperContext'
 import { useI18n, tp } from '../../i18n'
-import { colors } from '../../theme'
+import { colors, fonts } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
 import { formatDate } from '../../utils/format'
 import { validateAddress, validateName, validatePassword, validatePhone } from '../../utils/validation'
 
 export default function ProfileScreen() {
   const { logout, role } = useAuth()
-  const { t, lang, setLanguage } = useI18n()
+  const { t, lang, setLanguage, isRtl } = useI18n()
+  const navigation = useNavigation()
+  const { favouriteIds, unread } = useShopper()
   const { data: profile, error, loading, refreshing, refresh, reload, setData } = useApi('/api/profile')
 
   const [editing, setEditing] = useState(false)
@@ -228,6 +232,35 @@ export default function ProfileScreen() {
         )}
       </Card>
 
+      {role === ROLES.Customer ? (
+        <>
+          <SectionTitle>{tp('My shopping')}</SectionTitle>
+          <Card style={{ paddingVertical: 4 }}>
+            {[
+              ['Favourites', 'heart-outline', tp('My favourites'), favouriteIds.length],
+              ['Notifications', 'notifications-outline', tp('Notifications'), unread],
+              ['Vouchers', 'pricetags-outline', tp('Vouchers'), 0],
+            ].map(([screen, icon, label, count], i) => (
+              <Pressable
+                key={screen}
+                onPress={() => navigation.navigate(screen)}
+                style={[styles.menuRow, i > 0 && styles.menuBorder]}
+                accessibilityRole="button"
+              >
+                <Ionicons name={icon} size={21} color={colors.goldText} />
+                <Text style={styles.menuText}>{label}</Text>
+                {count ? (
+                  <View style={[styles.menuBadge, screen === 'Notifications' && { backgroundColor: colors.danger }]}>
+                    <Text style={[styles.menuBadgeText, screen === 'Notifications' && { color: '#fff' }]}>{count}</Text>
+                  </View>
+                ) : null}
+                <Ionicons name={isRtl ? 'chevron-back' : 'chevron-forward'} size={18} color={colors.muted} />
+              </Pressable>
+            ))}
+          </Card>
+        </>
+      ) : null}
+
       <SectionTitle>{t('profile.language')}</SectionTitle>
       <Card>
         <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -289,6 +322,11 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  menuRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13 },
+  menuBorder: { borderTopWidth: 1, borderTopColor: colors.border },
+  menuText: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text, textAlign: 'left' },
+  menuBadge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
+  menuBadgeText: { fontFamily: fonts.bold, fontSize: 11, color: colors.ink },
   avatar: { width: 96, height: 96, borderRadius: 48 },
   avatarFallback: { backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   camera: {

@@ -31,6 +31,7 @@
           <StarRating :value="product.rating" size="md" />
           <span>{{ Number(product.rating).toFixed(1) }} · {{ product.reviewCount }} {{ tp(product.reviewCount === 1 ? 'review' : 'reviews') }}</span>
         </button>
+        <span v-if="product.soldCount > 0" class="soldLine">{{ t('common.sold', { n: product.soldCount }) }}</span>
 
         <div class="priceRow">
           <span class="price" dir="ltr">{{ format(product.price) }}</span>
@@ -72,6 +73,7 @@
           <li><AppIcon name="cash" :size="22" />{{ t('product.cod') }}</li>
           <li><AppIcon name="shield" :size="22" />{{ t('product.card') }}</li>
           <li><AppIcon name="truck" :size="22" />{{ t('product.track') }}</li>
+          <li><AppIcon name="refresh" :size="22" />{{ tp('Return within 7 days of delivery') }}</li>
         </ul>
 
         <div class="share">
@@ -84,6 +86,7 @@
             <AppIcon :name="copied ? 'check' : 'link'" :size="18" />
           </button>
           <span v-if="copied" class="copied" role="status">{{ tp('Link copied') }}</span>
+          <FavButton class="favInline" :product-id="product.productID" variant="inline" label />
         </div>
       </div>
     </div>
@@ -190,6 +193,8 @@ import AppIcon from '../components/AppIcon.vue'
 import ProductCard from '../components/ProductCard.vue'
 import StarRating from '../components/StarRating.vue'
 import ProductGallery from '../components/ProductGallery.vue'
+import FavButton from '../components/FavButton.vue'
+import { addRecent } from '../utils/recent'
 import { discountPercent, isOnSale } from '../utils/pricing'
 
 const { t, tp, locale, categoryGroup, categoryLabel } = useI18n()
@@ -345,6 +350,7 @@ async function load() {
   try {
     const res = await api.get(`/api/products/${id.value}`)
     product.value = res.data
+    addRecent(res.data.productID)
     activeTab.value = 'desc'
     loadReviews()
 
@@ -628,6 +634,13 @@ onMounted(load)
   border-bottom: 0;
 }
 
+.soldLine {
+  color: var(--muted);
+  font-size: 14px;
+}
+.favInline {
+  margin-inline-start: auto;
+}
 .related {
   display: flex;
   flex-direction: column;

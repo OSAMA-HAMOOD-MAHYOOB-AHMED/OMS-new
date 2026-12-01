@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useApi } from '../../api/useApi'
@@ -7,6 +7,8 @@ import { ErrorBox, InfoBox, Loading, Screen } from '../../components/ui'
 import { ROLES, useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
+import { useShopper } from '../../context/ShopperContext'
+import FavButton from '../../components/FavButton'
 import { tp, useI18n } from '../../i18n'
 import ProductTabs from '../../components/ProductTabs'
 import ProductGallery from '../../components/ProductGallery'
@@ -27,6 +29,10 @@ export default function ProductDetailsScreen({ navigation, route }) {
   const { data, error, loading, reload } = useApi(`/api/products/${encodeURIComponent(productID)}`, { initial })
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
+  const { addRecent } = useShopper()
+  useEffect(() => {
+    if (productID) addRecent(productID)
+  }, [productID, addRecent])
 
   const p = data
   if (loading && !p) return <Loading />
@@ -76,6 +82,7 @@ export default function ProductDetailsScreen({ navigation, route }) {
           >
             <Ionicons name="share-social-outline" size={20} color={colors.ink} />
           </Pressable>
+          <FavButton productID={p.productID} size={21} style={[styles.favBtn, { top: insets.top + 10, end: 68 }]} />
           {sale ? (
             <View style={styles.saleBadge} pointerEvents="none">
               <Text style={styles.saleText}>{`\u200E-${discountPercent(p)}%`}</Text>
@@ -97,9 +104,10 @@ export default function ProductDetailsScreen({ navigation, route }) {
           </View>
 
           <Text style={[styles.name, { textAlign }]}>{p.name}</Text>
-          {p.reviewCount ? (
-            <View style={{ marginTop: 4 }}>
-              <Stars rating={p.rating} count={p.reviewCount} size={14} />
+          {p.reviewCount || p.soldCount > 0 ? (
+            <View style={{ marginTop: 4, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              {p.reviewCount ? <Stars rating={p.rating} count={p.reviewCount} size={14} /> : null}
+              {p.soldCount > 0 ? <Text style={styles.sold}>{t('common.sold', { n: p.soldCount })}</Text> : null}
             </View>
           ) : null}
           {!isCustomer ? <Text style={[styles.priceBig, { textAlign }]}>{format(p.price)}</Text> : null}
@@ -126,6 +134,10 @@ export default function ProductDetailsScreen({ navigation, route }) {
               <Text style={styles.infoText}>
                 {SHIPPING.service} · {tp(SHIPPING.estimatedDelivery)}
               </Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Ionicons name="return-down-back-outline" size={20} color={colors.goldText} />
+              <Text style={styles.infoText}>{tp('Return within 7 days of delivery')}</Text>
             </View>
             <View style={styles.infoRow}>
               <Ionicons name="pricetag-outline" size={20} color={colors.goldText} />
@@ -195,6 +207,8 @@ export default function ProductDetailsScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   hero: { height: 340, backgroundColor: '#fff' },
+  favBtn: { position: 'absolute', width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(250,248,244,0.95)' },
+  sold: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
   saleBadge: {
     position: 'absolute',
     bottom: 44,

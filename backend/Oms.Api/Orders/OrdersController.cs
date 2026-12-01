@@ -20,6 +20,7 @@ public sealed class OrdersController(
     NotificationService notifications,
     PaymentService payments,
     CouponRepository coupons,
+    ShopperRepository shop,
     ILogger<OrdersController> logger) : ControllerBase
 {
     [HttpPost("checkout")]
@@ -84,6 +85,7 @@ public sealed class OrdersController(
                     discount,
                     coupon.Code);
 
+                await shop.NotifyPlaced(email, orderID);
                 var (invoiceBody, invoicePdf) = await invoices.GenerateAndStore(orderID, email);
                 try
                 {
@@ -102,6 +104,7 @@ public sealed class OrdersController(
                 return BadRequest("Invalid payment method. Use CreditCard or Cash.");
             }
 
+            await shop.NotifyPlaced(email, orderID);
             var (cashInvoiceBody, cashInvoicePdf) = await invoices.GenerateAndStore(orderID, email);
             try
             {

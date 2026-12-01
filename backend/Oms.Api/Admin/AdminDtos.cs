@@ -32,7 +32,7 @@ public static class OrderStatus
 {
     public static readonly IReadOnlySet<string> Valid = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "Placed", "Processing", "Shipped", "Delivered", "Cancelled"
+        "Placed", "Processing", "Shipped", "Delivered", "Cancelled", "Return requested", "Returned"
     };
 }
 

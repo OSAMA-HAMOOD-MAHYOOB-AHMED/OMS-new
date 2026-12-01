@@ -124,6 +124,15 @@ export default function OrdersManageScreen({ navigation }) {
                 </Text>
                 <Text style={styles.total}>{format(o.totalPrice)}</Text>
               </View>
+              {o.returnReason && String(o.orderStatus).startsWith('Return') ? (
+                <Text style={styles.reason}>
+                  {tp('Return reason')}: {tp(o.returnReason)}
+                </Text>
+              ) : o.cancelReason && o.orderStatus === 'Cancelled' ? (
+                <Text style={styles.reason}>
+                  {tp('Cancel reason')}: {tp(o.cancelReason)}
+                </Text>
+              ) : null}
             </Pressable>
             {expanded ? (
               <View style={{ marginTop: 12 }}>
@@ -167,4 +176,5 @@ const styles = StyleSheet.create({
   id: { fontWeight: '800', color: colors.text, fontSize: 15, flex: 1, marginEnd: 8 },
   soft: { color: colors.textSoft, marginTop: 4 },
   total: { fontWeight: '800', color: colors.text },
+  reason: { marginTop: 8, padding: 8, borderRadius: 8, backgroundColor: '#FFF7ED', color: '#9A3412', fontSize: 12 },
 })

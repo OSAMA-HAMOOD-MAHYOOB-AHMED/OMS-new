@@ -50,6 +50,23 @@
             {{ t('products.inStockOnly') }}
           </label>
         </div>
+
+        <div class="filterSection">
+          <div class="filterLabel">{{ tp('Rating') }}</div>
+          <div class="ratingOpts">
+            <button
+              v-for="r in [4, 3]"
+              :key="r"
+              type="button"
+              class="ratingOpt"
+              :class="{ on: minRating === r }"
+              :aria-pressed="minRating === r ? 'true' : 'false'"
+              @click="minRating = minRating === r ? 0 : r"
+            >
+              <span class="ratingStar" dir="ltr">{{ r }}★</span>{{ tp('& up') }}
+            </button>
+          </div>
+        </div>
       </div>
 
       <div v-if="filterCount > 0" class="filterFooter">
@@ -150,6 +167,7 @@ const minPrice = ref(null)
 const maxPrice = ref(null)
 const sortBy = ref('')
 const inStockOnly = ref(false)
+const minRating = ref(0)
 const offersOnly = ref(route.query.offers === '1')
 const page = ref(1)
 const perPage = ref(12)
@@ -200,6 +218,7 @@ const filterCount = computed(() => {
   if (minPrice.value !== null && minPrice.value !== '') n++
   if (maxPrice.value !== null && maxPrice.value !== '') n++
   if (inStockOnly.value) n++
+  if (minRating.value) n++
   return n
 })
 
@@ -207,6 +226,7 @@ function clearFilters() {
   minPrice.value = null
   maxPrice.value = null
   inStockOnly.value = false
+  minRating.value = 0
 }
 
 const filtered = computed(() => {
@@ -218,6 +238,7 @@ const filtered = computed(() => {
       if (!hay.includes(needle)) return false
     }
     if (inStockOnly.value && p.stockLevel <= 0) return false
+    if (minRating.value && (Number(p.rating) || 0) < minRating.value) return false
     if (offersOnly.value && !isOnSale(p)) return false
     const price = Number(p.price)
     const r = rate.value || 1
@@ -245,7 +266,7 @@ function goPage(n) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 // Any change to what is shown starts again from page 1.
-watch([q, activeCat, offersOnly, minPrice, maxPrice, inStockOnly, sortBy, perPage], () => (page.value = 1))
+watch([q, activeCat, offersOnly, minPrice, maxPrice, inStockOnly, minRating, sortBy, perPage], () => (page.value = 1))
 
 async function load(attempt = 0) {
   loading.value = true
@@ -273,6 +294,33 @@ onMounted(load)
 </script>
 
 <style scoped>
+.ratingOpts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ratingOpt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+.ratingOpt.on {
+  border-color: var(--gold);
+  background: var(--sand-2);
+  font-weight: 600;
+}
+.ratingStar {
+  color: var(--gold-text);
+  font-weight: 700;
+}
 .page {
   display: flex;
   flex-direction: column;

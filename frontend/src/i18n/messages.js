@@ -8,6 +8,7 @@ export const messages = {
       inStock: 'In stock',
       outOfStock: 'Out of stock',
       onlyLeft: 'Only {n} left',
+      sold: '{n} sold',
       available: '{n} available',
       addToCart: 'Add to cart',
       added: 'Added to cart',
@@ -67,6 +68,8 @@ export const messages = {
       Shipped: 'Shipped',
       Delivered: 'Delivered',
       Cancelled: 'Cancelled',
+      'Return requested': 'Return requested',
+      Returned: 'Returned',
     },
     home: {
       badge: 'New arrivals · fast GaN chargers',
@@ -157,6 +160,7 @@ export const messages = {
       inStock: 'متوفر',
       outOfStock: 'نفدت الكمية',
       onlyLeft: 'باقي {n} فقط',
+      sold: 'تم بيع {n}',
       available: '{n} قطعة متوفرة',
       addToCart: 'أضف للسلة',
       added: 'تمت الإضافة للسلة',
@@ -216,6 +220,8 @@ export const messages = {
       Shipped: 'تم الشحن',
       Delivered: 'تم التوصيل',
       Cancelled: 'ملغي',
+      'Return requested': 'طلب إرجاع',
+      Returned: 'تم الإرجاع',
     },
     home: {
       badge: 'وصل حديثًا · شواحن GaN سريعة',

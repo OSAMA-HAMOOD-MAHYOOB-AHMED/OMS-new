@@ -62,4 +62,6 @@ export const statusColors = {
   Delivered: { bg: colors.successSoft, fg: colors.success },
   Cancelled: { bg: colors.dangerSoft, fg: colors.danger },
   Completed: { bg: colors.successSoft, fg: colors.success },
+  'Return requested': { bg: '#FFF7ED', fg: '#9A3412' },
+  Returned: { bg: '#EEEBE5', fg: '#57514A' },
 }

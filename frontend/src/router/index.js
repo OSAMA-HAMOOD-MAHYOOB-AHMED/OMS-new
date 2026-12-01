@@ -29,6 +29,9 @@ import PasswordResetPage from '../views/PasswordResetPage.vue'
 import PrivacyPage from '../views/PrivacyPage.vue'
 import AdminCouponsPage from '../views/admin/AdminCouponsPage.vue'
 import AdminSettingsPage from '../views/admin/AdminSettingsPage.vue'
+import FavouritesPage from '../views/FavouritesPage.vue'
+import NotificationsPage from '../views/NotificationsPage.vue'
+import VouchersPage from '../views/VouchersPage.vue'
 
 const AUTH_STORAGE_KEY = 'oms_auth'
 
@@ -68,6 +71,9 @@ const router = createRouter({
     { path: '/forgot-password', name: 'forgotPassword', component: PasswordResetPage },
     { path: '/reset-password', name: 'resetPassword', component: PasswordResetPage },
     { path: '/privacy', name: 'privacy', component: PrivacyPage },
+    { path: '/vouchers', name: 'vouchers', component: VouchersPage },
+    { path: '/favourites', name: 'favourites', component: FavouritesPage, meta: { auth: true, roles: ['Customer'] } },
+    { path: '/notifications', name: 'notifications', component: NotificationsPage, meta: { auth: true, roles: ['Customer'] } },
     { path: '/login', name: 'login', component: LoginPage, meta: { guestOnly: true } },
     { path: '/admin/login', name: 'adminLogin', component: AdminLoginPage, meta: { guestOnly: true } },
     { path: '/register', name: 'register', component: RegisterPage, meta: { guestOnly: true } },

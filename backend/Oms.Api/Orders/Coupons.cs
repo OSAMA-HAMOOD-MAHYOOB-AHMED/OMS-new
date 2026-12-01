@@ -7,9 +7,9 @@ using Oms.Api.Models;
 
 namespace Oms.Api.Orders;
 
-public sealed record CouponRow(string Code, int Percent, decimal MinSubtotal, DateTime? ExpiresAt, bool Active, DateTime CreatedAt, int TimesUsed);
+public sealed record CouponRow(string Code, int Percent, decimal MinSubtotal, DateTime? ExpiresAt, bool Active, DateTime CreatedAt, int TimesUsed, bool IsPublic = false);
 
-public sealed record CouponRequest(string? Code, int Percent, decimal? MinSubtotal, DateTime? ExpiresAt, bool? Active);
+public sealed record CouponRequest(string? Code, int Percent, decimal? MinSubtotal, DateTime? ExpiresAt, bool? Active, bool? IsPublic = null);
 
 public sealed record CouponCheckRequest(string? Code, decimal Subtotal);
 
@@ -35,7 +35,8 @@ public sealed partial class CouponRepository(IDbConnectionFactory db)
         const string sql = """
             SELECT c.code AS Code, c.percent::int AS Percent, c.minsubtotal AS MinSubtotal, c.expiresat AS ExpiresAt,
                    c.active AS Active, c.createdat AS CreatedAt,
-                   (SELECT COUNT(*)::int FROM "Order" o WHERE o.couponcode = c.code) AS TimesUsed
+                   (SELECT COUNT(*)::int FROM "Order" o WHERE o.couponcode = c.code) AS TimesUsed,
+                   c.ispublic AS IsPublic
             FROM coupon c
             ORDER BY c.createdat DESC;
             """;
@@ -43,17 +44,19 @@ public sealed partial class CouponRepository(IDbConnectionFactory db)
         return (await conn.QueryAsync<CouponRow>(sql)).ToList();
     }
 
-    public async Task Upsert(string code, int percent, decimal minSubtotal, DateTime? expiresAt, bool active)
+    public async Task Upsert(string code, int percent, decimal minSubtotal, DateTime? expiresAt, bool active, bool? isPublic = null)
     {
+        // isPublic not sent (older app versions) keeps what the code already had.
         const string sql = """
-            INSERT INTO coupon (code, percent, minsubtotal, expiresat, active)
-            VALUES (@code, @percent, @minSubtotal, @expiresAt, @active)
+            INSERT INTO coupon (code, percent, minsubtotal, expiresat, active, ispublic)
+            VALUES (@code, @percent, @minSubtotal, @expiresAt, @active, COALESCE(@isPublic, FALSE))
             ON CONFLICT (code) DO UPDATE SET
               percent = EXCLUDED.percent, minsubtotal = EXCLUDED.minsubtotal,
-              expiresat = EXCLUDED.expiresat, active = EXCLUDED.active;
+              expiresat = EXCLUDED.expiresat, active = EXCLUDED.active,
+              ispublic = COALESCE(@isPublic, coupon.ispublic);
             """;
         using var conn = db.Create();
-        await conn.ExecuteAsync(sql, new { code, percent, minSubtotal, expiresAt, active });
+        await conn.ExecuteAsync(sql, new { code, percent, minSubtotal, expiresAt, active, isPublic });
     }
 
     public async Task<bool> Delete(string code)
@@ -71,7 +74,7 @@ public sealed partial class CouponRepository(IDbConnectionFactory db)
         using var conn = db.Create();
         var c = await conn.QuerySingleOrDefaultAsync<CouponRow>("""
             SELECT code AS Code, percent::int AS Percent, minsubtotal AS MinSubtotal, expiresat AS ExpiresAt,
-                   active AS Active, createdat AS CreatedAt, 0 AS TimesUsed
+                   active AS Active, createdat AS CreatedAt, 0 AS TimesUsed, ispublic AS IsPublic
             FROM coupon WHERE code = @code;
             """, new { code });
 
@@ -119,7 +122,7 @@ public sealed class AdminCouponsController(CouponRepository coupons) : Controlle
         if (req.Percent is < 1 or > 90) return BadRequest("The discount must be between 1% and 90%.");
         if (req.MinSubtotal is < 0) return BadRequest("The minimum cart total can't be negative.");
 
-        await coupons.Upsert(code, req.Percent, req.MinSubtotal ?? 0, req.ExpiresAt?.ToUniversalTime(), req.Active ?? true);
+        await coupons.Upsert(code, req.Percent, req.MinSubtotal ?? 0, req.ExpiresAt?.ToUniversalTime(), req.Active ?? true, req.IsPublic);
         return NoContent();
     }
 

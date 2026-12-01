@@ -10,17 +10,21 @@ import { formatDate } from '../../utils/format'
 const RANGES = [7, 30, 60]
 
 // The order lifecycle used everywhere in the system (same colors as the website report).
-const STATUSES = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled']
+const STATUSES = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Return requested', 'Returned']
 const STATUS_COLORS = {
   Placed: '#8A8273',
   Processing: '#B45309',
   Shipped: '#B8914F',
   Delivered: '#1F7A4D',
   Cancelled: '#9A2A16',
+  'Return requested': '#C2410C',
+  Returned: '#57514A',
 }
 
 function normalizeStatus(raw) {
   const s = String(raw || '').toLowerCase()
+  if (s.includes('return requested')) return 'Return requested'
+  if (s.includes('return')) return 'Returned'
   if (s.includes('cancel')) return 'Cancelled'
   if (s.includes('deliver') || s.includes('complete')) return 'Delivered'
   if (s.includes('ship')) return 'Shipped'

@@ -113,11 +113,23 @@ export default function AdminCouponsScreen() {
                     {c.percent}% · {tp('Minimum')} {format(c.minSubtotal)} · {tp('Used')} {c.timesUsed}
                     {c.expiresAt ? ` · ${tp(expired ? 'Expired' : 'Expires')} ${formatDate(c.expiresAt)}` : ''}
                   </Text>
+                  <Pressable
+                    onPress={() =>
+                      save({ code: c.code, percent: c.percent, minSubtotal: c.minSubtotal, expiresAt: c.expiresAt, active: c.active, isPublic: !c.isPublic })
+                    }
+                    style={styles.publicRow}
+                    hitSlop={6}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: !!c.isPublic }}
+                  >
+                    <Ionicons name={c.isPublic ? 'checkbox' : 'square-outline'} size={18} color={c.isPublic ? colors.goldText : colors.muted} />
+                    <Text style={styles.publicText}>{tp('Show on the vouchers page')}</Text>
+                  </Pressable>
                 </View>
                 <Switch
                   value={c.active}
                   onValueChange={(active) =>
-                    save({ code: c.code, percent: c.percent, minSubtotal: c.minSubtotal, expiresAt: c.expiresAt, active })
+                    save({ code: c.code, percent: c.percent, minSubtotal: c.minSubtotal, expiresAt: c.expiresAt, active, isPublic: c.isPublic })
                   }
                   trackColor={{ true: colors.gold, false: colors.border }}
                   thumbColor="#fff"
@@ -141,4 +153,6 @@ const styles = StyleSheet.create({
   border: { borderTopWidth: 1, borderTopColor: colors.border },
   code: { fontFamily: fonts.bold, fontSize: 15, color: colors.text, textAlign: 'left', writingDirection: 'ltr' },
   meta: { fontFamily: fonts.regular, fontSize: 12, color: colors.textSoft, textAlign: 'left' },
+  publicRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6, alignSelf: 'flex-start' },
+  publicText: { fontFamily: fonts.medium, fontSize: 12, color: colors.text },
 })

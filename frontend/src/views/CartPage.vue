@@ -393,6 +393,13 @@ function removeCoupon() {
   sessionStorage.removeItem('oms_coupon')
 }
 
+// "Use now" on the vouchers page opens the cart with ?code=...
+if (route.query.code) {
+  couponInput.value = String(route.query.code).toUpperCase()
+  router.replace({ name: 'cart' }).catch(() => {})
+  if (cart.items.length && !coupon.value) applyCoupon()
+}
+
 async function checkout() {
   submitted.value = true
   applyValidation()
