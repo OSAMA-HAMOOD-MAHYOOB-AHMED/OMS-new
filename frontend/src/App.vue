@@ -65,7 +65,7 @@
     <template v-else>
       <!-- The promo strip and the header stay pinned together while the page scrolls. -->
       <div class="stickyTop">
-      <div v-if="showShopChrome" class="promo">{{ localized('promo') || t('shell.promo') }}</div>
+      <div v-if="showShopChrome && !authPage" class="promo">{{ localized('promo') || t('shell.promo') }}</div>
 
       <header class="topbar">
         <div class="topRow">
@@ -77,7 +77,7 @@
             </span>
           </RouterLink>
 
-          <div v-if="showShopChrome" class="searchWrap">
+          <div v-if="showShopChrome && !authPage" class="searchWrap">
             <form class="search" role="search" @submit.prevent="submitSearch">
               <label class="srOnly" for="siteSearch">{{ t('shell.searchLabel') }}</label>
               <input
@@ -157,7 +157,13 @@
               <span class="hideSm">{{ t('shell.otherLanguage') }}</span>
             </button>
 
-            <template v-if="!isAuthed">
+            <!-- Sign-in pages keep only the logo, the language switch and a way back to the store. -->
+            <RouterLink v-if="authPage" class="ghostLink" to="/">
+              <AppIcon name="home" />
+              <span class="hideSm">{{ tp('Back to the store') }}</span>
+            </RouterLink>
+
+            <template v-if="!isAuthed && !authPage">
               <RouterLink class="ghostLink hideSm" to="/register">{{ t('shell.signup') }}</RouterLink>
               <RouterLink class="darkBtn" to="/login">
                 <AppIcon name="user" />
@@ -165,7 +171,7 @@
               </RouterLink>
             </template>
 
-            <template v-else>
+            <template v-else-if="isAuthed">
               <RouterLink v-if="role === 'Customer'" class="iconLink hidePhone" to="/favourites" :aria-label="tp('My favourites')" :title="tp('My favourites')">
                 <AppIcon name="heart" />
                 <span v-if="favouriteIds.length" class="countBadge">{{ favouriteIds.length }}</span>
@@ -190,6 +196,7 @@
             </template>
 
             <button
+              v-if="!authPage"
               class="menuBtn"
               type="button"
               :aria-expanded="navOpen ? 'true' : 'false'"
@@ -202,8 +209,8 @@
           </div>
         </div>
 
-        <div v-if="navOpen" class="drawerBackdrop" aria-hidden="true" @click="closeNav" />
-        <nav id="siteDrawer" class="nav" :class="{ open: navOpen }" :aria-label="t('shell.menu')">
+        <div v-if="navOpen && !authPage" class="drawerBackdrop" aria-hidden="true" @click="closeNav" />
+        <nav v-if="!authPage" id="siteDrawer" class="nav" :class="{ open: navOpen }" :aria-label="t('shell.menu')">
           <div class="drawerHead">
             <img class="drawerLogo" :src="siteLogoUrl" alt="" />
             <span class="drawerTitle">{{ t('shell.name') }}</span>
@@ -399,6 +406,10 @@ const isAdminShell = computed(() => {
 
 // Search bar, category pills and the promo strip are for shoppers (guests and customers).
 const showShopChrome = computed(() => !isAuthed.value || role.value === 'Customer')
+// Sign-in, sign-up and password pages: a simple header so nothing distracts from the form.
+const authPage = computed(() =>
+  ['login', 'register', 'forgotPassword', 'resetPassword', 'adminLogin', 'verifyEmailPending'].includes(route.name),
+)
 const showBottomBar = computed(
   () => showShopChrome.value && !isAdminShell.value && !['login', 'register', 'adminLogin', 'checkoutVerify'].includes(route.name),
 )

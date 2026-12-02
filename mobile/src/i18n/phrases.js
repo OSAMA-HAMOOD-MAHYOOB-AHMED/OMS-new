@@ -654,4 +654,5 @@ export const arPhrases = {
   "No offers right now": "ما فيه عروض حاليًا",
   "New offers are added here. Meanwhile, check our discount codes.": "العروض الجديدة تنزل هنا. وإلى ذلك الحين، شوف أكواد الخصم.",
   "No offers right now. New offers are added here. Meanwhile, check our discount codes.": "ما فيه عروض حاليًا. العروض الجديدة تنزل هنا، وإلى ذلك الحين شوف أكواد الخصم.",
+  "Back to the store": "الرجوع للمتجر",
 }
