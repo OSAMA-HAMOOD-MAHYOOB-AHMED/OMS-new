@@ -59,9 +59,7 @@
               </div>
             </td>
             <td>
-              <div class="shipLine">{{ SHIPPING.service }}</div>
-              <div class="track mono">{{ trackingNumber(o.orderID) }}</div>
-              <div class="shipEta">{{ SHIPPING.estimatedDelivery }}</div>
+              <ShippingCell :order="o" @updated="(t) => Object.assign(o, t)" />
             </td>
           </tr>
         </tbody>
@@ -74,7 +72,7 @@
 import { useI18n } from '../../i18n'
 import { computed, onMounted, ref, reactive } from 'vue'
 import { api } from '../../api/client'
-import { SHIPPING, trackingNumber } from '../../utils/shipping'
+import ShippingCell from '../../components/ShippingCell.vue'
 import { useCurrency } from '../../composables/useCurrency'
 
 const { tp } = useI18n()

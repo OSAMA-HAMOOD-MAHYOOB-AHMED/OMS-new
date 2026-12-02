@@ -17,6 +17,10 @@ public sealed class ProductRow
     /// <summary>Arabic description and specifications (shown when the store is in Arabic).</summary>
     public string? DescriptionAr { get; init; }
     public string? SpecsAr { get; init; }
+    public string? VariantGroup { get; init; }
+    public string? VariantModel { get; init; }
+    public string? VariantColor { get; init; }
+    public string? Compatible { get; init; }
     public DateTime CreatedAt { get; init; }
     public decimal Rating { get; init; }
     public int ReviewCount { get; init; }

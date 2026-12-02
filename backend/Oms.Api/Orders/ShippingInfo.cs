@@ -1,18 +1,21 @@
 namespace Oms.Api.Orders;
 
+/// <summary>How an order's delivery is described on screens, emails and invoices (English; the apps translate).</summary>
 public static class ShippingInfo
 {
-    public const string Carrier = "FedEx";
-    public const string Service = "FedEx Express";
-    public const decimal Cost = 0m;
-    public const string CostLabel = "Free";
-    public const string EstimatedDelivery = "3–5 business days";
-
-    public static string TrackingNumber(string orderId)
+    public static string Service(string? method) => method switch
     {
-        var compact = new string(orderId.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
-        if (compact.Length == 0) compact = "000000";
-        var tail = compact.Length > 10 ? compact[^10..] : compact;
-        return $"FDX{tail}";
-    }
+        "pickup" => DeliveryService.Pickup.NameEn,
+        "delivery" => DeliveryService.Delivery.NameEn,
+        _ => "Standard delivery",
+    };
+
+    public static string Eta(string? method) => method switch
+    {
+        "pickup" => DeliveryService.Pickup.EtaEn,
+        "delivery" => DeliveryService.Delivery.EtaEn,
+        _ => "",
+    };
+
+    public static string CostLabel(decimal fee) => fee <= 0 ? "Free" : $"SAR {fee:0.##}";
 }

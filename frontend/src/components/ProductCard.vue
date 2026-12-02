@@ -13,7 +13,7 @@
     </button>
     <QuickView v-if="quick" :product="product" @close="quick = false" />
     <div class="body">
-      <span class="cat">{{ categoryLabel(product.category) }}</span>
+      <span class="cat">{{ categoryLabel(product.category) }}<span v-if="product.optionCount > 1" class="opts"> · {{ product.optionCount }} {{ tp('options') }}</span></span>
       <RouterLink class="name" :to="{ name: 'productDetails', params: { id: product.productID } }" dir="auto">{{ product.name }}</RouterLink>
       <div class="meta">
         <StarRating v-if="product.reviewCount" :value="product.rating" :count="product.reviewCount" show-count />
@@ -223,6 +223,9 @@ function add() {
   flex-direction: column;
   gap: 6px;
   flex: 1;
+}
+.opts {
+  color: var(--muted);
 }
 .cat {
   font-size: 13px;

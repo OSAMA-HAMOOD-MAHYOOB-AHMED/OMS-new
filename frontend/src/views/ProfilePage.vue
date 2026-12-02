@@ -147,6 +147,8 @@
         </div>
       </div>
 
+      <AddressBook v-if="auth.role === 'Customer'" />
+
       <div v-if="!isDemoAccount" class="card danger">
         <h3 class="h3 dangerTitle">{{ tp('Delete account') }}</h3>
         <p class="muted">
@@ -183,6 +185,7 @@ import { useCartStore } from '../stores/cart'
 import { formatApiError } from '../utils/apiError'
 import { siteLogoUrl } from '../utils/images'
 import { useCurrency } from '../composables/useCurrency'
+import AddressBook from '../components/AddressBook.vue'
 
 const { tp } = useI18n()
 

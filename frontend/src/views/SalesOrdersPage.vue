@@ -34,9 +34,7 @@
             <td class="strong">{{ format(o.totalPrice) }}</td>
             <td class="mutedTd">{{ tp(paymentLabel(o.paymentMethod)) }}</td>
             <td>
-              <div class="shipLine">{{ SHIPPING.service }}</div>
-              <div class="track mono">{{ trackingNumber(o.orderID) }}</div>
-              <div class="shipEta">{{ SHIPPING.estimatedDelivery }}</div>
+              <ShippingCell :order="o" @updated="(t) => Object.assign(o, t)" />
             </td>
           </tr>
         </tbody>
@@ -49,7 +47,7 @@
 import { useI18n } from '../i18n'
 import { onMounted, ref } from 'vue'
 import { api } from '../api/client'
-import { SHIPPING, trackingNumber } from '../utils/shipping'
+import ShippingCell from '../components/ShippingCell.vue'
 import { useCurrency } from '../composables/useCurrency'
 
 const { tp } = useI18n()

@@ -21,6 +21,7 @@ public sealed class OrdersController(
     PaymentService payments,
     CouponRepository coupons,
     ShopperRepository shop,
+    DeliveryService delivery,
     ILogger<OrdersController> logger) : ControllerBase
 {
     [HttpPost("checkout")]
@@ -58,7 +59,11 @@ public sealed class OrdersController(
         var coupon = await coupons.Evaluate(req.CouponCode, subtotal);
         if (!coupon.Ok) return BadRequest(coupon.Error);
         var discount = coupon.Discount;
-        var total = subtotal - discount;
+
+        // Delivery fee or pickup, checked here too so the browser can't change it.
+        var (shipping, shippingError) = await delivery.Resolve(email, req.ShippingMethod, req.AddressId, subtotal - discount, user.Address, user.PhoneNumber);
+        if (shipping is null) return BadRequest(shippingError);
+        var total = subtotal - discount + shipping.Fee;
 
         try
         {
@@ -85,6 +90,7 @@ public sealed class OrdersController(
                     discount,
                     coupon.Code);
 
+                await delivery.Apply(orderID, shipping);
                 await shop.NotifyPlaced(email, orderID);
                 var (invoiceBody, invoicePdf) = await invoices.GenerateAndStore(orderID, email);
                 try
@@ -97,13 +103,14 @@ public sealed class OrdersController(
                     logger.LogError(ex, "Order {OrderID} placed but confirmation email failed to send.", orderID);
                 }
 
-                return Ok(BuildCheckoutResponse(orderID, total, req.PaymentMethod, transactionId, discount, coupon.Code));
+                return Ok(BuildCheckoutResponse(orderID, total, req.PaymentMethod, transactionId, discount, coupon.Code, shipping));
             }
             else
             {
                 return BadRequest("Invalid payment method. Use CreditCard or Cash.");
             }
 
+            await delivery.Apply(orderID, shipping);
             await shop.NotifyPlaced(email, orderID);
             var (cashInvoiceBody, cashInvoicePdf) = await invoices.GenerateAndStore(orderID, email);
             try
@@ -116,7 +123,7 @@ public sealed class OrdersController(
                 logger.LogError(ex, "Order {OrderID} placed but confirmation email failed to send.", orderID);
             }
 
-            return Ok(BuildCheckoutResponse(orderID, total, req.PaymentMethod, transactionId, discount, coupon.Code));
+            return Ok(BuildCheckoutResponse(orderID, total, req.PaymentMethod, transactionId, discount, coupon.Code, shipping));
         }
         catch (InvalidOperationException ex)
         {
@@ -124,20 +131,23 @@ public sealed class OrdersController(
         }
     }
 
-    private static CheckoutResponse BuildCheckoutResponse(string orderID, decimal total, string paymentMethod, string? transactionId, decimal discount, string? couponCode) =>
+    private static CheckoutResponse BuildCheckoutResponse(string orderID, decimal total, string paymentMethod, string? transactionId, decimal discount, string? couponCode, ShippingChoice shipping) =>
         new(
             orderID,
             total,
             paymentMethod,
             transactionId,
-            ShippingInfo.Carrier,
-            ShippingInfo.Service,
-            ShippingInfo.Cost,
-            ShippingInfo.CostLabel,
-            ShippingInfo.EstimatedDelivery,
-            ShippingInfo.TrackingNumber(orderID),
+            "",
+            ShippingInfo.Service(shipping.Method),
+            shipping.Fee,
+            ShippingInfo.CostLabel(shipping.Fee),
+            ShippingInfo.Eta(shipping.Method),
+            "",
             discount,
-            couponCode);
+            couponCode,
+            shipping.Method,
+            shipping.Fee,
+            shipping.Address);
 
     [HttpGet("mine")]
     [Authorize(Roles = "Customer")]

@@ -52,6 +52,16 @@
         </div>
 
         <div class="filterSection">
+          <div class="filterLabel">{{ tp('My phone') }}</div>
+          <select v-model="myPhone" class="phoneSelect" :aria-label="tp('My phone')">
+            <option value="">{{ tp('Any phone') }}</option>
+            <optgroup v-for="(models, brand) in phones" :key="brand" :label="brand">
+              <option v-for="m in models" :key="m" :value="m">{{ m }}</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="filterSection">
           <div class="filterLabel">{{ tp('Rating') }}</div>
           <div class="ratingOpts">
             <button
@@ -147,6 +157,7 @@ import { useI18n } from '../i18n'
 import AppIcon from '../components/AppIcon.vue'
 import ProductCard from '../components/ProductCard.vue'
 import { isOnSale } from '../utils/pricing'
+import { fitsPhone, groupVariants, myPhone, phoneModels } from '../utils/variants'
 import { loadCategories, shopCategories } from '../stores/categories'
 
 const { t, tp, isRtl, categoryGroup, categoryLabel } = useI18n()
@@ -222,6 +233,7 @@ const filterCount = computed(() => {
   if (maxPrice.value !== null && maxPrice.value !== '') n++
   if (inStockOnly.value) n++
   if (minRating.value) n++
+  if (myPhone.value) n++
   return n
 })
 
@@ -230,6 +242,7 @@ function clearFilters() {
   maxPrice.value = null
   inStockOnly.value = false
   minRating.value = 0
+  myPhone.value = ''
 }
 
 const filtered = computed(() => {
@@ -242,6 +255,7 @@ const filtered = computed(() => {
     }
     if (inStockOnly.value && p.stockLevel <= 0) return false
     if (minRating.value && (Number(p.rating) || 0) < minRating.value) return false
+    if (!fitsPhone(p, myPhone.value)) return false
     if (offersOnly.value && !isOnSale(p)) return false
     const price = Number(p.price)
     const r = rate.value || 1
@@ -249,6 +263,8 @@ const filtered = computed(() => {
     if (maxPrice.value !== null && maxPrice.value !== '' && price > Number(maxPrice.value) / r) return false
     return true
   })
+  // Options of one product (models, colours) show as a single card.
+  result = groupVariants(result)
   if (sortBy.value === 'price-asc') result = [...result].sort((a, b) => Number(a.price) - Number(b.price))
   else if (sortBy.value === 'price-desc') result = [...result].sort((a, b) => Number(b.price) - Number(a.price))
   else if (sortBy.value === 'name-asc') result = [...result].sort((a, b) => String(a.name).localeCompare(String(b.name)))
@@ -269,7 +285,10 @@ function goPage(n) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 // Any change to what is shown starts again from page 1.
-watch([q, activeCat, offersOnly, minPrice, maxPrice, inStockOnly, minRating, sortBy, perPage], () => (page.value = 1))
+watch([q, activeCat, offersOnly, minPrice, maxPrice, inStockOnly, minRating, myPhone, sortBy, perPage], () => (page.value = 1))
+const phones = computed(() => phoneModels(products.value))
+// A phone chosen earlier opens the filter panel so the customer sees why the list is shorter.
+if (myPhone.value) showFilter.value = true
 
 async function load(attempt = 0) {
   loading.value = true
@@ -297,6 +316,15 @@ onMounted(load)
 </script>
 
 <style scoped>
+.phoneSelect {
+  height: 40px;
+  min-width: 200px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 0 10px;
+  font: inherit;
+  background: #fff;
+}
 .ratingOpts {
   display: flex;
   gap: 8px;

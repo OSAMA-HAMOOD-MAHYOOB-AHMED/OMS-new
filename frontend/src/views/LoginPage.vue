@@ -5,7 +5,40 @@
       <h2 class="h2">{{ tp('Welcome Back') }}</h2>
       <p class="sub">{{ tp('Sign in to your account') }}</p>
 
-      <form class="form" @submit.prevent="submit">
+      <div class="modes" role="tablist">
+        <button type="button" role="tab" :class="{ on: mode === 'password' }" :aria-selected="mode === 'password' ? 'true' : 'false'" @click="mode = 'password'">
+          {{ tp('Password') }}
+        </button>
+        <button type="button" role="tab" :class="{ on: mode === 'code' }" :aria-selected="mode === 'code' ? 'true' : 'false'" @click="mode = 'code'">
+          {{ tp('Code to my phone') }}
+        </button>
+      </div>
+
+      <form v-if="mode === 'code'" class="form" novalidate @submit.prevent="codeSent ? verifyCode() : sendCode()">
+        <label class="field">
+          <span class="lbl">{{ tp('Mobile number') }}</span>
+          <div class="input">
+            <span class="glyph" aria-hidden="true">📱</span>
+            <input v-model.trim="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05XXXXXXXX" autocomplete="tel" :disabled="codeSent" />
+          </div>
+        </label>
+        <template v-if="codeSent">
+          <p class="notice">{{ tp(codeMessage) }}</p>
+          <label class="field">
+            <span class="lbl">{{ tp('6-digit code') }}</span>
+            <div class="input">
+              <input v-model.trim="code" type="text" inputmode="numeric" dir="ltr" maxlength="6" autocomplete="one-time-code" placeholder="••••••" class="codeInput" />
+            </div>
+          </label>
+          <button type="button" class="forgot" @click="resetCode">{{ tp('Use another number') }}</button>
+        </template>
+        <button class="btn" type="submit" :disabled="auth.loading || sending">
+          {{ codeSent ? tp(auth.loading ? 'Signing in...' : 'Sign In') : tp(sending ? 'Sending…' : 'Send code') }}
+        </button>
+        <p v-if="codeError" class="error">{{ tp(codeError) }}</p>
+      </form>
+
+      <form v-else class="form" @submit.prevent="submit">
         <label class="field">
           <span class="lbl">{{ tp('Email or phone number') }}</span>
           <div class="input">
@@ -72,6 +105,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { siteLogoUrl } from '../utils/images'
+import { api } from '../api/client'
 
 const { tp } = useI18n()
 
@@ -91,6 +125,44 @@ function roleHome(role) {
   return { name: 'home' }
 }
 
+// ----- Sign in with a one-time code -----
+const mode = ref('password')
+const phone = ref('')
+const code = ref('')
+const codeSent = ref(false)
+const codeMessage = ref('')
+const codeError = ref(null)
+const sending = ref(false)
+
+async function sendCode() {
+  codeError.value = null
+  sending.value = true
+  try {
+    const res = await api.post('/api/auth/phone/request', { phone: phone.value })
+    codeSent.value = true
+    codeMessage.value = res.data.message
+  } catch (e) {
+    codeError.value = (typeof e?.response?.data === 'string' && e.response.data) || 'Could not send the code. Please try again.'
+  } finally {
+    sending.value = false
+  }
+}
+
+async function verifyCode() {
+  codeError.value = null
+  const result = await auth.loginWithCode({ phone: phone.value, code: code.value })
+  if (result !== 'ok') return
+  const next = route.query.next
+  if (typeof next === 'string' && next.startsWith('/')) return router.push(next)
+  return router.push(roleHome(auth.role))
+}
+
+function resetCode() {
+  codeSent.value = false
+  code.value = ''
+  codeError.value = null
+}
+
 async function submit() {
   unverifiedEmail.value = ''
   const result = await auth.login({ email: email.value, password: password.value })
@@ -107,7 +179,38 @@ async function submit() {
 </script>
 
 <style scoped>
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--sand-2);
+  margin-bottom: 12px;
+}
+.modes button {
+  height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.modes button.on {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.codeInput {
+  letter-spacing: 8px;
+  font-size: 20px;
+  text-align: center;
+}
 .forgot {
+  border: 0;
+  background: none;
+  cursor: pointer;
   justify-self: end;
   margin-top: -4px;
   font-size: 13px;

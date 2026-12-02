@@ -213,13 +213,19 @@ public sealed class InvoicePdfGenerator(IWebHostEnvironment env, ILogger<Invoice
 
                 row.RelativeItem().Element(c => Card(c, "Shipping", "الشحن", stack =>
                 {
-                    Detail(stack, "Carrier", "شركة الشحن", data.ShippingCarrier);
-                    Detail(stack, "Service", "الخدمة", data.ShippingService);
+                    var (svcEn, svcAr) = Translate(data.ShippingService);
+                    Detail(stack, "Method", "طريقة الاستلام", svcEn, svcAr);
                     var (costEn, costAr) = Translate(data.ShippingCostLabel);
                     Detail(stack, "Shipping cost", "تكلفة الشحن", costEn, costAr);
-                    var (etaEn, etaAr) = Translate(data.ShippingEstimatedDelivery);
-                    Detail(stack, "Estimated delivery", "موعد التوصيل المتوقع", etaEn, etaAr);
-                    Detail(stack, "Tracking number", "رقم التتبّع", data.ShippingTrackingNumber);
+                    if (!string.IsNullOrWhiteSpace(data.ShippingEstimatedDelivery))
+                    {
+                        var (etaEn, etaAr) = Translate(data.ShippingEstimatedDelivery);
+                        Detail(stack, "Estimated delivery", "موعد التوصيل المتوقع", etaEn, etaAr);
+                    }
+                    if (!string.IsNullOrWhiteSpace(data.ShippingCarrier))
+                        Detail(stack, "Carrier", "شركة الشحن", data.ShippingCarrier);
+                    if (!string.IsNullOrWhiteSpace(data.ShippingTrackingNumber))
+                        Detail(stack, "Tracking number", "رقم التتبّع", data.ShippingTrackingNumber);
                 }));
             });
 
@@ -281,12 +287,13 @@ public sealed class InvoicePdfGenerator(IWebHostEnvironment env, ILogger<Invoice
             {
                 totalCard.Border(1).BorderColor(Gold).Background(SoftBg).Padding(10).Column(col =>
                 {
-                    TotalRow(col, "Subtotal", "المجموع الفرعي", fmt(data.TotalPrice + data.Discount));
+                    TotalRow(col, "Subtotal", "المجموع الفرعي", fmt(data.TotalPrice + data.Discount - data.ShippingCost));
                     if (data.Discount > 0)
                         TotalRow(col, string.IsNullOrEmpty(data.CouponCode) ? "Discount" : $"Discount ({data.CouponCode})",
                             "الخصم", "-" + fmt(data.Discount), Success);
                     var (costEn, costAr) = Translate(data.ShippingCostLabel);
-                    TotalRow(col, "Shipping", "الشحن", costAr is null ? costEn : $"{costEn} · {costAr}", Success);
+                    TotalRow(col, "Shipping", "الشحن", data.ShippingCost > 0 ? fmt(data.ShippingCost) : costAr is null ? costEn : $"{costEn} · {costAr}",
+                        data.ShippingCost > 0 ? (Color?)null : Success);
                     col.Item().PaddingVertical(6).LineHorizontal(1).LineColor(Border);
                     col.Item().Row(r =>
                     {
@@ -421,10 +428,20 @@ public sealed class InvoicePdfGenerator(IWebHostEnvironment env, ILogger<Invoice
     }
 
     /// <summary>Arabic for the fixed shipping phrases the order service stores.</summary>
+    private static readonly string DeliveryEta = Oms.Api.Orders.DeliveryService.Delivery.EtaEn;
+    private static readonly string DeliveryEtaAr = Oms.Api.Orders.DeliveryService.Delivery.EtaAr;
+    private static readonly string PickupEta = Oms.Api.Orders.DeliveryService.Pickup.EtaEn;
+    private static readonly string PickupEtaAr = Oms.Api.Orders.DeliveryService.Pickup.EtaAr;
+
     private static (string En, string? Ar) Translate(string text) => text switch
     {
         "Free" => ("Free", "مجاني"),
         "3–5 business days" or "3-5 business days" => (text, "من 3 إلى 5 أيام عمل"),
+        "Home delivery" => (text, "توصيل للبيت"),
+        "Pick up from the shop" => (text, "استلام من المحل"),
+        "Standard delivery" => (text, "توصيل"),
+        _ when text == DeliveryEta => (text, DeliveryEtaAr),
+        _ when text == PickupEta => (text, PickupEtaAr),
         _ => (text, null),
     };
 }

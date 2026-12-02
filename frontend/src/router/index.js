@@ -32,6 +32,7 @@ import AdminSettingsPage from '../views/admin/AdminSettingsPage.vue'
 import FavouritesPage from '../views/FavouritesPage.vue'
 import NotificationsPage from '../views/NotificationsPage.vue'
 import VouchersPage from '../views/VouchersPage.vue'
+import PoliciesPage from '../views/PoliciesPage.vue'
 
 const AUTH_STORAGE_KEY = 'oms_auth'
 
@@ -72,6 +73,7 @@ const router = createRouter({
     { path: '/reset-password', name: 'resetPassword', component: PasswordResetPage },
     { path: '/privacy', name: 'privacy', component: PrivacyPage },
     { path: '/vouchers', name: 'vouchers', component: VouchersPage },
+    { path: '/policies/:kind', name: 'policy', component: PoliciesPage },
     { path: '/favourites', name: 'favourites', component: FavouritesPage, meta: { auth: true, roles: ['Customer'] } },
     { path: '/notifications', name: 'notifications', component: NotificationsPage, meta: { auth: true, roles: ['Customer'] } },
     { path: '/login', name: 'login', component: LoginPage, meta: { guestOnly: true } },

@@ -78,11 +78,12 @@
         <div class="metaRow">
           <div class="pay">{{ t('orders.payment') }}: <span class="strong">{{ tp(paymentLabel(o.paymentMethod)) }}</span></div>
           <div class="pay">
-            {{ t('orders.shipping') }}: <span class="strong">{{ o.shippingService || 'FedEx Express' }}</span>
-            <span class="mutedInline"> · {{ o.shippingEstimatedDelivery ? tp(o.shippingEstimatedDelivery) : t('orders.days') }}</span>
+            {{ t('orders.shipping') }}: <span class="strong">{{ tp(o.shippingService || 'Standard delivery') }}</span>
+            <span class="mutedInline"> · {{ o.shippingCost > 0 ? format(o.shippingCost) : tp('Free') }}</span>
           </div>
+          <div v-if="o.shippingAddress" class="pay" dir="auto">{{ tp('Address') }}: {{ o.shippingAddress }}</div>
           <div v-if="o.shippingTrackingNumber" class="pay tracking">
-            {{ t('orders.tracking') }}: <span class="strong mono">{{ o.shippingTrackingNumber }}</span>
+            {{ t('orders.tracking') }}: <span class="strong mono">{{ o.shippingCarrier ? tp(o.shippingCarrier) + ' ' : '' }}{{ o.shippingTrackingNumber }}</span>
           </div>
         </div>
 

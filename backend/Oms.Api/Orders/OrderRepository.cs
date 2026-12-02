@@ -235,7 +235,13 @@ public sealed class OrderRepository(IDbConnectionFactory db)
               o.statusupdatedat AS StatusUpdatedAt,
               o.discount AS Discount,
               o.cancelreason AS CancelReason,
-              o.returnreason AS ReturnReason
+              o.returnreason AS ReturnReason,
+              o.shipmethod AS ShipMethod,
+              o.shipfee AS ShipFee,
+              o.shipaddress AS ShipAddress,
+              o.shipcity AS ShipCity,
+              o.carrier AS Carrier,
+              o.trackingnumber AS TrackingNumber
             FROM "Order" o
             WHERE o.email = @email
             ORDER BY o.orderDate DESC;
@@ -276,7 +282,15 @@ public sealed class OrderRepository(IDbConnectionFactory db)
             PaymentMethod = h.PaymentMethod,
             PaymentStatus = h.PaymentStatus,
             CreditStatus = h.CreditStatus,
-            ShippingTrackingNumber = ShippingInfo.TrackingNumber(h.OrderID),
+            ShippingCarrier = h.Carrier ?? "",
+            ShippingService = ShippingInfo.Service(h.ShipMethod),
+            ShippingCost = h.ShipFee,
+            ShippingCostLabel = ShippingInfo.CostLabel(h.ShipFee),
+            ShippingEstimatedDelivery = ShippingInfo.Eta(h.ShipMethod),
+            ShippingTrackingNumber = h.TrackingNumber ?? "",
+            ShippingMethod = h.ShipMethod,
+            ShippingAddress = h.ShipAddress,
+            ShippingCity = h.ShipCity,
             Discount = h.Discount,
             CancelReason = h.CancelReason,
             ReturnReason = h.ReturnReason,
@@ -297,7 +311,14 @@ public sealed class OrderRepository(IDbConnectionFactory db)
               paymentMethod AS PaymentMethod,
               email AS Email,
               cancelreason AS CancelReason,
-              returnreason AS ReturnReason
+              returnreason AS ReturnReason,
+              shipmethod AS ShipMethod,
+              shipfee AS ShipFee,
+              shipaddress AS ShipAddress,
+              shipcity AS ShipCity,
+              shipphone AS ShipPhone,
+              carrier AS Carrier,
+              trackingnumber AS TrackingNumber
             FROM "Order"
             ORDER BY orderDate DESC
             LIMIT @limit;

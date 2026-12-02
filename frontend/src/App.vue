@@ -312,9 +312,22 @@
           <RouterLink :to="{ name: 'products', query: { offers: '1' } }">{{ tp('Offers') }}</RouterLink>
           <RouterLink :to="{ name: 'vouchers' }">{{ tp('Vouchers') }}</RouterLink>
           <RouterLink :to="{ name: 'contact' }">{{ tp('Contact us') }}</RouterLink>
+          <RouterLink :to="{ name: 'policy', params: { kind: 'returns' } }">{{ tp('Return and exchange policy') }}</RouterLink>
+          <RouterLink :to="{ name: 'policy', params: { kind: 'shipping' } }">{{ tp('Shipping policy') }}</RouterLink>
+          <RouterLink :to="{ name: 'policy', params: { kind: 'terms' } }">{{ tp('Terms and conditions') }}</RouterLink>
           <RouterLink :to="{ name: 'privacy' }">{{ tp('Privacy policy') }}</RouterLink>
           <a v-if="whatsappLink" :href="whatsappLink" target="_blank" rel="noopener">WhatsApp</a>
         </nav>
+      </div>
+      <!-- Legal details and social accounts (Store settings). -->
+      <div v-if="settings.crNumber || settings.businessCenterUrl || socialLinks.length" class="footerLegal">
+        <span v-if="settings.crNumber">{{ tp('Commercial registration') }}: <bdi dir="ltr">{{ settings.crNumber }}</bdi></span>
+        <a v-if="settings.businessCenterUrl" :href="settings.businessCenterUrl" target="_blank" rel="noopener" class="verified">
+          <AppIcon name="shield" :size="16" />{{ tp('Authenticated by the Saudi Business Center') }}
+        </a>
+        <span v-if="socialLinks.length" class="socials">
+          <a v-for="s in socialLinks" :key="s.name" :href="s.url" target="_blank" rel="noopener">{{ s.name }}</a>
+        </span>
       </div>
       <div class="footerBottom">
         <span>{{ t('shell.rights', { year: new Date().getFullYear() }) }}</span>
@@ -374,7 +387,7 @@ import { favouriteIds, startShopper, stopShopper, unreadCount } from './stores/s
 import { addSearch, clearSearches, recentSearches } from './utils/recent'
 import { useI18n } from './i18n'
 import { loadCategories, shopCategories } from './stores/categories'
-import { loadSettings, localized, whatsappLink } from './stores/settings'
+import { loadSettings, localized, settings, whatsappLink } from './stores/settings'
 import ChatBot from './components/ChatBot.vue'
 import AppIcon from './components/AppIcon.vue'
 
@@ -396,6 +409,21 @@ const role = computed(() => auth.role)
 loadCategories()
 loadSettings()
 const shopCats = shopCategories
+
+// Social links from Store settings: a handle or a full link both work.
+const socialLinks = computed(() => {
+  const s = settings.value
+  const handle = (v) => String(v || '').trim().replace(/^@/, '')
+  const link = (v, base) => (/^https?:\/\//.test(v) ? v : base + handle(v))
+  return [
+    ['Instagram', s.instagram, 'https://instagram.com/'],
+    ['Snapchat', s.snapchat, 'https://snapchat.com/add/'],
+    ['TikTok', s.tiktok, 'https://tiktok.com/@'],
+    ['X', s.x, 'https://x.com/'],
+  ]
+    .filter(([, v]) => handle(v))
+    .map(([name, v, base]) => ({ name, url: link(String(v).trim(), base) }))
+})
 
 const isAdminShell = computed(() => {
   if (!isAuthed.value) return false
@@ -810,6 +838,31 @@ async function logout() {
   color: #fff;
   font-weight: 600;
   font-size: 15px;
+}
+.footerLegal {
+  width: min(1240px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 14px 0;
+  border-top: 1px solid #2e2a24;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  font-size: 13px;
+  color: #cfc7b8;
+}
+.footerLegal a {
+  color: #e9d9b8;
+  text-decoration: none;
+}
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.socials {
+  display: inline-flex;
+  gap: 14px;
 }
 .footerBottom {
   width: min(1240px, calc(100% - 32px));

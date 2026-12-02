@@ -24,6 +24,13 @@ public sealed class RecentOrderRow
     public required string Email { get; init; }
     public string? CancelReason { get; init; }
     public string? ReturnReason { get; init; }
+    public string? ShipMethod { get; init; }
+    public decimal ShipFee { get; init; }
+    public string? ShipAddress { get; init; }
+    public string? ShipCity { get; init; }
+    public string? ShipPhone { get; init; }
+    public string? Carrier { get; init; }
+    public string? TrackingNumber { get; init; }
 }
 
 public sealed class LowStockRow

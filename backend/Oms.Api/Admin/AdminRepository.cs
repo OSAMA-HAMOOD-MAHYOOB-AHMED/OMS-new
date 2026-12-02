@@ -30,6 +30,10 @@ public sealed class AdminRepository(IDbConnectionFactory db)
               specs AS Specs,
               descriptionar AS DescriptionAr,
               specsar AS SpecsAr,
+              variantgroup AS VariantGroup,
+              variantmodel AS VariantModel,
+              variantcolor AS VariantColor,
+              compatible AS Compatible,
               createdat AS CreatedAt,
               ARRAY(
                 SELECT COALESCE(ph.externalurl, '/api/products/' || pr.productid || '/photos/' || ph.photoid)
@@ -51,11 +55,29 @@ public sealed class AdminRepository(IDbConnectionFactory db)
     // Saves the product and keeps its Inventory row in step with stockLevel, the
     // same way stock receipts and orders update both tables. A new product gets
     // an Inventory row so it can be ordered and appears in the warehouse screens.
+    private static string? Short(string? s, int max)
+    {
+        var t = (s ?? "").Trim();
+        return t.Length == 0 ? null : t.Length > max ? t[..max] : t;
+    }
+
+    /// <summary>"iPhone 15 ,iphone 15 pro" → "iPhone 15, iphone 15 pro"; "*" stays "*" (every phone).</summary>
+    private static string? NormalizeCompatible(string? s)
+    {
+        var parts = (s ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(p => System.Text.RegularExpressions.Regex.Replace(p, @"\s+", " "))
+            .Where(p => p.Length is > 0 and <= 60).Distinct(StringComparer.OrdinalIgnoreCase).Take(40).ToList();
+        if (parts.Contains("*")) return "*";
+        return parts.Count == 0 ? null : string.Join(", ", parts);
+    }
+
     public async Task UpsertProduct(ProductUpsertRequest req)
     {
         const string upsertProduct = """
-            INSERT INTO Product (productID, name, category, price, stockLevel, description, imageUrl, compareatprice, specs, descriptionar, specsar)
-            VALUES (@productID, @name, @category, @price, @stockLevel, @description, @imageUrl, @compareAtPrice, @specs, @descriptionAr, @specsAr)
+            INSERT INTO Product (productID, name, category, price, stockLevel, description, imageUrl, compareatprice, specs, descriptionar, specsar,
+                                 variantgroup, variantmodel, variantcolor, compatible)
+            VALUES (@productID, @name, @category, @price, @stockLevel, @description, @imageUrl, @compareAtPrice, @specs, @descriptionAr, @specsAr,
+                    @variantGroup, @variantModel, @variantColor, @compatible)
             ON CONFLICT (productID) DO UPDATE SET
               name = EXCLUDED.name,
               category = EXCLUDED.category,
@@ -67,7 +89,11 @@ public sealed class AdminRepository(IDbConnectionFactory db)
               compareatprice = CASE WHEN @keepCompare THEN Product.compareatprice ELSE EXCLUDED.compareatprice END,
               specs = CASE WHEN @keepSpecs THEN Product.specs ELSE EXCLUDED.specs END,
               descriptionar = CASE WHEN @keepDescriptionAr THEN Product.descriptionar ELSE EXCLUDED.descriptionar END,
-              specsar = CASE WHEN @keepSpecsAr THEN Product.specsar ELSE EXCLUDED.specsar END;
+              specsar = CASE WHEN @keepSpecsAr THEN Product.specsar ELSE EXCLUDED.specsar END,
+              variantgroup = CASE WHEN @keepVariant THEN Product.variantgroup ELSE EXCLUDED.variantgroup END,
+              variantmodel = CASE WHEN @keepVariant THEN Product.variantmodel ELSE EXCLUDED.variantmodel END,
+              variantcolor = CASE WHEN @keepVariant THEN Product.variantcolor ELSE EXCLUDED.variantcolor END,
+              compatible = CASE WHEN @keepCompatible THEN Product.compatible ELSE EXCLUDED.compatible END;
             """;
 
         const string lockInventory = """
@@ -118,7 +144,14 @@ public sealed class AdminRepository(IDbConnectionFactory db)
             specsAr = string.IsNullOrWhiteSpace(req.SpecsAr) ? null : req.SpecsAr.Trim(),
             // Older app versions don't send the Arabic fields: keep what is saved.
             keepDescriptionAr = req.DescriptionAr is null,
-            keepSpecsAr = req.SpecsAr is null
+            keepSpecsAr = req.SpecsAr is null,
+            variantGroup = Short(req.VariantGroup, 60),
+            variantModel = Short(req.VariantModel, 60),
+            variantColor = Short(req.VariantColor, 40),
+            // Not sent (older app versions) keeps the options; "" clears them.
+            keepVariant = req.VariantGroup is null && req.VariantModel is null && req.VariantColor is null,
+            compatible = NormalizeCompatible(req.Compatible),
+            keepCompatible = req.Compatible is null
         }, tx);
 
         var inv = await conn.QuerySingleOrDefaultAsync<(string InventoryID, int QuantityAvailable)>(

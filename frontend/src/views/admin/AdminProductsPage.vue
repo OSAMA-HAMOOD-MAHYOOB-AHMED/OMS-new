@@ -110,6 +110,26 @@
             <span>{{ tp('Specifications in Arabic') }}</span>
             <textarea v-model="form.specsAr" rows="4" dir="rtl" placeholder="السعة: 20000 ملي أمبير" />
           </label>
+          <label class="field wide">
+            <span>{{ tp('Works with phones') }}</span>
+            <input v-model.trim="form.compatible" dir="ltr" :placeholder="tp('iPhone 15, iPhone 15 Pro — or * for every phone')" />
+          </label>
+          <div class="field wide optionsHelp">
+            <span>{{ tp('Options (optional)') }}</span>
+            <small>{{ tp('To sell one product in several models or colours, add each one as its own product with the same group name.') }}</small>
+          </div>
+          <label class="field">
+            <span>{{ tp('Group name') }}</span>
+            <input v-model.trim="form.variantGroup" dir="ltr" maxlength="60" placeholder="spigen-ultra-hybrid" />
+          </label>
+          <label class="field">
+            <span>{{ tp('Phone model of this option') }}</span>
+            <input v-model.trim="form.variantModel" dir="ltr" maxlength="60" placeholder="iPhone 15 Pro" />
+          </label>
+          <label class="field">
+            <span>{{ tp('Colour of this option') }}</span>
+            <input v-model.trim="form.variantColor" maxlength="40" :placeholder="tp('Black')" />
+          </label>
         </div>
       </div>
       <div class="formActions">
@@ -249,6 +269,10 @@ const emptyForm = () => ({
   specs: '',
   descriptionAr: '',
   specsAr: '',
+  compatible: '',
+  variantGroup: '',
+  variantModel: '',
+  variantColor: '',
 })
 const form = reactive(emptyForm())
 
@@ -478,6 +502,10 @@ function edit(p) {
   form.specs = p.specs || ''
   form.descriptionAr = p.descriptionAr || ''
   form.specsAr = p.specsAr || ''
+  form.compatible = p.compatible || ''
+  form.variantGroup = p.variantGroup || ''
+  form.variantModel = p.variantModel || ''
+  form.variantColor = p.variantColor || ''
   ok.value = null
   error.value = null
   focusPanel()
@@ -505,6 +533,10 @@ async function save() {
       specs: form.specs || '',
       descriptionAr: form.descriptionAr || '',
       specsAr: form.specsAr || '',
+      compatible: form.compatible || '',
+      variantGroup: form.variantGroup || '',
+      variantModel: form.variantModel || '',
+      variantColor: form.variantColor || '',
     })
     if (pendingFile.value) {
       try {
@@ -756,6 +788,10 @@ onBeforeUnmount(clearPick)
   font-size: 13px;
   font-weight: 600;
   color: var(--text-h);
+}
+.optionsHelp small {
+  color: var(--muted);
+  font-weight: 400;
 }
 .field.wide {
   grid-column: 1 / -1;

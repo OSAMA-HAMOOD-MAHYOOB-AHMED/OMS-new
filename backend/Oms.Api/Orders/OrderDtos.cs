@@ -6,7 +6,9 @@ public sealed record CheckoutRequest(
     string PaymentMethod,
     IReadOnlyList<CheckoutItem> Items,
     Oms.Api.Payments.PaymentDetails? PaymentDetails,
-    string? CouponCode = null
+    string? CouponCode = null,
+    string? ShippingMethod = null,   // "delivery" | "pickup" (missing = older app versions)
+    long? AddressId = null
 );
 
 public sealed record CheckoutResponse(
@@ -21,7 +23,10 @@ public sealed record CheckoutResponse(
     string ShippingEstimatedDelivery,
     string ShippingTrackingNumber,
     decimal Discount = 0,
-    string? CouponCode = null
+    string? CouponCode = null,
+    string? ShippingMethod = null,
+    decimal ShippingFee = 0,
+    string? ShippingAddress = null
 );
 
 public sealed record OrderItemResponse(string ProductID, string Name, int Quantity, decimal Subtotal);
@@ -35,12 +40,15 @@ public sealed class OrderResponse
     public required string PaymentMethod { get; init; }
     public string? PaymentStatus { get; init; }
     public string? CreditStatus { get; init; }
-    public string ShippingCarrier { get; init; } = ShippingInfo.Carrier;
-    public string ShippingService { get; init; } = ShippingInfo.Service;
-    public decimal ShippingCost { get; init; } = ShippingInfo.Cost;
-    public string ShippingCostLabel { get; init; } = ShippingInfo.CostLabel;
-    public string ShippingEstimatedDelivery { get; init; } = ShippingInfo.EstimatedDelivery;
+    public string ShippingCarrier { get; init; } = "";
+    public string ShippingService { get; init; } = "";
+    public decimal ShippingCost { get; init; }
+    public string ShippingCostLabel { get; init; } = "Free";
+    public string ShippingEstimatedDelivery { get; init; } = "";
     public string ShippingTrackingNumber { get; init; } = "";
+    public string? ShippingMethod { get; init; }
+    public string? ShippingAddress { get; init; }
+    public string? ShippingCity { get; init; }
     public decimal Discount { get; init; }
     public string? CancelReason { get; init; }
     public string? ReturnReason { get; init; }
@@ -61,6 +69,12 @@ internal sealed class OrderHeaderRow
     public string? PaymentStatus { get; init; }
     public string? CreditStatus { get; init; }
     public DateTime? StatusUpdatedAt { get; init; }
+    public string? ShipMethod { get; init; }
+    public decimal ShipFee { get; init; }
+    public string? ShipAddress { get; init; }
+    public string? ShipCity { get; init; }
+    public string? Carrier { get; init; }
+    public string? TrackingNumber { get; init; }
     public decimal Discount { get; init; }
     public string? CancelReason { get; init; }
     public string? ReturnReason { get; init; }

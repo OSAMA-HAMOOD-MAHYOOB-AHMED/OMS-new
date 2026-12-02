@@ -147,6 +147,8 @@ async function submitCheckout() {
       items: pending.value.items,
       paymentDetails: pending.value.paymentDetails,
       couponCode: pending.value.couponCode || null,
+      shippingMethod: pending.value.shippingMethod || null,
+      addressId: pending.value.addressId || null,
     })
     const [res] = await Promise.all([request, animation])
 
@@ -162,6 +164,9 @@ async function submitCheckout() {
       shippingTrackingNumber: res.data.shippingTrackingNumber,
       discount: res.data.discount || 0,
       couponCode: res.data.couponCode || null,
+      shippingMethod: res.data.shippingMethod || null,
+      shippingFee: res.data.shippingFee || 0,
+      shippingAddress: res.data.shippingAddress || null,
     }
 
     cart.clear()

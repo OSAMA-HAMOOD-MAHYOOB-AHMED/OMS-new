@@ -34,13 +34,13 @@
           <span class="k">{{ tp('Shipping') }}</span>
           <span class="v">{{ shippingLabel }}</span>
         </div>
-        <div class="row">
+        <div v-if="deliveryEta" class="row">
           <span class="k">{{ tp('Delivery') }}</span>
           <span class="v">{{ tp(deliveryEta) }}</span>
         </div>
-        <div v-if="trackingNumber" class="row">
-          <span class="k">{{ tp('FedEx tracking') }}</span>
-          <span class="v mono small">{{ trackingNumber }}</span>
+        <div v-if="order?.shippingAddress" class="row">
+          <span class="k">{{ tp('Address') }}</span>
+          <span class="v" dir="auto">{{ order.shippingAddress }}</span>
         </div>
       </div>
 
@@ -71,7 +71,7 @@ import CheckoutSteps from '../../components/CheckoutSteps.vue'
 import CheckoutReturnPanel from '../../components/CheckoutReturnPanel.vue'
 import { useReturnTimer } from '../../composables/useReturnTimer'
 import { loadCompletedOrder, paymentMethodLabel } from '../../stores/checkout'
-import { SHIPPING, trackingNumber as buildTracking } from '../../utils/shipping'
+
 import { useCurrency } from '../../composables/useCurrency'
 import { useAuthStore } from '../../stores/auth'
 
@@ -86,15 +86,11 @@ const order = ref(null)
 
 const methodLabel = computed(() => paymentMethodLabel(order.value?.paymentMethod))
 const shippingLabel = computed(() => {
-  // The service name already includes the carrier ("FedEx Express").
-  const service = order.value?.shippingService || SHIPPING.service
-  const cost = order.value?.shippingCostLabel || SHIPPING.costLabel
-  return `${service} — ${tp(cost)}`
+  const service = order.value?.shippingService || 'Standard delivery'
+  const fee = Number(order.value?.shippingFee) || 0
+  return `${tp(service)} — ${fee > 0 ? format(fee) : tp('Free')}`
 })
-const deliveryEta = computed(() => order.value?.shippingEstimatedDelivery || SHIPPING.estimatedDelivery)
-const trackingNumber = computed(() =>
-  order.value?.shippingTrackingNumber || (order.value?.orderID ? buildTracking(order.value.orderID) : ''),
-)
+const deliveryEta = computed(() => order.value?.shippingEstimatedDelivery || '')
 
 // The confirmation is a short stop on the way to the invoice.
 const CONFIRMATION_SECONDS = 15

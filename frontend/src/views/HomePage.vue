@@ -150,6 +150,7 @@ import { useI18n } from '../i18n'
 import AppIcon from '../components/AppIcon.vue'
 import ProductCard from '../components/ProductCard.vue'
 import { recentIds } from '../utils/recent'
+import { groupVariants } from '../utils/variants'
 import { loadCategories, shopCategories } from '../stores/categories'
 
 const { t, tp, isRtl, categoryLabel, categoryIcon } = useI18n()
@@ -264,7 +265,7 @@ onUnmounted(() => clearInterval(timer))
 async function loadProducts() {
   try {
     const res = await api.get('/api/products')
-    if (Array.isArray(res.data)) products.value = res.data
+    if (Array.isArray(res.data)) products.value = groupVariants(res.data)
   } catch {
     // The home page still works without the product strip.
   }

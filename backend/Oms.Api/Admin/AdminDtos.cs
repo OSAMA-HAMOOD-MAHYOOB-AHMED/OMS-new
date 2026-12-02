@@ -11,7 +11,11 @@ public sealed record ProductUpsertRequest(
     decimal? CompareAtPrice = null,
     string? Specs = null,
     string? DescriptionAr = null,
-    string? SpecsAr = null
+    string? SpecsAr = null,
+    string? VariantGroup = null,
+    string? VariantModel = null,
+    string? VariantColor = null,
+    string? Compatible = null
 );
 
 public sealed record AdminCustomerRow(string Email, string Name, string PhoneNumber, string Address, string Role);

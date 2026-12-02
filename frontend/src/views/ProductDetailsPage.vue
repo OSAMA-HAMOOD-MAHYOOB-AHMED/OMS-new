@@ -27,6 +27,7 @@
           <span class="sku">{{ t('product.sku') }}: <span dir="ltr">{{ product.productID }}</span></span>
         </div>
         <h1 class="title" dir="auto">{{ product.name }}</h1>
+        <p v-if="worksWith" class="worksWith"><AppIcon name="phone" :size="16" />{{ worksWith }}</p>
         <button v-if="product.reviewCount" class="ratingLink" type="button" @click="openTab('reviews')">
           <StarRating :value="product.rating" size="md" />
           <span>{{ Number(product.rating).toFixed(1) }} · {{ product.reviewCount }} {{ tp(product.reviewCount === 1 ? 'review' : 'reviews') }}</span>
@@ -46,6 +47,24 @@
         </span>
         <span v-else class="stock out"><span class="dot" />{{ t('common.outOfStock') }}</span>
 
+        <!-- Options: other products in the same group (phone model, colour). -->
+        <div v-if="optionModels.length > 1" class="options">
+          <span class="optLabel">{{ tp('Phone model') }}</span>
+          <div class="optChips">
+            <button v-for="m in optionModels" :key="m" type="button" class="optChip" :class="{ on: m === product.variantModel }" @click="pickOption(m, product.variantColor)">
+              {{ m }}
+            </button>
+          </div>
+        </div>
+        <div v-if="optionColors.length > 1" class="options">
+          <span class="optLabel">{{ tp('Colour') }}</span>
+          <div class="optChips">
+            <button v-for="c in optionColors" :key="c" type="button" class="optChip" :class="{ on: c === product.variantColor }" @click="pickOption(product.variantModel, c)">
+              {{ tp(c) }}
+            </button>
+          </div>
+        </div>
+
         <div class="divider" />
 
         <template v-if="canBuy">
@@ -64,8 +83,13 @@
               {{ auth.token ? (justAdded ? t('common.added') : t('common.addToCart')) : t('product.loginToBuy') }}
             </button>
           </div>
-          <button v-if="auth.token" class="goldBtn" type="button" :disabled="product.stockLevel <= 0" @click="addToCart(true)">
+          <button v-if="auth.token && product.stockLevel > 0" class="goldBtn" type="button" @click="addToCart(true)">
             {{ t('product.buyNow') }}
+          </button>
+          <!-- Sold out: ask to be told when it's back (by notification and email). -->
+          <button v-if="product.stockLevel <= 0" class="alertBtn" :class="{ on: alertOn }" type="button" @click="toggleStockAlert">
+            <AppIcon :name="alertOn ? 'check' : 'bell'" :size="18" />
+            {{ alertOn ? tp("We'll let you know when it's back") : tp('Notify me when available') }}
           </button>
         </template>
 
@@ -195,6 +219,8 @@ import StarRating from '../components/StarRating.vue'
 import ProductGallery from '../components/ProductGallery.vue'
 import FavButton from '../components/FavButton.vue'
 import { addRecent } from '../utils/recent'
+import { compatibleList, groupVariants, siblings } from '../utils/variants'
+import { alertIds, toggleAlert } from '../stores/shopper'
 import { discountPercent, isOnSale } from '../utils/pricing'
 
 const { t, tp, locale, categoryGroup, categoryLabel } = useI18n()
@@ -209,6 +235,30 @@ const { format } = useCurrency()
 const id = computed(() => route.params.id)
 const product = ref(null)
 const related = ref([])
+const allProducts = ref([])
+
+// "Works with": every phone, or the models the admin listed.
+const worksWith = computed(() => {
+  const list = compatibleList(product.value)
+  if (!list.length) return ''
+  return list.includes('*') ? tp('Works with all phones') : `${tp('Works with')}: ${list.join('، ')}`
+})
+
+// Options from the same variant group.
+const group = computed(() => siblings(allProducts.value, product.value))
+const optionModels = computed(() => [...new Set(group.value.map((p) => p.variantModel).filter(Boolean))])
+const optionColors = computed(() => {
+  const sameModel = group.value.filter((p) => !product.value?.variantModel || p.variantModel === product.value.variantModel)
+  return [...new Set(sameModel.map((p) => p.variantColor).filter(Boolean))]
+})
+function pickOption(model, color) {
+  const g = group.value
+  const hit =
+    g.find((p) => p.variantModel === model && p.variantColor === color) ||
+    g.find((p) => p.variantModel === model) ||
+    g.find((p) => p.variantColor === color)
+  if (hit && hit.productID !== product.value.productID) router.replace({ name: 'productDetails', params: { id: hit.productID } })
+}
 const loading = ref(false)
 const error = ref(null)
 const qty = ref(1)
@@ -254,6 +304,7 @@ const specRows = computed(() => {
   return [
     { label: t('product.sku'), value: p.productID },
     { label: tp('Category'), value: categoryLabel(p.category) },
+    ...(worksWith.value ? [{ label: tp('Works with'), value: worksWith.value.replace(/^[^:]*:\s*/, '') }] : []),
     ...rows,
     { label: t('product.stockLabel'), value: p.stockLevel > 0 ? t('common.available', { n: p.stockLevel }) : t('common.outOfStock') },
   ]
@@ -355,8 +406,11 @@ async function load() {
     loadReviews()
 
     const all = await api.get('/api/products')
+    allProducts.value = all.data
     const group = categoryGroup(product.value.category)
-    const others = all.data.filter((p) => p.productID !== product.value.productID && Number(p.stockLevel) > 0)
+    const others = groupVariants(
+      all.data.filter((p) => p.productID !== product.value.productID && Number(p.stockLevel) > 0 && (!p.variantGroup || p.variantGroup !== product.value.variantGroup)),
+    )
     const same = others.filter((p) => categoryGroup(p.category) === group)
     const rest = others.filter((p) => categoryGroup(p.category) !== group)
     related.value = [...same, ...rest].slice(0, 4)
@@ -365,6 +419,15 @@ async function load() {
   } finally {
     loading.value = false
   }
+}
+
+const alertOn = computed(() => !!product.value && alertIds.value.includes(product.value.productID))
+function toggleStockAlert() {
+  if (!auth.token) {
+    router.push({ name: 'login', query: { next: route.fullPath } })
+    return
+  }
+  toggleAlert(product.value.productID)
 }
 
 function addToCart(goToCart) {
@@ -634,6 +697,60 @@ onMounted(load)
   border-bottom: 0;
 }
 
+.alertBtn {
+  height: 50px;
+  border-radius: 12px;
+  border: 1px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.alertBtn.on {
+  background: var(--sand-2);
+  border-color: var(--gold);
+  color: var(--gold-text);
+}
+.worksWith {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-size: 14px;
+}
+.options {
+  display: grid;
+  gap: 8px;
+}
+.optLabel {
+  font-size: 14px;
+  font-weight: 600;
+}
+.optChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.optChip {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--ink);
+}
+.optChip.on {
+  border: 2px solid var(--ink);
+  font-weight: 700;
+}
 .soldLine {
   color: var(--muted);
   font-size: 14px;

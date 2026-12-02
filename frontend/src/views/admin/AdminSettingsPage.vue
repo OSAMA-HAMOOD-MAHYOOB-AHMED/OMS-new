@@ -58,6 +58,63 @@
         </label>
       </div>
 
+      <h2 class="h2">{{ tp('Delivery fees') }}</h2>
+      <div class="grid">
+        <label class="field">
+          <span>{{ tp('Shop city') }}</span>
+          <select v-model="form.shipLocalCity">
+            <option value="">{{ tp('Jeddah') }}</option>
+            <option v-for="c in cities" :key="c.en" :value="c.en">{{ locale === 'ar' ? c.ar : c.en }}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>{{ tp('Delivery inside the shop city (SAR)') }}</span>
+          <input v-model="form.shipLocalFee" type="number" min="0" step="1" dir="ltr" placeholder="20" />
+        </label>
+        <label class="field">
+          <span>{{ tp('Delivery to other cities (SAR)') }}</span>
+          <input v-model="form.shipOtherFee" type="number" min="0" step="1" dir="ltr" placeholder="35" />
+        </label>
+        <label class="field">
+          <span>{{ tp('Free delivery for orders over (SAR, 0 = off)') }}</span>
+          <input v-model="form.shipFreeOver" type="number" min="0" step="1" dir="ltr" placeholder="200" />
+        </label>
+        <label class="field check">
+          <input type="checkbox" :checked="form.shipPickup !== '0'" @change="form.shipPickup = $event.target.checked ? '1' : '0'" />
+          <span>{{ tp('Customers can pick up from the shop') }}</span>
+        </label>
+      </div>
+
+      <h2 class="h2">{{ tp('Legal details') }}</h2>
+      <p class="sub">{{ tp('Saudi e-commerce rules ask stores to show these. They appear at the bottom of every page.') }}</p>
+      <div class="grid">
+        <label class="field">
+          <span>{{ tp('Commercial registration (CR) number') }}</span>
+          <input v-model="form.crNumber" type="text" dir="ltr" maxlength="20" />
+        </label>
+        <label class="field">
+          <span>{{ tp('Saudi Business Center authentication link') }}</span>
+          <input v-model="form.businessCenterUrl" type="url" dir="ltr" placeholder="https://..." />
+        </label>
+      </div>
+
+      <h2 class="h2">{{ tp('Social accounts') }}</h2>
+      <div class="grid">
+        <label v-for="s in socials" :key="s.key" class="field">
+          <span>{{ s.label }}</span>
+          <input v-model="form[s.key]" type="text" dir="ltr" :placeholder="s.hint" />
+        </label>
+      </div>
+
+      <h2 class="h2">{{ tp('Store policies') }}</h2>
+      <p class="sub">{{ tp('Leave empty to use the standard text written for the store. Write your own to replace it.') }}</p>
+      <div class="grid">
+        <label v-for="p in policyFields" :key="p.key" class="field wide">
+          <span>{{ p.label }}</span>
+          <textarea v-model="form[p.key]" rows="5" :dir="p.key.endsWith('Ar') ? 'rtl' : 'ltr'" maxlength="8000" />
+        </label>
+      </div>
+
       <p v-if="error" class="msg error" role="alert">{{ tp(error) }}</p>
       <p v-if="ok" class="msg ok" role="status">{{ tp(ok) }}</p>
       <button class="btnPrimary" type="submit" :disabled="saving || loading">{{ saving ? tp('Saving…') : tp('Save settings') }}</button>
@@ -66,12 +123,29 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { api } from '../../api/client'
 import { useI18n } from '../../i18n'
 import { loadSettings } from '../../stores/settings'
+import { delivery, loadDelivery } from '../../stores/delivery'
 
-const { tp } = useI18n()
+const { tp, locale } = useI18n()
+loadDelivery()
+const cities = computed(() => (delivery.value?.cities || []).filter((c) => c.en !== 'Other'))
+const socials = [
+  { key: 'instagram', label: 'Instagram', hint: 'alwakeel.store' },
+  { key: 'snapchat', label: 'Snapchat', hint: 'alwakeel.store' },
+  { key: 'tiktok', label: 'TikTok', hint: 'alwakeel.store' },
+  { key: 'x', label: 'X (Twitter)', hint: 'alwakeel_store' },
+]
+const policyFields = computed(() => [
+  { key: 'returnPolicyAr', label: tp('Return and exchange policy (Arabic)') },
+  { key: 'returnPolicyEn', label: tp('Return and exchange policy (English)') },
+  { key: 'shippingPolicyAr', label: tp('Shipping policy (Arabic)') },
+  { key: 'shippingPolicyEn', label: tp('Shipping policy (English)') },
+  { key: 'termsAr', label: tp('Terms and conditions (Arabic)') },
+  { key: 'termsEn', label: tp('Terms and conditions (English)') },
+])
 const form = reactive({})
 const loading = ref(true)
 const saving = ref(false)
@@ -149,6 +223,20 @@ onMounted(load)
   min-width: 0;
   font-size: 13px;
   color: var(--muted);
+}
+.field select,
+.field textarea {
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  background: #fff;
+}
+.field.check {
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .field.wide {
   grid-column: 1 / -1;

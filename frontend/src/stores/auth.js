@@ -80,6 +80,27 @@ export const useAuthStore = defineStore('auth', {
         this.loading = false
       }
     },
+    /** Sign in with a one-time code sent to the phone number (or the account's email until SMS is connected). */
+    async loginWithCode({ phone, code }) {
+      this.loading = true
+      this.error = null
+      try {
+        const res = await api.post('/api/auth/phone/verify', { phone: String(phone ?? '').trim(), code: String(code ?? '').trim() })
+        const previousEmail = this.email
+        this.token = res.data.token
+        this.email = res.data.email
+        this.role = res.data.role
+        this.emailVerified = res.data.emailVerified ?? false
+        this.persist()
+        if (previousEmail !== res.data.email) useCartStore().clear()
+        return 'ok'
+      } catch (e) {
+        this.error = formatApiError(e)
+        return 'failed'
+      } finally {
+        this.loading = false
+      }
+    },
     async register(payload) {
       this.loading = true
       this.error = null

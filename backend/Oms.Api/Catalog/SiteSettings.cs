@@ -20,7 +20,18 @@ public sealed class SiteSettingsRepository(IDbConnectionFactory db)
         "addressEn", "addressAr",
         "hoursEn", "hoursAr",            // opening hours
         "mapUrl",                        // Google Maps link to the shop
+        // Legal details shown in the footer (Saudi e-commerce rules).
+        "crNumber",                      // commercial registration number
+        "businessCenterUrl",             // Saudi Business Center / e-commerce authentication link
+        "instagram", "snapchat", "tiktok", "x",
+        // Store policies (empty = the built-in text on the website is used).
+        "returnPolicyEn", "returnPolicyAr", "shippingPolicyEn", "shippingPolicyAr", "termsEn", "termsAr",
+        // Delivery: fee in the shop's city, fee elsewhere, free above this amount (0 = never), pickup on/off.
+        "shipLocalCity", "shipLocalFee", "shipOtherFee", "shipFreeOver", "shipPickup",
     ];
+
+    /// <summary>Keys that hold long text (the policies).</summary>
+    public static bool IsLongText(string key) => key.EndsWith("PolicyEn") || key.EndsWith("PolicyAr") || key.StartsWith("terms");
 
     public async Task<Dictionary<string, string>> Get()
     {
@@ -62,7 +73,17 @@ public sealed class SiteSettingsController(SiteSettingsRepository settings) : Co
     [Authorize(Roles = UserRole.Admin)]
     public async Task<IActionResult> Save([FromBody] Dictionary<string, string?> values)
     {
-        if (values.Values.Any(v => v is { Length: > 600 })) return BadRequest("One of the values is too long.");
+        if (values.Any(kv => kv.Value is { } v && v.Length > (SiteSettingsRepository.IsLongText(kv.Key) ? 8000 : 600)))
+            return BadRequest("One of the values is too long.");
+        foreach (var key in new[] { "shipLocalFee", "shipOtherFee", "shipFreeOver" })
+        {
+            if (values.TryGetValue(key, out var fee) && !string.IsNullOrWhiteSpace(fee)
+                && !(decimal.TryParse(fee, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var d) && d >= 0 && d <= 10000))
+                return BadRequest("Delivery fees must be numbers of 0 or more.");
+        }
+        if (values.TryGetValue("businessCenterUrl", out var bc) && !string.IsNullOrWhiteSpace(bc)
+            && !(Uri.TryCreate(bc, UriKind.Absolute, out var bu) && bu.Scheme == Uri.UriSchemeHttps))
+            return BadRequest("The authentication link must start with https://");
         if (values.TryGetValue("whatsapp", out var wa) && !string.IsNullOrWhiteSpace(wa))
         {
             var digits = new string(wa.Where(char.IsDigit).ToArray());

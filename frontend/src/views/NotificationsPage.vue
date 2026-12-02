@@ -19,7 +19,12 @@
 
     <ul v-else class="list">
       <li v-for="n in notifications" :key="n.notificationId">
-        <RouterLink class="item" :class="{ unread: !n.isRead }" :to="{ name: 'customerOrders' }" @click="open(n)">
+        <RouterLink
+          class="item"
+          :class="{ unread: !n.isRead }"
+          :to="n.productId ? { name: 'productDetails', params: { id: n.productId } } : { name: 'customerOrders' }"
+          @click="open(n)"
+        >
           <span class="icon" :class="kind(n)"><AppIcon :name="iconFor(n)" :size="22" /></span>
           <span class="text">
             <span class="title">{{ locale === 'ar' ? n.titleAr : n.titleEn }}</span>
@@ -45,6 +50,7 @@ const loading = ref(true)
 
 function iconFor(n) {
   const s = n.titleEn.toLowerCase()
+  if (s.includes('back in stock')) return 'bell'
   if (s.includes('cancel')) return 'close'
   if (s.includes('return')) return 'refresh'
   if (s.includes('deliver')) return 'check'

@@ -54,6 +54,11 @@ public sealed class InvoiceService(
               o.paymentStatus AS PaymentStatus,
               COALESCE(o.discount, 0) AS Discount,
               o.couponcode AS CouponCode,
+              o.shipmethod AS ShipMethod,
+              COALESCE(o.shipfee, 0) AS ShipFee,
+              o.shipaddress AS ShipAddress,
+              o.carrier AS Carrier,
+              o.trackingnumber AS TrackingNumber,
               -- Orders stay viewable even if the customer's account was deleted later.
               COALESCE(u.name, 'Customer') AS CustomerName,
               o.email AS CustomerEmail,
@@ -111,13 +116,14 @@ public sealed class InvoiceService(
             header.CustomerName,
             header.CustomerEmail,
             header.CustomerPhone,
-            header.CustomerAddress,
-            ShippingInfo.Carrier,
-            ShippingInfo.Service,
-            ShippingInfo.Cost,
-            ShippingInfo.CostLabel,
-            ShippingInfo.EstimatedDelivery,
-            ShippingInfo.TrackingNumber(header.OrderId),
+            // The address chosen at checkout; older orders show the profile address.
+            string.IsNullOrWhiteSpace(header.ShipAddress) ? header.CustomerAddress : header.ShipAddress,
+            header.Carrier ?? "",
+            ShippingInfo.Service(header.ShipMethod),
+            header.ShipFee,
+            ShippingInfo.CostLabel(header.ShipFee),
+            ShippingInfo.Eta(header.ShipMethod),
+            header.TrackingNumber ?? "",
             items,
             header.Discount,
             header.CouponCode);
@@ -143,9 +149,10 @@ public sealed class InvoiceService(
             lines.Add($"Transaction: {data.TransactionReference}");
 
         lines.Add("");
-        lines.Add($"Shipping: {data.ShippingCarrier} {data.ShippingService} ({data.ShippingCostLabel})");
-        lines.Add($"Estimated delivery: {data.ShippingEstimatedDelivery}");
-        lines.Add($"Tracking number: {data.ShippingTrackingNumber}");
+        lines.Add($"Delivery: {data.ShippingService} ({data.ShippingCostLabel})");
+        if (!string.IsNullOrWhiteSpace(data.ShippingEstimatedDelivery)) lines.Add($"Estimated delivery: {data.ShippingEstimatedDelivery}");
+        if (!string.IsNullOrWhiteSpace(data.ShippingTrackingNumber))
+            lines.Add($"Tracking number: {data.ShippingCarrier} {data.ShippingTrackingNumber}".Trim());
 
         lines.Add("");
         lines.Add("Items:");
@@ -172,6 +179,11 @@ public sealed class InvoiceService(
         public required string OrderId { get; init; }
         public decimal Discount { get; init; }
         public string? CouponCode { get; init; }
+        public string? ShipMethod { get; init; }
+        public decimal ShipFee { get; init; }
+        public string? ShipAddress { get; init; }
+        public string? Carrier { get; init; }
+        public string? TrackingNumber { get; init; }
         public DateTime OrderDate { get; init; }
         public decimal TotalPrice { get; init; }
         public required string OrderStatus { get; init; }

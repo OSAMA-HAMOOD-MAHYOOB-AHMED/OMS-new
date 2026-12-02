@@ -54,7 +54,8 @@ public static class ShopperFeaturesSchema
 }
 
 public sealed record NotificationRow(
-    long NotificationId, string? OrderId, string TitleEn, string TitleAr, string BodyEn, string BodyAr, bool IsRead, DateTime CreatedAt);
+    long NotificationId, string? OrderId, string TitleEn, string TitleAr, string BodyEn, string BodyAr, bool IsRead, DateTime CreatedAt,
+    string? ProductId = null);
 
 public sealed record NotificationsResponse(int Unread, IReadOnlyList<NotificationRow> Items);
 
@@ -71,7 +72,7 @@ public static class OrderNotices
         return "#" + (id.Length > 8 ? id[..8] : id).ToUpperInvariant();
     }
 
-    private static (string TitleEn, string TitleAr, string BodyEn, string BodyAr) Text(string status, string id) =>
+    public static (string TitleEn, string TitleAr, string BodyEn, string BodyAr) Text(string status, string id) =>
         status.ToLowerInvariant() switch
         {
             "placed" => ("Order placed", "تم استلام طلبك",
@@ -155,7 +156,7 @@ public sealed class ShopperRepository(IDbConnectionFactory db)
         using var conn = db.Create();
         var items = (await conn.QueryAsync<NotificationRow>("""
             SELECT notificationid AS NotificationId, orderid AS OrderId, titleen AS TitleEn, titlear AS TitleAr,
-                   bodyen AS BodyEn, bodyar AS BodyAr, isread AS IsRead, createdat AS CreatedAt
+                   bodyen AS BodyEn, bodyar AS BodyAr, isread AS IsRead, createdat AS CreatedAt, productid AS ProductId
             FROM notification WHERE email = @email
             ORDER BY createdat DESC, notificationid DESC
             LIMIT 50;
@@ -340,7 +341,7 @@ public sealed class ShopperRepository(IDbConnectionFactory db)
 
 [ApiController]
 [Authorize(Roles = UserRole.Customer)]
-public sealed class ShopperController(ShopperRepository shop) : ControllerBase
+public sealed class ShopperController(ShopperRepository shop, Oms.Api.Invoicing.CustomerMessenger messenger) : ControllerBase
 {
     private string? Email =>
         User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub") ?? User.FindFirstValue(ClaimTypes.Email);
@@ -392,7 +393,9 @@ public sealed class ShopperController(ShopperRepository shop) : ControllerBase
     {
         if (Email is not { } e) return Unauthorized();
         var error = await shop.CancelByCustomer(e, orderId, req?.Reason);
-        return error is null ? NoContent() : BadRequest(error);
+        if (error is not null) return BadRequest(error);
+        await messenger.OrderUpdateAsync(orderId, "Cancelled");
+        return NoContent();
     }
 
     [HttpPost("api/orders/{orderId}/return")]
@@ -400,7 +403,9 @@ public sealed class ShopperController(ShopperRepository shop) : ControllerBase
     {
         if (Email is not { } e) return Unauthorized();
         var error = await shop.RequestReturn(e, orderId, req?.Reason);
-        return error is null ? NoContent() : BadRequest(error);
+        if (error is not null) return BadRequest(error);
+        await messenger.OrderUpdateAsync(orderId, "Return requested");
+        return NoContent();
     }
 
     [HttpGet("api/vouchers")]

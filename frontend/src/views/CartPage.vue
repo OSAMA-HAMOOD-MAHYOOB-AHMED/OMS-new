@@ -41,17 +41,15 @@
         </div>
         <div class="row">
           <div class="k">{{ tp('Shipping') }}</div>
-          <div class="v shipVal">{{ tp(shippingSummary()) }}</div>
+          <div class="v shipVal" :class="{ paid: shippingFee > 0 }">{{ shippingFee > 0 ? format(shippingFee) : tp('Free') }}</div>
         </div>
 
-        <div class="shippingBox">
-          <div class="shipHead">
-            <span class="fedexBadge">{{ tp('FedEx') }}</span>
-            <span class="shipService">{{ SHIPPING.service }}</span>
-          </div>
-          <div class="shipMeta">{{ tp('Estimated delivery') }}: {{ tp(SHIPPING.estimatedDelivery) }}</div>
-          <div class="shipMeta">{{ tp('Standard express delivery to your registered address.') }}</div>
-        </div>
+        <DeliveryChooser
+          v-if="auth.token"
+          v-model:method="shipMethod"
+          v-model:address-id="addressId"
+          :subtotal="cart.total - discount"
+        />
 
         <!-- Discount code: checked with the server now and again when the order is placed. -->
         <form class="couponForm" novalidate @submit.prevent="applyCoupon">
@@ -185,7 +183,7 @@
             <div class="cashBox">
               <div class="cashTitle">{{ tp('Cash on delivery') }}</div>
               <p class="hint">
-                {{ tp('Pay in cash when your FedEx shipment arrives. No card details are required to place this order.') }}
+                {{ tp('Pay in cash when you receive your order. No card details are required.') }}
               </p>
             </div>
           </div>
@@ -221,7 +219,8 @@ import {
   formatExpiry,
   validatePaymentForm,
 } from '../utils/payment'
-import { SHIPPING, shippingSummary } from '../utils/shipping'
+import DeliveryChooser from '../components/DeliveryChooser.vue'
+import { addresses, deliveryFee, loadDelivery } from '../stores/delivery'
 import { useCurrency } from '../composables/useCurrency'
 
 const { tp } = useI18n()
@@ -366,7 +365,16 @@ function loadSavedCoupon() {
 const discount = computed(() =>
   coupon.value ? Math.round(cart.total * coupon.value.percent) / 100 : 0,
 )
-const grandTotal = computed(() => Math.max(0, cart.total - discount.value))
+// Delivery: home delivery to a saved address (fee by city) or pickup from the shop.
+const shipMethod = ref('delivery')
+const addressId = ref(null)
+loadDelivery()
+const shippingFee = computed(() => {
+  const a = addresses.value.find((x) => x.addressId === addressId.value)
+  if (shipMethod.value === 'delivery' && !a) return 0
+  return deliveryFee(shipMethod.value, a?.city, cart.total - discount.value)
+})
+const grandTotal = computed(() => Math.max(0, cart.total - discount.value) + shippingFee.value)
 
 async function applyCoupon() {
   couponError.value = null
@@ -408,6 +416,10 @@ async function checkout() {
     formError.value = 'Please fix the highlighted payment fields before continuing.'
     return
   }
+  if (shipMethod.value === 'delivery' && !addressId.value) {
+    formError.value = 'Choose a delivery address.'
+    return
+  }
 
   submitting.value = true
   formError.value = null
@@ -420,7 +432,9 @@ async function checkout() {
       couponCode: coupon.value?.code || null,
       discount: discount.value,
       total: grandTotal.value,
-      shipping: { ...SHIPPING },
+      shippingMethod: shipMethod.value,
+      addressId: shipMethod.value === 'delivery' ? addressId.value : null,
+      shippingFee: shippingFee.value,
     })
 
     await router.push({ name: 'checkoutVerify' })
@@ -587,6 +601,9 @@ applyValidation()
 }
 .muted {
   color: var(--muted);
+}
+.shipVal.paid {
+  color: var(--ink);
 }
 .shipVal {
   font-size: 12px;

@@ -5,6 +5,28 @@ import { api } from '../api/client'
 export const favouriteIds = ref([])
 export const notifications = ref([])
 export const unreadCount = ref(0)
+// Sold-out products the customer asked to hear about.
+export const alertIds = ref([])
+
+export async function loadAlerts() {
+  try {
+    const res = await api.get('/api/stock-alerts')
+    alertIds.value = Array.isArray(res.data) ? res.data : []
+  } catch {
+    /* signed out */
+  }
+}
+
+export async function toggleAlert(productID) {
+  const on = alertIds.value.includes(productID)
+  alertIds.value = on ? alertIds.value.filter((x) => x !== productID) : [...alertIds.value, productID]
+  try {
+    if (on) await api.delete(`/api/stock-alerts/${encodeURIComponent(productID)}`)
+    else await api.put(`/api/stock-alerts/${encodeURIComponent(productID)}`)
+  } catch {
+    alertIds.value = on ? [...alertIds.value, productID] : alertIds.value.filter((x) => x !== productID)
+  }
+}
 
 export function isFavourite(productID) {
   return favouriteIds.value.includes(productID)
@@ -59,6 +81,7 @@ export function startShopper() {
   stopShopper()
   loadFavourites()
   loadNotifications()
+  loadAlerts()
   timer = setInterval(() => {
     if (document.visibilityState === 'visible') loadNotifications()
   }, 60_000)
@@ -68,6 +91,7 @@ export function stopShopper() {
   if (timer) clearInterval(timer)
   timer = null
   favouriteIds.value = []
+  alertIds.value = []
   notifications.value = []
   unreadCount.value = 0
 }

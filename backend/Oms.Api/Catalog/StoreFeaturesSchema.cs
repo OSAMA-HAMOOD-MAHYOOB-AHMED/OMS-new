@@ -22,6 +22,12 @@ public static class StoreFeaturesSchema
             -- Arabic description and specifications (the English ones are description / specs).
             ALTER TABLE product ADD COLUMN IF NOT EXISTS descriptionar TEXT NULL;
             ALTER TABLE product ADD COLUMN IF NOT EXISTS specsar TEXT NULL;
+            -- Options: products sharing a variantgroup are shown as one product with model/colour choices.
+            ALTER TABLE product ADD COLUMN IF NOT EXISTS variantgroup VARCHAR(60) NULL;
+            ALTER TABLE product ADD COLUMN IF NOT EXISTS variantmodel VARCHAR(60) NULL;
+            ALTER TABLE product ADD COLUMN IF NOT EXISTS variantcolor VARCHAR(40) NULL;
+            -- Phones it works with, comma separated ("iPhone 15, iPhone 15 Pro"); "*" = every phone.
+            ALTER TABLE product ADD COLUMN IF NOT EXISTS compatible TEXT NULL;
 
             CREATE TABLE IF NOT EXISTS product_review (
               reviewid BIGSERIAL PRIMARY KEY,
@@ -55,7 +61,45 @@ public static class StoreFeaturesSchema
             """);
 
         await ConvertToRiyalsOnceAsync(conn, app.Logger);
+        await FillCompatibleOnceAsync(conn, app.Logger);
         await RoundPricesOnceAsync(conn, app.Logger);
+    }
+
+    /// <summary>
+    /// First fill of "works with": cases get the phone named in their title ("… for iPhone 15 Pro"),
+    /// chargers, power banks and earphones work with every phone. Runs once; the admin edits it after.
+    /// </summary>
+    private static async Task FillCompatibleOnceAsync(System.Data.IDbConnection conn, ILogger logger)
+    {
+        if (conn.State != System.Data.ConnectionState.Open) conn.Open();
+        using var tx = conn.BeginTransaction();
+        await conn.ExecuteAsync("LOCK TABLE site_setting IN EXCLUSIVE MODE;", transaction: tx);
+        if (await conn.ExecuteScalarAsync<string?>("SELECT value FROM site_setting WHERE key = 'compatibleFilled';", transaction: tx) is not null)
+        {
+            tx.Rollback();
+            return;
+        }
+
+        var products = await conn.QueryAsync<(string Id, string Name, string Category)>(
+            "SELECT productid AS Id, name AS Name, category AS Category FROM product WHERE compatible IS NULL;", transaction: tx);
+        var filled = 0;
+        foreach (var (id, name, category) in products)
+        {
+            string? value;
+            var cat = category.ToLowerInvariant();
+            if (cat.Contains("case") || cat.Contains("cover"))
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(name, @"for\s+(?:Samsung\s+)?((?:iPhone|Galaxy)\s+[A-Za-z0-9+ ]+?)\s*$");
+                value = m.Success ? m.Groups[1].Value.Trim() : null;
+            }
+            else value = "*";
+            if (value is null) continue;
+            filled += await conn.ExecuteAsync("UPDATE product SET compatible = @value WHERE productid = @id;", new { value, id }, tx);
+        }
+        await conn.ExecuteAsync("INSERT INTO site_setting (key, value) VALUES ('compatibleFilled', @at);",
+            new { at = DateTime.UtcNow.ToString("O") }, tx);
+        tx.Commit();
+        logger.LogInformation("Filled 'works with' for {Count} products.", filled);
     }
 
     /// <summary>
