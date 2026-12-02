@@ -24,9 +24,9 @@ export function paymentMethodLabel(method) {
 
 export const ORDER_STATUSES = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Return requested', 'Returned']
 
-export const SHIPPING = {
-  carrier: 'FedEx',
-  service: 'FedEx Express',
-  costLabel: 'Free',
-  estimatedDelivery: '3–5 business days',
+/** How a delivery method is named (the server sends English; the app translates with tp). */
+export function shippingServiceName(method) {
+  if (method === 'pickup') return 'Pick up from the shop'
+  if (method === 'delivery') return 'Home delivery'
+  return 'Standard delivery'
 }

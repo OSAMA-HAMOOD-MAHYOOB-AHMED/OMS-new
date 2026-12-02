@@ -7,9 +7,10 @@ import { Button, Card, Divider, ErrorBox, Input, Row, Screen, SectionTitle } fro
 import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
 import { useShopper } from '../../context/ShopperContext'
+import { addressLine, deliveryFee, useDelivery } from '../../api/delivery'
+import { useI18n } from '../../i18n'
 import { colors, fonts, radius } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
-import { SHIPPING } from '../../utils/format'
 import { detectCardBrand, digitsOnly, formatCardNumber, formatExpiry, validateCardForm } from '../../utils/validation'
 import { tp } from '../../i18n'
 
@@ -21,7 +22,19 @@ const METHODS = [
 export default function CheckoutScreen({ navigation }) {
   const { items, total, clear } = useCart()
   const { format } = useCurrency()
-  const { data: profile } = useApi('/api/profile')
+  const { lang } = useI18n()
+  const cfg = useDelivery()
+  // Saved addresses reload when coming back from "Add address".
+  const { data: addresses } = useApi('/api/addresses', { initial: [] })
+  const [shipMethod, setShipMethod] = useState('delivery')
+  const [addressId, setAddressId] = useState(null)
+  useEffect(() => {
+    const list = addresses || []
+    if (list.length && !list.some((a) => a.addressId === addressId)) {
+      setAddressId((list.find((a) => a.isDefault) || list[0]).addressId)
+    }
+  }, [addresses, addressId])
+  const chosen = (addresses || []).find((a) => a.addressId === addressId)
   const [method, setMethod] = useState('Cash')
   const [card, setCard] = useState({ cardName: '', cardNumber: '', cardExpiry: '', cardCvv: '' })
   const [cardErrors, setCardErrors] = useState({})
@@ -33,7 +46,8 @@ export default function CheckoutScreen({ navigation }) {
   const [couponError, setCouponError] = useState(null)
   const [checking, setChecking] = useState(false)
   const discount = coupon ? Math.round(total * coupon.percent) / 100 : 0
-  const grandTotal = Math.max(0, total - discount)
+  const shippingFee = shipMethod === 'delivery' && !chosen ? 0 : deliveryFee(cfg, shipMethod, chosen?.city, total - discount)
+  const grandTotal = Math.max(0, total - discount) + shippingFee
 
   // A voucher picked on the vouchers screen is applied here.
   const { pendingCode, setPendingCode } = useShopper()
@@ -69,6 +83,10 @@ export default function CheckoutScreen({ navigation }) {
       setError('Your cart is empty.')
       return
     }
+    if (shipMethod === 'delivery' && !chosen) {
+      setError('Choose a delivery address.')
+      return
+    }
     let paymentDetails = null
     if (method === 'CreditCard') {
       const { valid, errors } = validateCardForm(card)
@@ -92,6 +110,8 @@ export default function CheckoutScreen({ navigation }) {
         items: items.map((i) => ({ productID: i.productID, quantity: i.quantity })),
         paymentDetails,
         couponCode: coupon?.code || null,
+        shippingMethod: shipMethod,
+        addressId: shipMethod === 'delivery' ? addressId : null,
       })
       clear()
       navigation.replace('OrderConfirmation', { order: res.data })
@@ -105,26 +125,52 @@ export default function CheckoutScreen({ navigation }) {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen>
-        <SectionTitle>Deliver to</SectionTitle>
-        <Card>
-          {profile ? (
-            <>
-              <Text style={styles.strong}>{profile.name}</Text>
-              <Text style={styles.soft}>{profile.address}</Text>
-              <Text style={styles.soft}>{`\u200E${profile.phoneNumber || ''}`}</Text>
-              <Text style={[styles.soft, { marginTop: 8, fontSize: 12 }]}>{tp('To change this address, edit your profile.')}</Text>
-            </>
-          ) : (
-            <Text style={styles.soft}>{tp('Loading your address…')}</Text>
-          )}
-          <Divider />
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Ionicons name="airplane-outline" size={18} color={colors.primary} />
-            <Text style={[styles.soft, { marginStart: 8 }]}>
-              {SHIPPING.service} · {tp(SHIPPING.costLabel)} · {tp(SHIPPING.estimatedDelivery)}
-            </Text>
-          </View>
-        </Card>
+        <SectionTitle>{tp('Delivery')}</SectionTitle>
+        {(cfg?.methods || []).map((m) => {
+          const active = shipMethod === m.key
+          return (
+            <Pressable key={m.key} onPress={() => setShipMethod(m.key)} style={[styles.method, active && styles.methodActive]}>
+              <Ionicons name={m.key === 'pickup' ? 'storefront-outline' : 'car-outline'} size={24} color={active ? colors.goldText : colors.textSoft} />
+              <View style={{ flex: 1, marginStart: 12 }}>
+                <Text style={styles.strong}>{lang === 'ar' ? m.nameAr : m.nameEn}</Text>
+                <Text style={styles.soft}>{lang === 'ar' ? m.etaAr : m.etaEn}</Text>
+              </View>
+              <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={22} color={active ? colors.ink : colors.muted} />
+            </Pressable>
+          )
+        })}
+
+        {shipMethod === 'delivery' ? (
+          <Card>
+            {(addresses || []).map((a, i) => {
+              const on = a.addressId === addressId
+              const fee = deliveryFee(cfg, 'delivery', a.city, total - discount)
+              return (
+                <Pressable key={a.addressId} onPress={() => setAddressId(a.addressId)} style={[styles.addr, i > 0 && styles.addrBorder]}>
+                  <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={20} color={on ? colors.ink : colors.muted} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.strong}>{a.label || a.recipient}</Text>
+                    <Text style={styles.soft}>{addressLine(cfg, a, lang)}</Text>
+                    <Text style={styles.soft}>{`${a.recipient} · \u200E${a.phone}`}</Text>
+                  </View>
+                  <Text style={styles.fee}>{fee ? format(fee) : tp('Free')}</Text>
+                </Pressable>
+              )
+            })}
+            {(addresses || []).length === 0 ? <Text style={styles.soft}>{tp('Add the address we should deliver to.')}</Text> : null}
+            <Pressable onPress={() => navigation.navigate('AddressForm')} style={styles.addAddr} accessibilityRole="button">
+              <Ionicons name="add-circle-outline" size={20} color={colors.goldText} />
+              <Text style={styles.addAddrText}>{tp('Add a new address')}</Text>
+            </Pressable>
+          </Card>
+        ) : null}
+        {cfg && cfg.freeOver > 0 ? (
+          <Text style={styles.freeNote}>
+            {total - discount >= cfg.freeOver
+              ? tp('Your order ships free.')
+              : `${tp('Free delivery on orders over')} ${format(cfg.freeOver)}`}
+          </Text>
+        ) : null}
 
         <SectionTitle>Payment method</SectionTitle>
         {METHODS.map((m) => {
@@ -199,7 +245,7 @@ export default function CheckoutScreen({ navigation }) {
           ))}
           <Divider />
           <Row label={tp('Subtotal')} value={format(total)} />
-          <Row label={tp('Shipping')} value={tp(SHIPPING.costLabel)} />
+          <Row label={tp('Shipping')} value={shippingFee ? format(shippingFee) : tp('Free')} />
           {coupon ? <Row label={`${tp('Discount')} (${coupon.code})`} value={`-${format(discount)}`} /> : null}
           <Row label={tp('Total')} value={format(grandTotal)} bold />
 
@@ -262,6 +308,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   methodActive: { borderColor: colors.gold, backgroundColor: colors.sand },
+  addr: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 10 },
+  addrBorder: { borderTopWidth: 1, borderTopColor: colors.border },
+  fee: { fontFamily: fonts.bold, fontSize: 13, color: colors.text },
+  addAddr: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 12 },
+  addAddrText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.goldText },
+  freeNote: { fontFamily: fonts.semibold, fontSize: 13, color: colors.success, marginBottom: 12, textAlign: 'left' },
   couponRow: {
     flexDirection: 'row',
     alignItems: 'center',

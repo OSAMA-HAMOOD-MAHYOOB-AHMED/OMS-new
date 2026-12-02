@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useMemo, useRef, useState } from 'react'
-import { FlatList, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { FlatList, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCategories } from '../../api/categories'
 import { useApi } from '../../api/useApi'
@@ -67,7 +67,10 @@ export function ProductCard({ product: p, onOpen, onAdd, canBuy }) {
         <FavButton productID={p.productID} style={styles.fav} />
       </View>
       <View style={styles.cardBody}>
-        <Text style={[styles.cat, { textAlign }]}>{categoryLabel(p.category)}</Text>
+        <Text style={[styles.cat, { textAlign }]} numberOfLines={1}>
+          {categoryLabel(p.category)}
+          {p.optionCount > 1 ? ` · ${p.optionCount} ${tp('options')}` : ''}
+        </Text>
         <Text style={[styles.name, { textAlign }]} numberOfLines={2}>
           {p.name}
         </Text>
@@ -126,6 +129,8 @@ export default function ProductsScreen({ navigation }) {
   const [inStockOnly, setInStockOnly] = useState(false)
   const [offersOnly, setOffersOnly] = useState(false)
   const [minRating, setMinRating] = useState(0)
+  const [myPhone, setMyPhone] = useState('')
+  const [phoneOpen, setPhoneOpen] = useState(false)
   const [searchFocused, setSearchFocused] = useState(false)
   const shopper = useShopper()
   const { favouriteIds, unread, recentIds, recentSearches, addSearch, clearSearches } = shopper
@@ -137,9 +142,26 @@ export default function ProductsScreen({ navigation }) {
       if (inStockOnly && p.stockLevel <= 0) return false
       if (offersOnly && !isOnSale(p)) return false
       if (minRating && (Number(p.rating) || 0) < minRating) return false
+      if (myPhone) {
+        const list = String(p.compatible || '').split(',').map((s) => s.trim().toLowerCase())
+        if (!list.includes('*') && !list.includes(myPhone.toLowerCase())) return false
+      }
       if (q && !`${p.name} ${p.category} ${p.productID} ${categoryLabel(p.category)}`.toLowerCase().includes(q)) return false
       return true
     })
+    // Options of one product (models, colours) show as one card.
+    const seen = new Map()
+    list = list.reduce((acc, p) => {
+      if (!p.variantGroup) return [...acc, p]
+      const at = seen.get(p.variantGroup)
+      if (at === undefined) {
+        seen.set(p.variantGroup, acc.length)
+        return [...acc, { ...p, optionCount: 1 }]
+      }
+      const cur = acc[at]
+      acc[at] = cur.stockLevel <= 0 && p.stockLevel > 0 ? { ...p, optionCount: cur.optionCount + 1 } : { ...cur, optionCount: cur.optionCount + 1 }
+      return acc
+    }, [])
     if (sort === 'priceAsc') list = [...list].sort((a, b) => a.price - b.price)
     if (sort === 'priceDesc') list = [...list].sort((a, b) => b.price - a.price)
     if (sort === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name))
@@ -149,7 +171,12 @@ export default function ProductsScreen({ navigation }) {
     if (sort === 'rating')
       list = [...list].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.reviewCount || 0) - (a.reviewCount || 0))
     return list
-  }, [data, query, cat, sort, inStockOnly, offersOnly, minRating, categoryLabel])
+  }, [data, query, cat, sort, inStockOnly, offersOnly, minRating, myPhone, categoryLabel])
+  const phoneModels = useMemo(() => {
+    const set = new Map()
+    for (const p of data || []) for (const m of String(p.compatible || '').split(',').map((s) => s.trim())) if (m && m !== '*') set.set(m.toLowerCase(), m)
+    return [...set.values()].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+  }, [data])
   const hasOffers = (data || []).some(isOnSale)
   const recent = useMemo(() => {
     const byId = new Map((data || []).map((p) => [p.productID, p]))
@@ -307,6 +334,9 @@ export default function ProductsScreen({ navigation }) {
         <Chip label={`% ${tp('Offers')}`} active={offersOnly} onPress={() => setOffersOnly((v) => !v)} />
         <Chip label={t('home.inStockOnly')} active={inStockOnly} onPress={() => setInStockOnly((v) => !v)} />
         <Chip label={`\u200E★ 4+`} active={minRating === 4} onPress={() => setMinRating((r) => (r === 4 ? 0 : 4))} />
+        {phoneModels.length ? (
+          <Chip label={myPhone ? `📱 ${myPhone}` : `📱 ${tp('My phone')}`} active={!!myPhone} onPress={() => setPhoneOpen(true)} />
+        ) : null}
         {SORTS.map((s) => (
           <Chip key={s} label={sortLabel(s, t)} active={sort === s} onPress={() => setSort(s)} />
         ))}
@@ -355,6 +385,28 @@ export default function ProductsScreen({ navigation }) {
           />
         )}
       />
+      <Modal visible={phoneOpen} transparent animationType="fade" onRequestClose={() => setPhoneOpen(false)}>
+        <Pressable style={styles.phoneBackdrop} onPress={() => setPhoneOpen(false)}>
+          <View style={styles.phoneSheet}>
+            <Text style={[styles.sectionTitle, { textAlign, marginBottom: 8 }]}>{tp('My phone')}</Text>
+            <ScrollView style={{ maxHeight: 380 }}>
+              {['', ...phoneModels].map((m) => (
+                <Pressable
+                  key={m || 'any'}
+                  onPress={() => {
+                    setMyPhone(m)
+                    setPhoneOpen(false)
+                  }}
+                  style={[styles.phoneRow, myPhone === m && { backgroundColor: colors.sand }]}
+                >
+                  <Text style={[styles.phoneText, { textAlign }]}>{m || tp('Any phone')}</Text>
+                  {myPhone === m ? <Ionicons name="checkmark" size={18} color={colors.ink} /> : null}
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        </Pressable>
+      </Modal>
       {isCustomer ? (
         <Pressable
           onPress={() => navigation.navigate('Chat')}
@@ -370,6 +422,10 @@ export default function ProductsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  phoneBackdrop: { flex: 1, backgroundColor: 'rgba(20,20,20,0.5)', justifyContent: 'flex-end' },
+  phoneSheet: { backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 16, paddingBottom: 28 },
+  phoneRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 13, paddingHorizontal: 10, borderRadius: 10 },
+  phoneText: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.text },
   chatFab: {
     position: 'absolute',
     bottom: 18,

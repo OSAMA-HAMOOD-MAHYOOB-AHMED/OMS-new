@@ -240,6 +240,8 @@ export default function ProfileScreen() {
               ['Favourites', 'heart-outline', tp('My favourites'), favouriteIds.length],
               ['Notifications', 'notifications-outline', tp('Notifications'), unread],
               ['Vouchers', 'pricetags-outline', tp('Vouchers'), 0],
+              ['Addresses', 'location-outline', tp('My addresses'), 0],
+              ['Policies', 'document-text-outline', tp('Store policies'), 0],
             ].map(([screen, icon, label, count], i) => (
               <Pressable
                 key={screen}

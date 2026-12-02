@@ -192,8 +192,11 @@ export default function MyOrdersScreen({ navigation }) {
                   <Row key={it.productID} label={`${it.quantity} × ${it.name}`} value={format(it.subtotal)} />
                 ))}
                 <Divider />
-                <Row label={t('orders.shipping')} value={`${o.shippingService} — ${tp(o.shippingCostLabel)}`} />
-                {o.shippingTrackingNumber ? <Row label={t('orders.tracking')} value={o.shippingTrackingNumber} /> : null}
+                <Row label={t('orders.shipping')} value={`${tp(o.shippingService || 'Standard delivery')} — ${o.shippingCost > 0 ? format(o.shippingCost) : tp('Free')}`} />
+                {o.shippingAddress ? <Text style={[styles.soft, { textAlign, marginVertical: 4 }]}>{o.shippingAddress}</Text> : null}
+                {o.shippingTrackingNumber ? (
+                  <Row label={t('orders.tracking')} value={`${o.shippingCarrier ? `${tp(o.shippingCarrier)} ` : ''}${o.shippingTrackingNumber}`} />
+                ) : null}
                 {o.paymentStatus ? <Row label={t('orders.paymentStatus')} value={o.paymentStatus} /> : null}
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                   <Button

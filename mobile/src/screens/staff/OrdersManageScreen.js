@@ -8,7 +8,9 @@ import { ROLES, useAuth } from '../../context/AuthContext'
 import { useCurrency } from '../../context/CurrencyContext'
 import { colors, radius } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
-import { formatDate, ORDER_STATUSES, paymentMethodLabel } from '../../utils/format'
+import { formatDate, ORDER_STATUSES, paymentMethodLabel, shippingServiceName } from '../../utils/format'
+
+const CARRIERS = ['Store delivery', 'SMSA', 'Aramex', 'SPL (Saudi Post)', 'J&T Express', 'Other']
 import { tp } from '../../i18n'
 
 // Order list for Retail Salesperson and Admin, with status updates.
@@ -24,6 +26,22 @@ export default function OrdersManageScreen({ navigation }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(null)
   const [busy, setBusy] = useState(null)
+  // Tracking number being typed, per order.
+  const [track, setTrack] = useState({})
+
+  async function saveTracking(order) {
+    const t = track[order.orderID] || {}
+    setActionError(null)
+    try {
+      const carrier = t.carrier ?? order.carrier ?? 'Store delivery'
+      const trackingNumber = (t.number ?? order.trackingNumber ?? '').trim()
+      await api.patch(`/api/admin/orders/${encodeURIComponent(order.orderID)}/tracking`, { carrier, trackingNumber })
+      setData((list) => list.map((o) => (o.orderID === order.orderID ? { ...o, carrier, trackingNumber: trackingNumber || null } : o)))
+      setMessage('Tracking number saved.')
+    } catch (e) {
+      setActionError(formatApiError(e))
+    }
+  }
   const [message, setMessage] = useState(null)
   const [actionError, setActionError] = useState(null)
 
@@ -136,6 +154,43 @@ export default function OrdersManageScreen({ navigation }) {
             </Pressable>
             {expanded ? (
               <View style={{ marginTop: 12 }}>
+                <View style={styles.shipBox}>
+                  <Text style={styles.shipTitle}>
+                    {tp(shippingServiceName(o.shipMethod))} · {o.shipFee > 0 ? format(o.shipFee) : tp('Free')}
+                  </Text>
+                  {o.shipAddress ? <Text style={styles.soft}>{o.shipAddress}</Text> : null}
+                  {o.shipPhone ? <Text style={styles.soft}>{`\u200E${o.shipPhone}`}</Text> : null}
+                  {o.shipMethod !== 'pickup' ? (
+                    <View style={{ marginTop: 8 }}>
+                      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                        {CARRIERS.map((c) => {
+                          const current = track[o.orderID]?.carrier ?? o.carrier ?? 'Store delivery'
+                          return (
+                            <Chip
+                              key={c}
+                              label={c}
+                              active={current === c}
+                              onPress={() => setTrack((s) => ({ ...s, [o.orderID]: { ...s[o.orderID], carrier: c } }))}
+                            />
+                          )
+                        })}
+                      </ScrollView>
+                      <View style={styles.trackRow}>
+                        <TextInput
+                          value={track[o.orderID]?.number ?? o.trackingNumber ?? ''}
+                          onChangeText={(v) => setTrack((s) => ({ ...s, [o.orderID]: { ...s[o.orderID], number: v } }))}
+                          placeholder={tp('Tracking number')}
+                          placeholderTextColor={colors.muted}
+                          style={styles.trackInput}
+                          autoCapitalize="characters"
+                        />
+                        <Pressable onPress={() => saveTracking(o)} style={styles.trackSave}>
+                          <Text style={{ color: '#fff', fontWeight: '700' }}>{tp('Save')}</Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  ) : null}
+                </View>
                 <Text style={[styles.soft, { marginBottom: 8, fontWeight: '600' }]}>{tp('Change status')}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 }}>
                   {ORDER_STATUSES.map((s) => (
@@ -176,5 +231,10 @@ const styles = StyleSheet.create({
   id: { fontWeight: '800', color: colors.text, fontSize: 15, flex: 1, marginEnd: 8 },
   soft: { color: colors.textSoft, marginTop: 4 },
   total: { fontWeight: '800', color: colors.text },
+  shipBox: { backgroundColor: colors.sand2, borderRadius: 10, padding: 10, marginBottom: 12 },
+  shipTitle: { fontWeight: '700', color: colors.text },
+  trackRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  trackInput: { flex: 1, minHeight: 40, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 10, backgroundColor: '#fff', color: colors.text, textAlign: 'left' },
+  trackSave: { paddingHorizontal: 16, borderRadius: 8, backgroundColor: colors.ink, justifyContent: 'center' },
   reason: { marginTop: 8, padding: 8, borderRadius: 8, backgroundColor: '#FFF7ED', color: '#9A3412', fontSize: 12 },
 })

@@ -82,6 +82,26 @@ export function AuthProvider({ children }) {
     [applySession],
   )
 
+  // One-time code sent to the phone (by email until an SMS provider is connected).
+  const loginWithCode = useCallback(
+    async (phone, code) => {
+      try {
+        const res = await api.post('/api/auth/phone/verify', { phone: String(phone ?? '').trim(), code: String(code ?? '').trim() })
+        setSessionExpired(false)
+        await applySession({
+          token: res.data.token,
+          email: res.data.email,
+          role: res.data.role,
+          emailVerified: res.data.emailVerified ?? false,
+        })
+        return { status: 'ok' }
+      } catch (e) {
+        return { status: 'failed', message: formatApiError(e) }
+      }
+    },
+    [applySession],
+  )
+
   const register = useCallback(async (fields) => {
     try {
       const res = await api.post('/api/auth/register', {
@@ -118,11 +138,12 @@ export function AuthProvider({ children }) {
       sessionExpired,
       clearSessionExpired: () => setSessionExpired(false),
       login,
+      loginWithCode,
       logout,
       register,
       resendVerification,
     }),
-    [ready, session, sessionExpired, login, logout, register, resendVerification],
+    [ready, session, sessionExpired, login, loginWithCode, logout, register, resendVerification],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

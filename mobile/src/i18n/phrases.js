@@ -856,4 +856,10 @@ export const arPhrases = {
   "Send code": "إرسال الرمز",
   "Could not save.": "تعذّر الحفظ.",
   "Back in stock": "رجع متوفر",
+  // App delivery wording
+  "Calculated at checkout": "يُحسب عند الدفع",
+  "Fast delivery in the shop city, or pick up from the shop": "توصيل سريع داخل مدينة المحل، أو استلام من المحل",
+  "The map location set on the website is kept.": "الموقع المحدد على الخريطة من الموقع الإلكتروني محفوظ.",
+  "You can also pin the exact location on the website.": "تقدر كمان تحدد موقعك بالضبط على الخريطة من الموقع الإلكتروني.",
+  "Tracking number saved.": "تم حفظ رقم التتبع.",
 }

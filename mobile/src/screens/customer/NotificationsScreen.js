@@ -9,6 +9,7 @@ import { colors, fonts, radius } from '../../theme'
 
 function iconFor(n) {
   const s = n.titleEn.toLowerCase()
+  if (s.includes('back in stock')) return ['notifications', colors.success, colors.successSoft]
   if (s.includes('cancel')) return ['close-circle', colors.danger, colors.dangerSoft]
   if (s.includes('return')) return ['return-down-back', '#9A3412', '#FFF7ED']
   if (s.includes('deliver')) return ['checkmark-circle', colors.success, colors.successSoft]
@@ -71,7 +72,8 @@ export default function NotificationsScreen({ navigation }) {
               key={n.notificationId}
               onPress={() => {
                 if (!n.isRead) markRead(n.notificationId)
-                if (n.orderId) navigation.navigate('CustomerHome', { screen: 'MyOrders' })
+                if (n.productId) navigation.navigate('ProductDetails', { productID: n.productId })
+                else if (n.orderId) navigation.navigate('CustomerHome', { screen: 'MyOrders' })
               }}
               style={({ pressed }) => [styles.item, !n.isRead && styles.unread, pressed && { opacity: 0.85 }]}
             >

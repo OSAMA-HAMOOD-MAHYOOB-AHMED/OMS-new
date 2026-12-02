@@ -15,7 +15,6 @@ import ProductGallery from '../../components/ProductGallery'
 import { discountPercent, isOnSale } from '../../utils/pricing'
 import { Stars } from './ProductsScreen'
 import { colors, fonts, radius } from '../../theme'
-import { SHIPPING } from '../../utils/format'
 import { productGallerySources } from '../../utils/images'
 
 export default function ProductDetailsScreen({ navigation, route }) {
@@ -29,7 +28,9 @@ export default function ProductDetailsScreen({ navigation, route }) {
   const { data, error, loading, reload } = useApi(`/api/products/${encodeURIComponent(productID)}`, { initial })
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
-  const { addRecent } = useShopper()
+  const { addRecent, alertIds, toggleAlert } = useShopper()
+  // Other options (models / colours) of this product, from the full list.
+  const { data: all } = useApi('/api/products', { initial: [] })
   useEffect(() => {
     if (productID) addRecent(productID)
   }, [productID, addRecent])
@@ -48,6 +49,20 @@ export default function ProductDetailsScreen({ navigation, route }) {
   const out = p.stockLevel <= 0
   const low = !out && p.stockLevel <= 15
   const sale = isOnSale(p)
+
+  const compat = String(p.compatible || '').split(',').map((s) => s.trim()).filter(Boolean)
+  const worksWith = compat.length ? (compat.includes('*') ? tp('Works with all phones') : `${tp('Works with')}: ${compat.join('، ')}`) : ''
+  const group = p.variantGroup ? (all || []).filter((x) => x.variantGroup === p.variantGroup) : []
+  const models = [...new Set(group.map((x) => x.variantModel).filter(Boolean))]
+  const colours = [...new Set(group.filter((x) => !p.variantModel || x.variantModel === p.variantModel).map((x) => x.variantColor).filter(Boolean))]
+  function pickOption(model, colour) {
+    const hit =
+      group.find((x) => x.variantModel === model && x.variantColor === colour) ||
+      group.find((x) => x.variantModel === model) ||
+      group.find((x) => x.variantColor === colour)
+    if (hit && hit.productID !== p.productID) navigation.replace('ProductDetails', { productID: hit.productID, product: hit })
+  }
+  const alertOn = alertIds.includes(p.productID)
 
   function share() {
     // The website's product page, so the link opens for anyone.
@@ -122,6 +137,47 @@ export default function ProductDetailsScreen({ navigation, route }) {
             </View>
           ) : null}
 
+          {worksWith ? (
+            <View style={styles.worksRow}>
+              <Ionicons name="phone-portrait-outline" size={16} color={colors.goldText} />
+              <Text style={styles.worksText}>{worksWith}</Text>
+            </View>
+          ) : null}
+
+          {models.length > 1 ? (
+            <View style={{ marginTop: 14 }}>
+              <Text style={[styles.optLabel, { textAlign }]}>{tp('Phone model')}</Text>
+              <View style={styles.optRow}>
+                {models.map((m) => (
+                  <Pressable key={m} onPress={() => pickOption(m, p.variantColor)} style={[styles.opt, m === p.variantModel && styles.optOn]}>
+                    <Text style={[styles.optText, m === p.variantModel && { fontFamily: fonts.bold }]}>{m}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ) : null}
+          {colours.length > 1 ? (
+            <View style={{ marginTop: 12 }}>
+              <Text style={[styles.optLabel, { textAlign }]}>{tp('Colour')}</Text>
+              <View style={styles.optRow}>
+                {colours.map((c) => (
+                  <Pressable key={c} onPress={() => pickOption(p.variantModel, c)} style={[styles.opt, c === p.variantColor && styles.optOn]}>
+                    <Text style={[styles.optText, c === p.variantColor && { fontFamily: fonts.bold }]}>{tp(c)}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ) : null}
+
+          {isCustomer && out ? (
+            <Pressable onPress={() => toggleAlert(p.productID)} style={[styles.alertBtn, alertOn && styles.alertOn]} accessibilityRole="button">
+              <Ionicons name={alertOn ? 'checkmark-circle' : 'notifications-outline'} size={19} color={alertOn ? colors.goldText : colors.ink} />
+              <Text style={[styles.alertText, alertOn && { color: colors.goldText }]}>
+                {alertOn ? tp("We'll let you know when it's back") : tp('Notify me when available')}
+              </Text>
+            </Pressable>
+          ) : null}
+
           <ProductTabs product={p} onChanged={reload} />
 
           <View style={styles.infoBox}>
@@ -132,7 +188,7 @@ export default function ProductDetailsScreen({ navigation, route }) {
             <View style={styles.infoRow}>
               <Ionicons name="car-outline" size={20} color={colors.goldText} />
               <Text style={styles.infoText}>
-                {SHIPPING.service} · {tp(SHIPPING.estimatedDelivery)}
+                {tp('Fast delivery in the shop city, or pick up from the shop')}
               </Text>
             </View>
             <View style={styles.infoRow}>
@@ -207,6 +263,16 @@ export default function ProductDetailsScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   hero: { height: 340, backgroundColor: '#fff' },
+  worksRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
+  worksText: { fontFamily: fonts.regular, fontSize: 13, color: colors.text, flexShrink: 1 },
+  optLabel: { fontFamily: fonts.semibold, fontSize: 13, color: colors.text, marginBottom: 8 },
+  optRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  opt: { minHeight: 38, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderColor: colors.borderStrong, justifyContent: 'center', backgroundColor: '#fff' },
+  optOn: { borderWidth: 2, borderColor: colors.ink },
+  optText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text },
+  alertBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.ink, marginTop: 16 },
+  alertOn: { borderColor: colors.gold, backgroundColor: colors.sand },
+  alertText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
   favBtn: { position: 'absolute', width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(250,248,244,0.95)' },
   sold: { fontFamily: fonts.regular, fontSize: 13, color: colors.muted },
   saleBadge: {

@@ -24,6 +24,9 @@ import ProductsScreen from '../screens/customer/ProductsScreen'
 import FavouritesScreen from '../screens/customer/FavouritesScreen'
 import NotificationsScreen from '../screens/customer/NotificationsScreen'
 import VouchersScreen from '../screens/customer/VouchersScreen'
+import AddressesScreen from '../screens/customer/AddressesScreen'
+import AddressFormScreen from '../screens/customer/AddressFormScreen'
+import PoliciesScreen from '../screens/common/PoliciesScreen'
 
 import InvoiceScreen from '../screens/common/InvoiceScreen'
 import ProfileScreen from '../screens/common/ProfileScreen'
@@ -117,6 +120,9 @@ function CustomerStack() {
       <Stack.Screen name="Favourites" component={FavouritesScreen} options={{ title: tp('My favourites') }} />
       <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: tp('Notifications') }} />
       <Stack.Screen name="Vouchers" component={VouchersScreen} options={{ title: tp('Vouchers') }} />
+      <Stack.Screen name="Addresses" component={AddressesScreen} options={{ title: tp('My addresses') }} />
+      <Stack.Screen name="AddressForm" component={AddressFormScreen} options={({ route }) => ({ title: route.params?.address ? tp('Edit address') : tp('New address') })} />
+      <Stack.Screen name="Policies" component={PoliciesScreen} options={{ title: tp('Store policies') }} />
     </Stack.Navigator>
   )
 }

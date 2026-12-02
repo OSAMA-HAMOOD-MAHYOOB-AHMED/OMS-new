@@ -4,7 +4,6 @@ import { Button, Card, Divider, Empty, Row, Screen } from '../../components/ui'
 import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
 import { colors, fonts, radius } from '../../theme'
-import { SHIPPING } from '../../utils/format'
 import { productImageSource } from '../../utils/images'
 import { tp } from '../../i18n'
 
@@ -71,7 +70,7 @@ export default function CartScreen({ navigation }) {
 
       <Card>
         <Row label={`${tp('Items')} (${count})`} value={format(total)} />
-        <Row label={tp('Shipping')} value={`${SHIPPING.carrier} — ${tp(SHIPPING.costLabel)}`} />
+        <Row label={tp('Shipping')} value={tp('Calculated at checkout')} />
         <Divider />
         <Row label={tp('Total')} value={format(total)} bold />
       </Card>

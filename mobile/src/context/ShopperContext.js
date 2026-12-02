@@ -20,6 +20,7 @@ export function ShopperProvider({ children }) {
   const [recentSearches, setRecentSearches] = useState([])
   // A voucher picked on the vouchers screen, applied at checkout.
   const [pendingCode, setPendingCode] = useState('')
+  const [alertIds, setAlertIds] = useState([])
   const favRef = useRef([])
   favRef.current = favouriteIds
 
@@ -63,6 +64,10 @@ export function ShopperProvider({ children }) {
     }
     loadFavourites()
     loadNotifications()
+    api
+      .get('/api/stock-alerts')
+      .then((r) => setAlertIds(Array.isArray(r.data) ? r.data : []))
+      .catch(() => {})
     const timer = setInterval(() => {
       if (AppState.currentState === 'active') loadNotifications()
     }, 60_000)
@@ -83,6 +88,19 @@ export function ShopperProvider({ children }) {
       else await api.put(`/api/favourites/${encodeURIComponent(id)}`)
     } catch {
       setFavouriteIds((list) => (was ? [id, ...list] : list.filter((x) => x !== id)))
+    }
+  }, [])
+
+  const alertRef = useRef([])
+  alertRef.current = alertIds
+  const toggleAlert = useCallback(async (id) => {
+    const was = alertRef.current.includes(id)
+    setAlertIds((list) => (was ? list.filter((x) => x !== id) : [...list, id]))
+    try {
+      if (was) await api.delete(`/api/stock-alerts/${encodeURIComponent(id)}`)
+      else await api.put(`/api/stock-alerts/${encodeURIComponent(id)}`)
+    } catch {
+      setAlertIds((list) => (was ? [...list, id] : list.filter((x) => x !== id)))
     }
   }, [])
 
@@ -144,6 +162,8 @@ export function ShopperProvider({ children }) {
       clearSearches,
       pendingCode,
       setPendingCode,
+      alertIds,
+      toggleAlert,
     }),
     [
       isCustomer,
@@ -162,6 +182,8 @@ export function ShopperProvider({ children }) {
       addSearch,
       clearSearches,
       pendingCode,
+      alertIds,
+      toggleAlert,
     ],
   )
 

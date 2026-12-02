@@ -63,6 +63,10 @@ export default function ProductFormScreen({ navigation, route }) {
     specs: existing?.specs || '',
     descriptionAr: existing?.descriptionAr || '',
     specsAr: existing?.specsAr || '',
+    compatible: existing?.compatible || '',
+    variantGroup: existing?.variantGroup || '',
+    variantModel: existing?.variantModel || '',
+    variantColor: existing?.variantColor || '',
   })
   const [photo, setPhoto] = useState(null) // picked but not uploaded yet
   // Extra gallery photos (the photo above is the main one). Only for a saved product.
@@ -186,6 +190,10 @@ export default function ProductFormScreen({ navigation, route }) {
         specs: f.specs.trim(),
         descriptionAr: f.descriptionAr.trim(),
         specsAr: f.specsAr.trim(),
+        compatible: f.compatible.trim(),
+        variantGroup: f.variantGroup.trim(),
+        variantModel: f.variantModel.trim(),
+        variantColor: f.variantColor.trim(),
       })
     } catch (e) {
       setError(formatApiError(e))
@@ -324,6 +332,19 @@ export default function ProductFormScreen({ navigation, route }) {
             multiline
             placeholder="السعة: 20000 ملي أمبير"
           />
+          <Input
+            label={tp('Works with phones')}
+            value={f.compatible}
+            onChangeText={set('compatible')}
+            placeholder={tp('iPhone 15, iPhone 15 Pro — or * for every phone')}
+            ltr
+          />
+          <Text style={{ color: colors.textSoft, fontSize: 12, marginBottom: 8, textAlign: 'left' }}>
+            {tp('To sell one product in several models or colours, add each one as its own product with the same group name.')}
+          </Text>
+          <Input label={tp('Group name')} value={f.variantGroup} onChangeText={set('variantGroup')} placeholder="spigen-ultra-hybrid" ltr maxLength={60} />
+          <Input label={tp('Phone model of this option')} value={f.variantModel} onChangeText={set('variantModel')} placeholder="iPhone 15 Pro" ltr maxLength={60} />
+          <Input label={tp('Colour of this option')} value={f.variantColor} onChangeText={set('variantColor')} placeholder={tp('Black')} maxLength={40} />
           <Button title={isEdit ? 'Save changes' : 'Create product'} onPress={save} loading={saving} />
         </Card>
       </Screen>
