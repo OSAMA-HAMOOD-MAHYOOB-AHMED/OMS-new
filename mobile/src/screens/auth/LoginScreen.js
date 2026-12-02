@@ -164,7 +164,6 @@ export default function LoginScreen({ navigation }) {
           <Button title={tp('Sign in')} onPress={onSubmit} loading={loading} />
           </>
           )}
-          <Text style={styles.hint}>{tp('Customers, sales staff, warehouse managers and admins all sign in here.')}</Text>
         </Card>
 
         <View style={styles.footer}>
@@ -189,7 +188,6 @@ const styles = StyleSheet.create({
   brand: { fontSize: 24, fontWeight: '800', color: colors.text },
   tagline: { color: colors.textSoft, marginTop: 4 },
   cardTitle: { fontSize: 20, fontWeight: '800', color: colors.text, marginBottom: 16 },
-  hint: { color: colors.muted, fontSize: 12, textAlign: 'center', marginTop: 12 },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 8 },
   link: { color: colors.primary, fontWeight: '700' },
 })
