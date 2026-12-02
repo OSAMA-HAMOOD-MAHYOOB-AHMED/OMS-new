@@ -18,7 +18,6 @@ import WarehouseInventoryPage from '../views/WarehouseInventoryPage.vue'
 import SalesDashboardPage from '../views/SalesDashboardPage.vue'
 import WarehouseDashboardPage from '../views/WarehouseDashboardPage.vue'
 import SalesOrdersPage from '../views/SalesOrdersPage.vue'
-import AdminLoginPage from '../views/admin/AdminLoginPage.vue'
 import AdminDashboardPage from '../views/admin/AdminDashboardPage.vue'
 import AdminProductsPage from '../views/admin/AdminProductsPage.vue'
 import AdminCustomersPage from '../views/admin/AdminCustomersPage.vue'
@@ -77,7 +76,8 @@ const router = createRouter({
     { path: '/favourites', name: 'favourites', component: FavouritesPage, meta: { auth: true, roles: ['Customer'] } },
     { path: '/notifications', name: 'notifications', component: NotificationsPage, meta: { auth: true, roles: ['Customer'] } },
     { path: '/login', name: 'login', component: LoginPage, meta: { guestOnly: true } },
-    { path: '/admin/login', name: 'adminLogin', component: AdminLoginPage, meta: { guestOnly: true } },
+    // Admins use the normal sign-in page; the old address still works.
+    { path: '/admin/login', redirect: { name: 'login' } },
     { path: '/register', name: 'register', component: RegisterPage, meta: { guestOnly: true } },
     { path: '/verify-email', name: 'verifyEmail', component: VerifyEmailPage },
     { path: '/verify-email/pending', name: 'verifyEmailPending', component: VerifyEmailPendingPage },

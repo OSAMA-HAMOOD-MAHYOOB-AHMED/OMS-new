@@ -92,9 +92,6 @@
         <RouterLink class="link" to="/register">{{ tp('Sign Up') }}</RouterLink>
       </p>
 
-      <div class="divider" />
-
-      <RouterLink class="adminLink" to="/admin/login">{{ tp('Admin Login →') }}</RouterLink>
     </div>
   </div>
 </template>
@@ -122,6 +119,8 @@ function roleHome(role) {
   if (role === 'Customer') return { name: 'products' }
   if (role === 'Retail Salesperson') return { name: 'salesDashboard' }
   if (role === 'Warehouse Manager') return { name: 'warehouseDashboard' }
+  // Admins sign in here too and go straight to the admin panel.
+  if (role === 'Admin') return { name: 'adminDashboard' }
   return { name: 'home' }
 }
 

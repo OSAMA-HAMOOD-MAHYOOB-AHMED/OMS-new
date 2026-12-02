@@ -96,9 +96,6 @@
         <RouterLink class="link" to="/login">{{ tp('Sign In') }}</RouterLink>
       </p>
 
-      <div class="divider" />
-
-      <RouterLink class="adminLink" to="/admin/login">{{ tp('Admin Login →') }}</RouterLink>
     </div>
   </div>
 </template>

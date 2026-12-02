@@ -58,7 +58,7 @@
         </button>
         <div v-if="isAuthed" class="adminEmail">{{ auth.email }}</div>
         <button v-if="isAuthed" class="adminLogout" type="button" @click="logout">{{ t('shell.logout') }}</button>
-        <RouterLink v-else class="adminLogout" to="/admin/login">{{ t('shell.login') }}</RouterLink>
+        <RouterLink v-else class="adminLogout" to="/login">{{ t('shell.login') }}</RouterLink>
       </div>
     </header>
 
@@ -339,7 +339,7 @@
     </footer>
 
     <ChatBot
-      v-if="!isAdminShell && !navOpen && route.name !== 'login' && route.name !== 'register' && route.name !== 'adminLogin'"
+      v-if="!isAdminShell && !navOpen && route.name !== 'login' && route.name !== 'register'"
       :raised="showBottomBar"
     />
 
@@ -430,19 +430,17 @@ const socialLinks = computed(() => {
 
 const isAdminShell = computed(() => {
   if (!isAuthed.value) return false
-  if (role.value !== 'Admin') return false
-  // Keep admin login page on the public shell (matches mock)
-  return route.name !== 'adminLogin'
+  return role.value === 'Admin'
 })
 
 // Search bar, category pills and the promo strip are for shoppers (guests and customers).
 const showShopChrome = computed(() => !isAuthed.value || role.value === 'Customer')
 // Sign-in, sign-up and password pages: a simple header so nothing distracts from the form.
 const authPage = computed(() =>
-  ['login', 'register', 'forgotPassword', 'resetPassword', 'adminLogin', 'verifyEmailPending'].includes(route.name),
+  ['login', 'register', 'forgotPassword', 'resetPassword', 'verifyEmailPending'].includes(route.name),
 )
 const showBottomBar = computed(
-  () => showShopChrome.value && !isAdminShell.value && !['login', 'register', 'adminLogin', 'checkoutVerify'].includes(route.name),
+  () => showShopChrome.value && !isAdminShell.value && !['login', 'register', 'checkoutVerify'].includes(route.name),
 )
 
 const cartCount = computed(() => cart.items.reduce((acc, i) => acc + (Number(i.quantity) || 0), 0))
@@ -563,13 +561,7 @@ watch(
   (token, prevToken) => {
     if (!prevToken || token) return
 
-    const isAdminArea = String(route.path || '').startsWith('/admin')
-    if (isAdminArea) {
-      router.replace({ name: 'adminLogin' }).catch(() => {})
-      return
-    }
-
-    if (route.name === 'login' || route.name === 'register' || route.name === 'adminLogin') return
+    if (route.name === 'login' || route.name === 'register') return
     router.replace({ name: 'login', query: { next: route.fullPath } }).catch(() => {})
   },
   { flush: 'post' },
@@ -583,11 +575,11 @@ async function logout() {
 
   // After logout, don't leave the user on an authenticated-only screen.
   if (wasAdmin) {
-    await router.replace({ name: 'adminLogin' }).catch(() => {})
+    await router.replace({ name: 'login' }).catch(() => {})
     return
   }
 
-  if (route.name === 'login' || route.name === 'register' || route.name === 'adminLogin') return
+  if (route.name === 'login' || route.name === 'register') return
 
   await router.replace({ name: 'login', query: { next: current } }).catch(() => {})
 }
