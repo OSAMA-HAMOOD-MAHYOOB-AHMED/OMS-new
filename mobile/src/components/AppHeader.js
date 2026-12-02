@@ -25,27 +25,27 @@ export default function AppHeader({ navigation, options, route, back }) {
             accessibilityRole="button"
             accessibilityLabel={tp('Back')}
           >
-            <Ionicons name={lang === 'ar' ? 'arrow-forward' : 'arrow-back'} size={24} color={colors.ink} />
+            <Ionicons name={lang === 'ar' ? 'arrow-forward' : 'arrow-back'} size={24} color={colors.goldLight} />
           </Pressable>
         ) : null}
         <Text style={styles.title} numberOfLines={1}>
           {title}
         </Text>
-        {options.headerRight ? options.headerRight({ tintColor: colors.ink }) : null}
+        {options.headerRight ? options.headerRight({ tintColor: '#fff' }) : null}
       </View>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: colors.surface },
+  bar: { backgroundColor: colors.night, borderBottomWidth: 1, borderBottomColor: '#262219' },
   row: { height: 58, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
   back: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   title: {
     flex: 1,
     fontFamily: fonts.heading,
     fontSize: 20,
-    color: colors.text,
+    color: '#fff',
     textAlign: 'left',
     marginStart: 4,
   },

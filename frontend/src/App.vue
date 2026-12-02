@@ -152,7 +152,7 @@
           </div>
 
           <div class="actions">
-            <button class="ghostLink" type="button" :aria-label="t('shell.switchLanguage')" @click="toggleLocale">
+            <button class="ghostLink" :class="{ hidePhone: !authPage }" type="button" :aria-label="t('shell.switchLanguage')" @click="toggleLocale">
               <AppIcon name="globe" />
               <span class="hideSm">{{ t('shell.otherLanguage') }}</span>
             </button>
@@ -180,7 +180,7 @@
                 <AppIcon name="bell" />
                 <span v-if="unreadCount" class="countBadge alert">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
               </RouterLink>
-              <RouterLink v-if="role === 'Customer'" class="ghostLink" to="/profile" :aria-label="t('shell.account')">
+              <RouterLink v-if="role === 'Customer'" class="ghostLink hidePhone" to="/profile" :aria-label="t('shell.account')">
                 <AppIcon name="user" />
                 <span class="hideSm">{{ t('shell.account') }}</span>
               </RouterLink>
@@ -189,7 +189,7 @@
                 <span class="hideSm">{{ t('shell.cart') }}</span>
                 <span class="badge">{{ cartCount }}</span>
               </RouterLink>
-              <button class="ghostLink" type="button" :aria-label="t('shell.logout')" @click="logout">
+              <button class="ghostLink hidePhone" type="button" :aria-label="t('shell.logout')" @click="logout">
                 <AppIcon name="logout" />
                 <span class="hideSm">{{ t('shell.logout') }}</span>
               </button>
@@ -271,6 +271,9 @@
             </RouterLink>
             <button class="pill drawerOnly" type="button" @click="toggleLocale">
               <AppIcon name="globe" :size="18" />{{ t('shell.otherLanguage') }}
+            </button>
+            <button v-if="isAuthed" class="pill drawerOnly" type="button" @click="logout">
+              <AppIcon name="logout" :size="18" />{{ t('shell.logout') }}
             </button>
           </div>
         </nav>
@@ -1420,6 +1423,135 @@ async function logout() {
   }
   .waFab.raised {
     bottom: 82px;
+  }
+}
+/* ===== Luxury black & gold ===== */
+.promo {
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.topbar {
+  background: #0f0e0c;
+  backdrop-filter: none;
+  border-bottom: 1px solid #262219;
+}
+.title {
+  color: #fff;
+}
+.subtitle {
+  color: #b9ad94;
+}
+.logo {
+  border-color: #2b261e;
+}
+.search {
+  background: #1b1915;
+  border-color: #3a342b;
+}
+.search input {
+  color: #fff;
+}
+.search input::placeholder {
+  color: #8f8675;
+}
+.ghostLink,
+.iconLink {
+  color: #f1ead9;
+}
+.ghostLink:hover,
+.iconLink:hover {
+  background: #1f1c17;
+}
+.darkBtn {
+  background: var(--gold);
+  color: var(--ink);
+}
+.darkBtn:hover {
+  background: var(--gold-light);
+}
+.badge {
+  background: var(--ink);
+  color: var(--gold-light);
+}
+.countBadge {
+  border-color: #0f0e0c;
+}
+.menuBtn {
+  background: #1b1915;
+  border-color: #3a342b;
+  color: #fff;
+}
+@media (min-width: 769px) {
+  .nav {
+    padding: 0;
+    gap: 2px;
+  }
+  .pill {
+    background: transparent;
+    color: #d8cdb6;
+    border-radius: 0;
+    padding: 11px 14px 12px;
+    border-bottom: 2px solid transparent;
+  }
+  .pill:hover {
+    background: transparent;
+    color: #fff;
+  }
+  .pill.on,
+  .pill.router-link-exact-active {
+    background: transparent;
+    color: var(--gold-light);
+    border-bottom-color: var(--gold);
+  }
+}
+.footer {
+  border-top: 3px solid var(--gold);
+}
+/* Phones: logo, notifications, cart and menu fit on one row (language, account and sign out are in the menu). */
+@media (max-width: 768px) {
+  .actions .hidePhone {
+    display: none;
+  }
+  .topRow {
+    gap: 10px;
+  }
+  .logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .title {
+    font-size: 16px;
+  }
+  .subtitle {
+    display: none;
+  }
+  .actions {
+    gap: 4px;
+  }
+  .darkBtn {
+    padding: 0 10px;
+    gap: 6px;
+  }
+}
+@media (max-width: 768px) {
+  .bottomBar {
+    background: #0f0e0c;
+    border-top-color: #262219;
+  }
+  .bottomBar a {
+    color: #a89d87;
+  }
+  .bottomBar a.on {
+    color: #fff;
+  }
+  .bottomBar a.on :deep(.appIcon) {
+    color: var(--gold-light);
   }
 }
 </style>

@@ -48,9 +48,9 @@ const Stack = createNativeStackNavigator()
 const Tab = createBottomTabNavigator()
 
 const stackOptions = {
-  headerStyle: { backgroundColor: colors.surface },
-  headerTitleStyle: { fontFamily: fonts.heading, color: colors.text },
-  headerTintColor: colors.ink,
+  headerStyle: { backgroundColor: colors.night },
+  headerTitleStyle: { fontFamily: fonts.heading, color: '#fff' },
+  headerTintColor: colors.goldLight,
   headerShadowVisible: false,
   contentStyle: { backgroundColor: colors.bg },
 }
@@ -60,10 +60,10 @@ const stackScreenOptions = { ...stackOptions, header: (props) => <AppHeader {...
 
 const tabOptions = (icons) => ({ route }) => ({
   ...stackOptions,
-  tabBarActiveTintColor: colors.ink,
-  tabBarInactiveTintColor: colors.muted,
+  tabBarActiveTintColor: '#fff',
+  tabBarInactiveTintColor: '#A89D87',
   tabBarLabelStyle: { fontSize: 11, fontFamily: fonts.medium },
-  tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, paddingTop: 6 },
+  tabBarStyle: { backgroundColor: colors.night, borderTopColor: '#262219', paddingTop: 6 },
   tabBarBadgeStyle: { backgroundColor: colors.ink, color: '#fff', fontSize: 10 },
   tabBarIcon: ({ color, focused }) => {
     const name = icons[route.name] || 'ellipse'
@@ -75,10 +75,10 @@ const tabOptions = (icons) => ({ route }) => ({
           borderRadius: 15,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: focused ? colors.gold : 'transparent',
+          backgroundColor: focused ? 'rgba(212,178,122,0.18)' : 'transparent',
         }}
       >
-        <Ionicons name={focused ? name : `${name}-outline`} size={20} color={color} />
+        <Ionicons name={focused ? name : `${name}-outline`} size={20} color={focused ? colors.goldLight : color} />
       </View>
     )
   },

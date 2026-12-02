@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useFocusEffect } from '@react-navigation/native'
+import { setStatusBarStyle } from 'expo-status-bar'
+import { useCallback, useState } from 'react'
 import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { api } from '../../api/client'
 import { formatApiError } from '../../utils/apiError'
@@ -11,6 +13,12 @@ import { tp } from '../../i18n'
 
 export default function LoginScreen({ navigation }) {
   const { login, loginWithCode, sessionExpired, clearSessionExpired } = useAuth()
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('dark')
+      return () => setStatusBarStyle('light')
+    }, []),
+  )
   const [mode, setMode] = useState('password')
   const [phone, setPhone] = useState('')
   const [code, setCode] = useState('')

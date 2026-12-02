@@ -659,4 +659,71 @@ onMounted(() => {
     min-height: 0;
   }
 }
+/* ===== Luxury black & gold ===== */
+.heroText {
+  border: 1px solid #2b261e;
+  background: #0f0e0c;
+}
+.badge {
+  background: transparent;
+  border: 1px solid rgba(212, 175, 105, 0.5);
+  color: var(--gold-light);
+}
+.sectionTitle {
+  position: relative;
+  padding-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sectionTitle::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: 44px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+.more {
+  color: var(--gold-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.cat {
+  background: #0f0e0c;
+  border-color: #2b261e;
+  color: #fff;
+}
+.cat:hover {
+  border-color: var(--gold);
+  box-shadow: 0 14px 34px rgba(15, 14, 12, 0.25);
+}
+.catIcon {
+  background: rgba(212, 175, 105, 0.14);
+  color: var(--gold-light);
+  border: 1px solid rgba(212, 175, 105, 0.35);
+}
+.catName {
+  color: #fff;
+}
+.catCount {
+  color: #b9ad94;
+}
+.why {
+  background: #0f0e0c;
+  border-radius: 24px;
+  padding: 28px;
+}
+.whyIcon {
+  background: rgba(212, 175, 105, 0.14);
+  color: var(--gold-light);
+}
+.whyTitle {
+  color: #fff;
+}
+.whyBody {
+  color: #b9ad94;
+}
 </style>

@@ -28,6 +28,11 @@ export const colors = {
   warning: '#B45309',
   warningSoft: '#FEF3C7',
   dark: '#141414',
+  // Black & gold look: headers, tab bar and the home top section.
+  night: '#0F0E0C',
+  night2: '#1B1915',
+  nightBorder: '#3A342B',
+  nightText: '#B9AD94',
 }
 
 // Font families (loaded in App.js). On Android custom fonts need one family per weight,

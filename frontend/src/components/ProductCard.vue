@@ -319,4 +319,30 @@ function add() {
     display: none;
   }
 }
+/* ===== Luxury black & gold ===== */
+.card {
+  border-radius: 18px;
+  border-color: #ebe4d6;
+}
+.card:hover {
+  border-color: var(--gold);
+  box-shadow: 0 16px 36px rgba(15, 14, 12, 0.12);
+}
+.media {
+  background: #f6f3ec;
+  border-bottom-color: #ebe4d6;
+}
+.cat {
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
+}
+.add {
+  background: #0f0e0c;
+  color: var(--gold-light);
+}
+.add:hover:not(:disabled) {
+  background: #24201a;
+}
 </style>

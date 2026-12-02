@@ -62,7 +62,7 @@ function Navigation() {
         navState.current = state
       }}
     >
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <RootNavigator />
     </NavigationContainer>
   )

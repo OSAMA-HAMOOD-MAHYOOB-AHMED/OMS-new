@@ -102,7 +102,7 @@ export function ProductCard({ product: p, onOpen, onAdd, canBuy }) {
               accessibilityRole="button"
               accessibilityLabel={`${t('common.addToCart')}: ${p.name}`}
             >
-              <Ionicons name={justAdded ? 'checkmark' : 'add'} size={18} color={out ? colors.muted : '#fff'} />
+              <Ionicons name={justAdded ? 'checkmark' : 'add'} size={18} color={out ? colors.muted : colors.goldLight} />
             </Pressable>
           ) : null}
         </View>
@@ -191,6 +191,7 @@ export default function ProductsScreen({ navigation }) {
 
   const header = (
     <View>
+      <View style={[styles.darkTop, { marginTop: -(insets.top + 12), paddingTop: insets.top + 12 }]}>
       <View style={styles.topRow}>
         <View style={styles.brandRow}>
           <Image source={logo} style={styles.logo} resizeMode="contain" />
@@ -208,7 +209,7 @@ export default function ProductsScreen({ navigation }) {
               accessibilityRole="button"
               accessibilityLabel={tp('My favourites')}
             >
-              <Ionicons name="heart-outline" size={22} color={colors.ink} />
+              <Ionicons name="heart-outline" size={22} color="#fff" />
               {favouriteIds.length ? (
                 <View style={styles.topBadge}>
                   <Text style={styles.topBadgeText}>{favouriteIds.length}</Text>
@@ -222,7 +223,7 @@ export default function ProductsScreen({ navigation }) {
               accessibilityRole="button"
               accessibilityLabel={tp('Notifications')}
             >
-              <Ionicons name="notifications-outline" size={22} color={colors.ink} />
+              <Ionicons name="notifications-outline" size={22} color="#fff" />
               {unread ? (
                 <View style={[styles.topBadge, { backgroundColor: colors.danger }]}>
                   <Text style={[styles.topBadgeText, { color: '#fff' }]}>{unread > 9 ? '9+' : unread}</Text>
@@ -234,12 +235,12 @@ export default function ProductsScreen({ navigation }) {
       </View>
 
       <View style={styles.search}>
-        <Ionicons name="search" size={19} color={colors.muted} />
+        <Ionicons name="search" size={19} color={colors.goldLight} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder={t('home.search')}
-          placeholderTextColor={colors.muted}
+          placeholderTextColor="#8F8675"
           style={[styles.searchInput, { textAlign: inputAlign }]}
           returnKeyType="search"
           onFocus={() => setSearchFocused(true)}
@@ -248,9 +249,10 @@ export default function ProductsScreen({ navigation }) {
         />
         {query ? (
           <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityLabel="Clear search">
-            <Ionicons name="close-circle" size={18} color={colors.muted} />
+            <Ionicons name="close-circle" size={18} color="#8F8675" />
           </Pressable>
         ) : null}
+      </View>
       </View>
 
       {searchFocused && !query && recentSearches.length ? (
@@ -302,8 +304,8 @@ export default function ProductsScreen({ navigation }) {
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
             >
-              <View style={[styles.catIcon, active && { backgroundColor: colors.ink, borderColor: colors.ink }]}>
-                <Ionicons name={iconFor(c.name)} size={24} color={active ? colors.gold : colors.goldText} />
+              <View style={[styles.catIcon, active && { backgroundColor: colors.gold, borderColor: colors.gold }]}>
+                <Ionicons name={iconFor(c.name)} size={24} color={active ? colors.ink : colors.goldLight} />
               </View>
               <Text style={[styles.catLabel, active && { fontFamily: fonts.bold }]} numberOfLines={1}>
                 {categoryLabel(c.name)}
@@ -444,9 +446,18 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
   },
+  darkTop: {
+    backgroundColor: colors.night,
+    marginHorizontal: -16,
+    paddingHorizontal: 16,
+    paddingBottom: 18,
+    borderBottomLeftRadius: 26,
+    borderBottomRightRadius: 26,
+    marginBottom: 18,
+  },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   topIcons: { flexDirection: 'row', gap: 4 },
-  topIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  topIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.night2, borderWidth: 1, borderColor: colors.nightBorder },
   topBadge: {
     position: 'absolute',
     top: -3,
@@ -459,7 +470,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: colors.bg,
+    borderColor: colors.night,
   },
   topBadgeText: { fontSize: 10, fontFamily: fonts.bold, color: colors.ink },
   fav: { position: 'absolute', top: 8, end: 8 },
@@ -478,20 +489,19 @@ const styles = StyleSheet.create({
   recentPrice: { fontFamily: fonts.bold, fontSize: 12, color: colors.text, paddingHorizontal: 8, marginTop: 2, textAlign: 'left' },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logo: { width: 46, height: 46, borderRadius: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border },
-  welcome: { fontSize: 12, fontFamily: fonts.regular, color: colors.textSoft },
-  brand: { fontSize: 17, fontFamily: fonts.heading, color: colors.text },
+  welcome: { fontSize: 12, fontFamily: fonts.regular, color: colors.nightText },
+  brand: { fontSize: 17, fontFamily: fonts.heading, color: '#fff' },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.night2,
     borderWidth: 1,
-    borderColor: colors.borderStrong,
+    borderColor: colors.nightBorder,
     borderRadius: radius.sm,
     paddingHorizontal: 14,
-    marginBottom: 14,
   },
-  searchInput: { flex: 1, minHeight: 48, fontSize: 15, fontFamily: fonts.regular, color: colors.text },
+  searchInput: { flex: 1, minHeight: 48, fontSize: 15, fontFamily: fonts.regular, color: '#fff' },
   banner: { height: 160, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.ink, marginBottom: 18 },
   bannerImg: { position: 'absolute', top: 0, bottom: 0, end: 0, width: '40%', height: '100%', opacity: 0.85 },
   bannerText: { flex: 1, padding: 18, justifyContent: 'space-between', width: '62%', maxWidth: '62%' },
@@ -512,9 +522,9 @@ const styles = StyleSheet.create({
     width: 62,
     height: 62,
     borderRadius: 18,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.night,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.nightBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },

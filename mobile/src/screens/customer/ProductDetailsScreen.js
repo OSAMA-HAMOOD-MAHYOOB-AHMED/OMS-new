@@ -1,5 +1,7 @@
+import { useFocusEffect } from '@react-navigation/native'
+import { setStatusBarStyle } from 'expo-status-bar'
 import { Ionicons } from '@expo/vector-icons'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useApi } from '../../api/useApi'
@@ -29,6 +31,12 @@ export default function ProductDetailsScreen({ navigation, route }) {
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
   const { addRecent, alertIds, toggleAlert } = useShopper()
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('dark')
+      return () => setStatusBarStyle('light')
+    }, []),
+  )
   // Other options (models / colours) of this product, from the full list.
   const { data: all } = useApi('/api/products', { initial: [] })
   useEffect(() => {
