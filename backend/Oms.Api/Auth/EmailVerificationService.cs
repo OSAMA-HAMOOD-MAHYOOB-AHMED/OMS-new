@@ -13,6 +13,21 @@ public sealed class EmailVerificationService(UserRepository users, NotificationS
         await notifications.SendSignupVerificationAsync(email, name, token);
     }
 
+    /// <summary>Same as SendVerificationEmailAsync, but reports a failed email instead of throwing.</summary>
+    public async Task<bool> TrySendVerificationEmailAsync(string email, string name, ILogger logger)
+    {
+        try
+        {
+            await SendVerificationEmailAsync(email, name);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Verification email to {Email} could not be sent.", email);
+            return false;
+        }
+    }
+
     public async Task<bool> VerifyAsync(string token)
     {
         if (string.IsNullOrWhiteSpace(token))

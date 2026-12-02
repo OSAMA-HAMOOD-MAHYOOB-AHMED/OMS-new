@@ -862,4 +862,13 @@ export const arPhrases = {
   "The map location set on the website is kept.": "الموقع المحدد على الخريطة من الموقع الإلكتروني محفوظ.",
   "You can also pin the exact location on the website.": "تقدر كمان تحدد موقعك بالضبط على الخريطة من الموقع الإلكتروني.",
   "Tracking number saved.": "تم حفظ رقم التتبع.",
+  // Email errors
+  "We couldn't send the email right now. Please try again in a few minutes, or contact us.": "ما قدرنا نرسل الإيميل حاليًا. حاول بعد كم دقيقة، أو تواصل معنا.",
+  "Account created, but we couldn't send the verification email right now. Use \"Resend verification email\" in a few minutes.": "تم إنشاء الحساب، لكن ما قدرنا نرسل إيميل التأكيد حاليًا. اضغط «إعادة إرسال إيميل التأكيد» بعد كم دقيقة.",
+  "Store emails": "إيميلات المتجر",
+  "Order updates, password resets and sign-in codes are sent by email. Send yourself a test to check they arrive.": "تحديثات الطلبات وروابط استعادة كلمة المرور ورموز الدخول تنرسل بالإيميل. أرسل لنفسك إيميل تجريبي وتأكد إنه يوصل.",
+  "Send me a test email": "أرسل لي إيميل تجريبي",
+  "Test email sent to": "انرسل الإيميل التجريبي إلى",
+  "check your inbox and spam folder.": "شيّك صندوق الوارد والرسائل غير المرغوب فيها.",
+  "The email could not be sent.": "ما قدرنا نرسل الإيميل.",
 }

@@ -2,6 +2,7 @@ using Dapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Oms.Api.Data;
+using System.Security.Claims;
 using Oms.Api.Models;
 
 namespace Oms.Api.Catalog;
@@ -59,8 +60,37 @@ public sealed class SiteSettingsRepository(IDbConnectionFactory db)
 
 [ApiController]
 [Route("api/settings")]
-public sealed class SiteSettingsController(SiteSettingsRepository settings) : ControllerBase
+public sealed class SiteSettingsController(SiteSettingsRepository settings, Oms.Api.Invoicing.IEmailSender email) : ControllerBase
 {
+    /// <summary>
+    /// Sends a test email to the signed-in admin and reports what the email service answered,
+    /// so a delivery problem (wrong key, unverified sender, blocked IP) can be seen without server logs.
+    /// </summary>
+    [HttpPost("email-test")]
+    [Authorize(Roles = UserRole.Admin)]
+    public async Task<IActionResult> EmailTest()
+    {
+        var to = User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+        if (string.IsNullOrWhiteSpace(to)) return Unauthorized();
+        var service = email switch
+        {
+            Oms.Api.Invoicing.BrevoEmailSender => "Brevo",
+            Oms.Api.Invoicing.SmtpEmailSender => "SMTP",
+            _ => "none (emails are only written to the server log)",
+        };
+        try
+        {
+            await email.Send(to, "Test email — Al-Wakeel Al-Shamel", "If you can read this, the store's emails are working.");
+            return Ok(new { ok = true, service, to });
+        }
+        catch (Exception ex)
+        {
+            var inner = ex.GetBaseException();
+            var message = inner == ex ? ex.Message : $"{ex.Message} — {inner.Message}";
+            return Ok(new { ok = false, service, to, error = message.Length > 400 ? message[..400] : message });
+        }
+    }
+
     [HttpGet]
     [AllowAnonymous]
     public async Task<ActionResult<Dictionary<string, string>>> Get()

@@ -14,7 +14,8 @@ export function formatApiError(err) {
 
   if (status === 401) return 'Your session expired. Please sign in again.'
   if (status === 403 && !data) return 'You do not have permission to do that.'
-  if (status === 502 || status === 503 || status === 504) {
+  // A real message from the server (e.g. "couldn't send the email") wins over the generic wake-up text.
+  if ((status === 502 || status === 503 || status === 504) && !(typeof data === 'string' && data && !data.trim().startsWith('<'))) {
     return 'The server is starting up. Wait a moment and try again.'
   }
 

@@ -115,6 +115,18 @@
         </label>
       </div>
 
+      <h2 class="h2">{{ tp('Store emails') }}</h2>
+      <p class="sub">{{ tp('Order updates, password resets and sign-in codes are sent by email. Send yourself a test to check they arrive.') }}</p>
+      <div class="emailTest">
+        <button class="btnGhost" type="button" :disabled="testing" @click="testEmail">
+          {{ testing ? tp('Sending…') : tp('Send me a test email') }}
+        </button>
+        <p v-if="emailResult" class="msg" :class="emailResult.ok ? 'ok' : 'error'" role="status" dir="auto">
+          <template v-if="emailResult.ok">{{ tp('Test email sent to') }} <bdi dir="ltr">{{ emailResult.to }}</bdi> — {{ tp('check your inbox and spam folder.') }}</template>
+          <template v-else>{{ tp('The email could not be sent.') }} ({{ emailResult.service }}) <bdi dir="ltr">{{ emailResult.error }}</bdi></template>
+        </p>
+      </div>
+
       <p v-if="error" class="msg error" role="alert">{{ tp(error) }}</p>
       <p v-if="ok" class="msg ok" role="status">{{ tp(ok) }}</p>
       <button class="btnPrimary" type="submit" :disabled="saving || loading">{{ saving ? tp('Saving…') : tp('Save settings') }}</button>
@@ -160,6 +172,20 @@ async function load() {
     error.value = 'Could not load the settings.'
   } finally {
     loading.value = false
+  }
+}
+
+const testing = ref(false)
+const emailResult = ref(null)
+async function testEmail() {
+  testing.value = true
+  emailResult.value = null
+  try {
+    emailResult.value = (await api.post('/api/settings/email-test')).data
+  } catch (e) {
+    emailResult.value = { ok: false, service: '', error: (typeof e?.response?.data === 'string' && e.response.data) || String(e?.message || e) }
+  } finally {
+    testing.value = false
   }
 }
 
@@ -223,6 +249,21 @@ onMounted(load)
   min-width: 0;
   font-size: 13px;
   color: var(--muted);
+}
+.emailTest {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-bottom: 18px;
+}
+.btnGhost {
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
 }
 .field select,
 .field textarea {

@@ -10,7 +10,8 @@ export function formatApiError(err) {
   const data = err.response.data
 
   if (status === 401) return 'Your session expired. Please sign in again.'
-  if (status === 503 || status === 502 || status === 504) {
+  // A real message from the server (e.g. "couldn't send the email") wins over the generic wake-up text.
+  if ((status === 503 || status === 502 || status === 504) && !(typeof data === 'string' && data && !data.trim().startsWith('<'))) {
     return 'The API server is starting up. Wait a moment and try again.'
   }
 

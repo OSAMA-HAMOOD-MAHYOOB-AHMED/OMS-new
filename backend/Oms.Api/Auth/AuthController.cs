@@ -6,7 +6,7 @@ namespace Oms.Api.Auth;
 
 [ApiController]
 [Route("api/auth")]
-public sealed class AuthController(UserRepository users, TokenService tokens, EmailVerificationService verification) : ControllerBase
+public sealed class AuthController(UserRepository users, TokenService tokens, EmailVerificationService verification, ILogger<AuthController> logger) : ControllerBase
 {
     [HttpPost("register")]
     public async Task<ActionResult<RegisterResponse>> Register([FromBody] RegisterRequest req)
@@ -62,11 +62,14 @@ public sealed class AuthController(UserRepository users, TokenService tokens, Em
         if (!ok)
             return Conflict("Email already registered.");
 
-        await verification.SendVerificationEmailAsync(email, name);
+        // The account is saved even if the email service is down; the customer can ask for the link again.
+        var sent = await verification.TrySendVerificationEmailAsync(email, name, logger);
 
         return Ok(new RegisterResponse(
             email,
-            "Account created. We sent a verification link to your email. Please verify before signing in.",
+            sent
+                ? "Account created. We sent a verification link to your email. Please verify before signing in."
+                : "Account created, but we couldn't send the verification email right now. Use \"Resend verification email\" in a few minutes.",
             true));
     }
 
@@ -134,7 +137,15 @@ public sealed class AuthController(UserRepository users, TokenService tokens, Em
         var emailError = AuthValidator.ValidateRegistrationEmail(email);
         if (emailError is not null) return BadRequest(emailError);
 
-        await verification.ResendAsync(email);
+        try
+        {
+            await verification.ResendAsync(email);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Verification email to {Email} could not be sent.", email);
+            return StatusCode(503, "We couldn't send the email right now. Please try again in a few minutes, or contact us.");
+        }
         return Ok(new { message = "If an unverified account exists for this email, a verification link has been sent." });
     }
 }

@@ -34,10 +34,11 @@ public sealed class PasswordResetService(IDbConnectionFactory db, UserRepository
             """);
     }
 
-    public async Task RequestAsync(string email)
+    /// <summary>Sends a reset link. Returns false only when the email service failed to send it.</summary>
+    public async Task<bool> RequestAsync(string email)
     {
         var user = await users.GetByEmail(email);
-        if (user is null) return; // Same answer either way, so nobody can test which emails exist.
+        if (user is null) return true; // Same answer either way, so nobody can test which emails exist.
 
         using var conn = db.Create();
         // At most 3 links per address per hour.
@@ -47,7 +48,7 @@ public sealed class PasswordResetService(IDbConnectionFactory db, UserRepository
         if (recent >= 3)
         {
             logger.LogWarning("Password reset: too many requests for {Email}", user.Email);
-            return;
+            return true;
         }
 
         var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
@@ -55,7 +56,18 @@ public sealed class PasswordResetService(IDbConnectionFactory db, UserRepository
             "INSERT INTO password_reset (tokenhash, email, expiresat) VALUES (@hash, @email, @expires);",
             new { hash = Hash(token), email = user.Email, expires = DateTime.UtcNow.Add(Lifetime) });
 
-        await notifications.SendPasswordResetAsync(user.Email, user.Name, token);
+        try
+        {
+            await notifications.SendPasswordResetAsync(user.Email, user.Name, token);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // Don't count a link the customer never received against the hourly limit.
+            await conn.ExecuteAsync("DELETE FROM password_reset WHERE tokenhash = @hash;", new { hash = Hash(token) });
+            logger.LogError(ex, "Password reset email to {Email} could not be sent.", user.Email);
+            return false;
+        }
     }
 
     /// <summary>Sets the new password. Returns null on success, or the message to show.</summary>
@@ -95,7 +107,8 @@ public sealed class PasswordResetController(PasswordResetService resets) : Contr
         var emailError = AuthValidator.ValidateLoginEmail(email);
         if (emailError is not null) return BadRequest(emailError);
 
-        await resets.RequestAsync(email);
+        if (!await resets.RequestAsync(email))
+            return StatusCode(503, "We couldn't send the email right now. Please try again in a few minutes, or contact us.");
         return Ok(new { message = "If an account exists for this email, we have sent a link to reset the password." });
     }
 
