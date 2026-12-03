@@ -5,8 +5,9 @@ namespace Oms.Api.Invoicing;
 
 public sealed class BrevoEmailSender(IConfiguration config, ILogger<BrevoEmailSender> logger, IHttpClientFactory http) : IEmailSender
 {
-    private readonly string? _apiKey = config["Brevo:ApiKey"];
-    private readonly string _from = config["Smtp:From"] ?? "no-reply@oms.local";
+    // Trimmed: a key pasted with a stray space or line break is rejected by Brevo.
+    private readonly string? _apiKey = config["Brevo:ApiKey"]?.Trim();
+    private readonly string _from = (config["Smtp:From"] ?? "no-reply@oms.local").Trim();
 
     public async Task Send(string to, string subject, string body, string? htmlBody = null)
     {
