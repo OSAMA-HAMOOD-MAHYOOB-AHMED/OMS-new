@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   avatarFallback: { backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   camera: {
     position: 'absolute',
-    right: 0,
+    end: 0,
     bottom: 0,
     backgroundColor: colors.primary,
     borderRadius: 14,

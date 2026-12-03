@@ -126,6 +126,9 @@ export default function ProductsScreen({ navigation, route }) {
   const productsY = useRef(420)
   const { role } = useAuth()
   const isCustomer = role === ROLES.Customer
+  // Visitors who have not signed in can browse and fill a cart, like on the website.
+  const isGuest = !role
+  const isShopper = isCustomer || isGuest
   const { add } = useCart()
   const { t, textAlign, inputAlign, categoryLabel } = useI18n()
   const { format } = useCurrency()
@@ -226,7 +229,7 @@ export default function ProductsScreen({ navigation, route }) {
           <MenuButton style={{ marginEnd: -4 }} />
           <Image source={logo} style={styles.logo} resizeMode="contain" />
           <View>
-            <Text style={[styles.welcome, { textAlign }]}>{isCustomer ? t('home.welcome') : t('home.catalog')}</Text>
+            <Text style={[styles.welcome, { textAlign }]}>{isShopper ? t('home.welcome') : t('home.catalog')}</Text>
             <Text style={[styles.brand, { textAlign }]}>{t('home.offerTag')}</Text>
           </View>
         </View>
@@ -261,6 +264,15 @@ export default function ProductsScreen({ navigation, route }) {
               ) : null}
             </Pressable>
           </View>
+        ) : isGuest ? (
+          <Pressable
+            onPress={() => navigation.navigate('Account')}
+            style={({ pressed }) => [styles.signInPill, pressed && { opacity: 0.8 }]}
+            accessibilityRole="button"
+          >
+            <Ionicons name="person-outline" size={17} color={colors.ink} />
+            <Text style={styles.signInText}>{tp('Sign in')}</Text>
+          </Pressable>
         ) : null}
       </View>
 
@@ -345,7 +357,7 @@ export default function ProductsScreen({ navigation, route }) {
         })}
       </ScrollView>
 
-      {isCustomer && !query && cat === 'all' && !offersOnly && offers.length ? (
+      {isShopper && !query && cat === 'all' && !offersOnly && offers.length ? (
         <View style={{ marginBottom: 16 }}>
           <View style={styles.sectionRow}>
             <Text style={styles.sectionTitle}>{`% ${tp('Offers')}`}</Text>
@@ -430,13 +442,13 @@ export default function ProductsScreen({ navigation, route }) {
         keyExtractor={(p) => p.productID}
         numColumns={2}
         columnWrapperStyle={{ gap: 12 }}
-        contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: isCustomer ? 96 : 32 }}
+        contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: isShopper ? 96 : 32 }}
         style={{ backgroundColor: colors.bg }}
         ListHeaderComponent={header}
         refreshing={refreshing}
         onRefresh={refresh}
         ListFooterComponent={
-          isCustomer && products.length ? (
+          isShopper && products.length ? (
             <View style={styles.why}>
               {WHY.map(([icon, title, body]) => (
                 <View key={title} style={styles.whyItem}>
@@ -456,7 +468,7 @@ export default function ProductsScreen({ navigation, route }) {
               icon="pricetags-outline"
               title="No offers right now"
               message="New offers are added here. Meanwhile, check our discount codes."
-              action={isCustomer ? <Chip label={tp('Vouchers')} active onPress={() => navigation.navigate('Vouchers')} /> : null}
+              action={isShopper ? <Chip label={tp('Vouchers')} active onPress={() => navigation.navigate('Vouchers')} /> : null}
             />
           ) : (
             <Empty icon="search" title={t('home.noResults')} message={t('home.noResultsHint')} />
@@ -465,7 +477,7 @@ export default function ProductsScreen({ navigation, route }) {
         renderItem={({ item: p }) => (
           <ProductCard
             product={p}
-            canBuy={isCustomer}
+            canBuy={isShopper}
             onOpen={() => openProduct(p)}
             onAdd={() => add(p, 1)}
           />
@@ -493,7 +505,7 @@ export default function ProductsScreen({ navigation, route }) {
           </View>
         </Pressable>
       </Modal>
-      {isCustomer ? (
+      {isShopper ? (
         <Pressable
           onPress={() => navigation.navigate('Chat')}
           style={({ pressed }) => [styles.chatFab, pressed && { transform: [{ scale: 0.95 }] }]}
@@ -615,6 +627,8 @@ const styles = StyleSheet.create({
   catLabel: { fontSize: 12, fontFamily: fonts.medium, color: colors.text },
   sectionRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 },
   sectionTitle: { fontSize: 18, fontFamily: fonts.heading, color: colors.text },
+  signInPill: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: colors.goldLight },
+  signInText: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink },
   seeAll: { fontFamily: fonts.semibold, fontSize: 13, color: colors.goldText },
   offerBadge: { position: 'absolute', top: 6, start: 6, backgroundColor: colors.danger, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
   why: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 18 },

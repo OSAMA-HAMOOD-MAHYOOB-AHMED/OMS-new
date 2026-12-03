@@ -275,6 +275,19 @@
             <button v-if="isAuthed" class="pill drawerOnly" type="button" @click="logout">
               <AppIcon name="logout" :size="18" />{{ t('shell.logout') }}
             </button>
+            <div v-if="socialLinks.length" class="drawerSocials drawerOnly">
+              <a
+                v-for="s in socialLinks"
+                :key="s.name"
+                :href="s.url"
+                target="_blank"
+                rel="noopener"
+                :aria-label="s.name"
+                :title="s.name"
+              >
+                <AppIcon :name="s.icon" :size="19" />
+              </a>
+            </div>
           </div>
         </nav>
       </header>
@@ -369,7 +382,8 @@
     </a>
 
     <!-- Phone bottom bar for shoppers. -->
-    <nav v-if="showBottomBar" class="bottomBar" :aria-label="tp('Quick links')">
+    <!-- Hidden while the menu is open so it never covers the menu's last items. -->
+    <nav v-if="showBottomBar && !navOpen" class="bottomBar" :aria-label="tp('Quick links')">
       <RouterLink :to="{ name: 'home' }" :class="{ on: route.name === 'home' }">
         <AppIcon name="home" :size="22" /><span>{{ t('shell.home') }}</span>
       </RouterLink>
@@ -868,6 +882,26 @@ async function logout() {
   gap: 6px;
 }
 /* Social accounts: icon and name on wide screens, round icons only on phones. */
+.drawerSocials {
+  display: none;
+}
+@media (max-width: 768px) {
+  .drawerSocials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 6px;
+  }
+  .drawerSocials a {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+}
 .socials {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1275,10 +1309,21 @@ async function logout() {
   .adminNav {
     background: var(--admin-bg);
   }
+  /* The shop's ☰ sits at the end of the header (left in Arabic, right in English), so its menu
+     slides in from that same side. */
+  .nav {
+    inset-inline-start: auto;
+    inset-inline-end: calc(-1 * min(300px, 84vw) - 48px);
+    transition: inset-inline-end 0.25s ease, visibility 0.25s;
+  }
   .nav.open,
   .adminNav.open {
     inset-inline-start: 0;
     visibility: visible;
+  }
+  .nav.open {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
   }
   .drawerHead {
     display: flex;

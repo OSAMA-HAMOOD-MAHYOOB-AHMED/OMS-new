@@ -90,7 +90,21 @@ function menuItems(role, t, counts) {
         { icon: 'person', label: t('tabs.profile'), to: tab('AdminHome', 'Profile') },
       ]
     default:
-      return []
+      // Not signed in: browse the store, then sign in or create an account.
+      return [
+        { icon: 'home', label: t('tabs.home'), to: tab('GuestHome', 'Shop', { view: 'home' }) },
+        { icon: 'grid', label: tp('Products'), to: tab('GuestHome', 'Shop', { view: 'all' }) },
+        { icon: 'pricetags', label: tp('Offers'), to: tab('GuestHome', 'Shop', { view: 'offers' }) },
+        { icon: 'ticket', label: tp('Vouchers'), to: ['Vouchers'] },
+        { icon: 'cart', label: t('tabs.cart'), to: tab('GuestHome', 'Cart'), badge: counts.cart },
+        { divider: true },
+        { icon: 'log-in', label: tp('Sign in'), to: tab('GuestHome', 'Account') },
+        { icon: 'person-add', label: tp('Create account'), to: ['Register'] },
+        { divider: true },
+        { icon: 'chatbubbles', label: tp('Ask our assistant'), to: ['Chat'] },
+        { icon: 'call', label: tp('Contact us'), to: ['Contact'] },
+        { icon: 'document-text', label: tp('Store policies'), to: ['Policies'] },
+      ]
   }
 }
 
@@ -190,6 +204,7 @@ function SideMenu({ open, onClose }) {
               <Ionicons name="globe-outline" size={21} color={colors.goldLight} />
               <Text style={styles.label}>{lang === 'ar' ? 'English' : 'العربية'}</Text>
             </Pressable>
+            {role ? (
             <Pressable
               onPress={() => {
                 onClose()
@@ -201,6 +216,7 @@ function SideMenu({ open, onClose }) {
               <Ionicons name="log-out-outline" size={21} color={colors.goldLight} />
               <Text style={styles.label}>{tp('Sign out')}</Text>
             </Pressable>
+            ) : null}
 
             <View style={{ paddingHorizontal: 18, paddingTop: 18 }}>
               <SocialLinks dark />

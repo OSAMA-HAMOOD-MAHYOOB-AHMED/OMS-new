@@ -159,4 +159,7 @@ export const appPhrases = {
   'Instant assistant': 'مساعد فوري',
   'Ask the smart assistant about any product.': 'اسأل المساعد الذكي عن أي منتج.',
   'Settings saved.': 'تم حفظ الإعدادات.',
+  'Sign in to check out': 'سجّل دخولك لإتمام الطلب',
+  'Sign in or create an account to check out. Your cart stays saved.': 'سجّل دخولك أو أنشئ حساب عشان تكمل الطلب. سلتك محفوظة.',
+  'Sign in to save your favourites.': 'سجّل دخولك عشان تحفظ المفضلة.',
 }

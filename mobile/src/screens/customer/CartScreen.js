@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Button, Card, Divider, Empty, Row, Screen } from '../../components/ui'
+import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
 import { colors, fonts, radius } from '../../theme'
@@ -9,6 +10,8 @@ import { tp } from '../../i18n'
 
 export default function CartScreen({ navigation }) {
   const { items, total, count, setQuantity, remove, clear } = useCart()
+  const { role } = useAuth()
+  const isGuest = !role
   const { format } = useCurrency()
 
   if (items.length === 0) {
@@ -75,7 +78,15 @@ export default function CartScreen({ navigation }) {
         <Row label={tp('Total')} value={format(total)} bold />
       </Card>
 
-      <Button title={tp('Proceed to checkout')} icon="lock-closed" onPress={() => navigation.navigate('Checkout')} />
+      {isGuest ? (
+        <Button
+          title={tp('Sign in to check out')}
+          icon="person"
+          onPress={() => navigation.navigate('SignIn', { reason: 'Sign in or create an account to check out. Your cart stays saved.' })}
+        />
+      ) : (
+        <Button title={tp('Proceed to checkout')} icon="lock-closed" onPress={() => navigation.navigate('Checkout')} />
+      )}
       <Button title={tp('Clear cart')} variant="ghost" onPress={confirmClear} style={{ marginTop: 8 }} />
     </Screen>
   )

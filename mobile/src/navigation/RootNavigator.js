@@ -218,13 +218,35 @@ function AdminStack() {
   )
 }
 
-// ---------- Signed out ----------
+// ---------- Signed out: browse the store like on the website ----------
+
+function GuestTabs() {
+  const { count } = useCart()
+  const { t } = useI18n()
+  const { sessionExpired } = useAuth()
+  return (
+    <Tab.Navigator
+      initialRouteName={sessionExpired ? 'Account' : 'Shop'}
+      screenOptions={tabOptions({ Shop: 'home', Cart: 'cart', Account: 'person' })}
+    >
+      <Tab.Screen name="Shop" component={ProductsScreen} options={{ title: t('tabs.home'), headerShown: false }} />
+      <Tab.Screen name="Cart" component={CartScreen} options={{ title: t('tabs.cart'), tabBarBadge: count > 0 ? count : undefined }} />
+      <Tab.Screen name="Account" component={LoginScreen} options={{ title: tp('Sign in'), headerShown: false }} />
+    </Tab.Navigator>
+  )
+}
 
 function AuthStack() {
   const { t } = useI18n()
   return (
     <Stack.Navigator screenOptions={stackScreenOptions}>
-      <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="GuestHome" component={GuestTabs} options={{ headerShown: false }} />
+      <Stack.Screen name="SignIn" component={LoginScreen} options={{ title: tp('Sign in') }} />
+      <Stack.Screen name="ProductDetails" component={ProductDetailsScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Chat" component={ChatScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Vouchers" component={VouchersScreen} options={{ title: tp('Vouchers') }} />
+      <Stack.Screen name="Policies" component={PoliciesScreen} options={{ title: tp('Store policies') }} />
+      <Stack.Screen name="Contact" component={ContactScreen} options={{ title: tp('Contact us') }} />
       <Stack.Screen name="Register" component={RegisterScreen} options={{ title: t('titles.createAccount') }} />
       <Stack.Screen name="VerifyPending" component={VerifyPendingScreen} options={{ title: t('titles.verifyEmail') }} />
       <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} options={{ title: tp('Forgot password?') }} />

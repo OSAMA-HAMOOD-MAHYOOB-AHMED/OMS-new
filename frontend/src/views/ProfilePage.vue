@@ -512,7 +512,7 @@ onMounted(load)
 .avatarEditBtn {
   position: absolute;
   bottom: -2px;
-  right: -2px;
+  inset-inline-end: -2px;
   width: 26px;
   height: 26px;
   border-radius: 999px;
@@ -528,7 +528,7 @@ onMounted(load)
 .avatarDelBtn {
   position: absolute;
   top: -2px;
-  right: -2px;
+  inset-inline-end: -2px;
   width: 20px;
   height: 20px;
   border-radius: 999px;

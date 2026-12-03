@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
   galleryDel: {
     position: 'absolute',
     top: 4,
-    right: 4,
+    end: 4,
     width: 22,
     height: 22,
     borderRadius: 11,

@@ -23,7 +23,9 @@ export default function ProductDetailsScreen({ navigation, route }) {
   const insets = useSafeAreaInsets()
   const { productID, product: initial } = route.params || {}
   const { role } = useAuth()
-  const isCustomer = role === ROLES.Customer
+  const isGuest = !role
+  // Guests add to a cart saved on the phone and sign in at checkout.
+  const isCustomer = role === ROLES.Customer || isGuest
   const { add, items } = useCart()
   const { format } = useCurrency()
   const { t, isRtl, textAlign, categoryLabel } = useI18n()
@@ -177,7 +179,7 @@ export default function ProductDetailsScreen({ navigation, route }) {
             </View>
           ) : null}
 
-          {isCustomer && out ? (
+          {isCustomer && !isGuest && out ? (
             <Pressable onPress={() => toggleAlert(p.productID)} style={[styles.alertBtn, alertOn && styles.alertOn]} accessibilityRole="button">
               <Ionicons name={alertOn ? 'checkmark-circle' : 'notifications-outline'} size={19} color={alertOn ? colors.goldText : colors.ink} />
               <Text style={[styles.alertText, alertOn && { color: colors.goldText }]}>
@@ -214,7 +216,7 @@ export default function ProductDetailsScreen({ navigation, route }) {
           {isCustomer && added ? (
             <View style={{ marginTop: 14 }}>
               <InfoBox tone="success" message={t('product.added')} />
-              <Pressable onPress={() => navigation.navigate('CustomerHome', { screen: 'Cart' })} style={styles.linkBtn}>
+              <Pressable onPress={() => navigation.navigate(isGuest ? 'GuestHome' : 'CustomerHome', { screen: 'Cart' })} style={styles.linkBtn}>
                 <Text style={styles.linkText}>{t('product.goToCart')}</Text>
               </Pressable>
             </View>

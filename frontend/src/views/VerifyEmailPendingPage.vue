@@ -141,7 +141,7 @@ onUnmounted(() => {
 }
 .steps {
   margin: 18px 0 0;
-  padding-left: 20px;
+  padding-inline-start: 20px;
   text-align: start;
   color: var(--text);
   font-weight: 650;

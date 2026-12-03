@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native'
 import { useApi } from '../../api/useApi'
 import { Empty, ErrorBox, Loading, Screen } from '../../components/ui'
+import { useAuth } from '../../context/AuthContext'
 import { useCurrency } from '../../context/CurrencyContext'
 import { useShopper } from '../../context/ShopperContext'
 import { tp, useI18n } from '../../i18n'
@@ -13,6 +14,7 @@ export default function VouchersScreen({ navigation }) {
   const { textAlign } = useI18n()
   const { format } = useCurrency()
   const { setPendingCode } = useShopper()
+  const { role } = useAuth()
   const { data, error, loading, refreshing, refresh, reload } = useApi('/api/vouchers', { initial: [] })
 
   if (loading) return <Loading />
@@ -24,7 +26,7 @@ export default function VouchersScreen({ navigation }) {
 
   function use(code) {
     setPendingCode(code)
-    navigation.navigate('CustomerHome', { screen: 'Cart' })
+    navigation.navigate(role ? 'CustomerHome' : 'GuestHome', { screen: 'Cart' })
   }
 
   return (

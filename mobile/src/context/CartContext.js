@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { useAuth } from './AuthContext'
+import { ROLES, useAuth } from './AuthContext'
 
 // The cart is saved per signed-in email so switching accounts never mixes carts.
 const CartContext = createContext(null)
@@ -10,7 +10,7 @@ function keyFor(email) {
 }
 
 export function CartProvider({ children }) {
-  const { session } = useAuth()
+  const { session, role } = useAuth()
   const email = session?.email
   const [items, setItems] = useState([])
   const [loadedFor, setLoadedFor] = useState(null)
@@ -18,16 +18,34 @@ export function CartProvider({ children }) {
   useEffect(() => {
     let cancelled = false
     AsyncStorage.getItem(keyFor(email))
-      .then((raw) => {
+      .then(async (raw) => {
         if (cancelled) return
-        const parsed = raw ? JSON.parse(raw) : []
-        setItems(Array.isArray(parsed) ? parsed : [])
+        let parsed = raw ? JSON.parse(raw) : []
+        if (!Array.isArray(parsed)) parsed = []
+        // A customer who filled the cart before signing in keeps those items.
+        if (email && role === ROLES.Customer) {
+          const guestRaw = await AsyncStorage.getItem(keyFor(null)).catch(() => null)
+          const guest = guestRaw ? JSON.parse(guestRaw) : []
+          if (Array.isArray(guest) && guest.length) {
+            for (const g of guest) {
+              const at = parsed.findIndex((x) => x.productID === g.productID)
+              const max = Number(g.stockLevel ?? Infinity)
+              if (at >= 0) parsed[at] = { ...parsed[at], quantity: Math.min(parsed[at].quantity + g.quantity, max) }
+              else parsed.push(g)
+            }
+            await AsyncStorage.setItem(keyFor(email), JSON.stringify(parsed)).catch(() => {})
+            await AsyncStorage.removeItem(keyFor(null)).catch(() => {})
+          }
+        }
+        if (cancelled) return
+        setItems(parsed)
         setLoadedFor(email ?? null)
       })
       .catch(() => !cancelled && setItems([]))
     return () => {
       cancelled = true
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [email])
 
   const persist = useCallback(

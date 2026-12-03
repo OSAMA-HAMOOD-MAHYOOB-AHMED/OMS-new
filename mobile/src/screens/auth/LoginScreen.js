@@ -11,7 +11,7 @@ import { colors, fonts } from '../../theme'
 import { logo } from '../../utils/images'
 import { tp } from '../../i18n'
 
-export default function LoginScreen({ navigation }) {
+export default function LoginScreen({ navigation, route }) {
   const { login, loginWithCode, sessionExpired, clearSessionExpired } = useAuth()
   useFocusEffect(
     useCallback(() => {
@@ -77,7 +77,12 @@ export default function LoginScreen({ navigation }) {
 
         <Card>
           <Text style={styles.cardTitle}>{tp('Sign in')}</Text>
-          {sessionExpired ? <InfoBox tone="warning" message={tp('Your session expired. Please sign in again.')} /> : null}
+          {/* Why the visitor was sent here (checkout, favourites) beats an old "session expired" note. */}
+          {route?.params?.reason ? (
+            <InfoBox message={route.params.reason} />
+          ) : sessionExpired ? (
+            <InfoBox tone="warning" message={tp('Your session expired. Please sign in again.')} />
+          ) : null}
           <View style={styles.modes}>
             {[
               ['password', tp('Password')],
