@@ -127,7 +127,7 @@ onUnmounted(() => {
   background: #fff;
   border-radius: 22px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   outline: none;
   box-shadow: 0 24px 60px rgba(20, 20, 20, 0.3);
 }
@@ -272,7 +272,7 @@ onUnmounted(() => {
 }
 @media (max-width: 680px) {
   .dialog {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .media {
     min-height: 0;

@@ -205,6 +205,9 @@ onMounted(() => {
   color: var(--text-h);
   font-weight: 950;
   text-align: end;
+  /* Long order numbers wrap instead of running off a phone screen. */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .mono {
   font-family: ui-monospace, Consolas, monospace;

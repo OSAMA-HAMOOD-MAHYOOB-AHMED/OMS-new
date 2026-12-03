@@ -576,7 +576,7 @@ onMounted(load)
 }
 @media (max-width: 720px) {
   .gridInfo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .info {
@@ -730,12 +730,12 @@ onMounted(load)
 }
 .grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 @media (min-width: 980px) {
   .grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 .h3 {

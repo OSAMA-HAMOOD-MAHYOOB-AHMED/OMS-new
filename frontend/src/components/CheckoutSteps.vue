@@ -49,12 +49,14 @@ const currentIndex = computed(() => {
 <style scoped>
 .steps {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* minmax(0, 1fr): the four steps always share the screen width, so they never push the page wider than a phone. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
   margin-bottom: 18px;
 }
 .step {
   position: relative;
+  min-width: 0;
   display: grid;
   justify-items: center;
   gap: 8px;

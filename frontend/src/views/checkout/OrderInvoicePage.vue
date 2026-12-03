@@ -204,6 +204,8 @@ onUnmounted(() => {
 <style scoped>
 .page {
   display: grid;
+  /* minmax(0, 1fr) keeps the page within the screen width on phones. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   max-width: 1100px;
   margin: 0 auto;
@@ -219,6 +221,10 @@ onUnmounted(() => {
   display: flex;
   gap: 14px;
   align-items: center;
+  min-width: 0;
+}
+.headLeft > div {
+  min-width: 0;
 }
 .logo {
   width: 56px;
@@ -239,6 +245,8 @@ onUnmounted(() => {
   margin: 6px 0 0;
   color: var(--text);
   font-weight: 650;
+  /* Long order numbers wrap instead of running off the screen. */
+  overflow-wrap: anywhere;
 }
 .headActions {
   display: flex;
@@ -247,11 +255,12 @@ onUnmounted(() => {
 }
 .layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 @media (min-width: 980px) {
   .layout {
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: 360px minmax(0, 1fr);
     align-items: start;
   }
   .returnPanel {
@@ -298,6 +307,7 @@ onUnmounted(() => {
   box-shadow: var(--shadow-sm);
   padding: 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 .stamp {
@@ -320,6 +330,8 @@ onUnmounted(() => {
   font-weight: 950;
   color: var(--text-h);
   font-size: 16px;
+  /* Long order numbers wrap instead of running off the screen. */
+  overflow-wrap: anywhere;
 }
 .block,
 .itemsBlock {

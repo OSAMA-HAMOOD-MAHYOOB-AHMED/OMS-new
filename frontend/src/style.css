@@ -70,6 +70,15 @@ textarea {
   font-family: inherit;
 }
 
+/* Form fields shrink with the screen instead of setting a minimum page width. On phones they use a
+   16px font (below), which makes their default width large enough to push pages past the screen. */
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;

@@ -86,12 +86,12 @@ onMounted(load)
 .grid {
   margin-top: 12px;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 @media (min-width: 980px) {
   .grid {
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: 360px minmax(0, 1fr);
     align-items: start;
   }
 }

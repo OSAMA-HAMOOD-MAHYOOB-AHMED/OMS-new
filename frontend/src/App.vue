@@ -828,7 +828,7 @@ async function logout() {
   margin: 0 auto;
   padding: 44px 0 28px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 28px;
 }
 .footerCol {
@@ -1444,7 +1444,7 @@ async function logout() {
     bottom: 0;
     z-index: 900;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     background: #fff;
     border-top: 1px solid var(--border);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom));

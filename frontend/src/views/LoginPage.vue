@@ -180,7 +180,7 @@ async function submit() {
 <style scoped>
 .modes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 4px;
   padding: 4px;
   border-radius: 12px;

@@ -455,6 +455,8 @@ applyValidation()
 <style scoped>
 .page {
   display: grid;
+  /* minmax(0, 1fr) keeps every column within the screen width on phones. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 .h1 {
@@ -481,23 +483,24 @@ applyValidation()
 
 .layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
 @media (min-width: 980px) {
   .layout {
-    grid-template-columns: 1.15fr 0.55fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.55fr);
   }
 }
 
 .items {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .item {
   display: grid;
-  grid-template-columns: 92px 1fr auto;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
   gap: 12px;
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -579,6 +582,7 @@ applyValidation()
   background: #fff;
   box-shadow: var(--shadow-sm);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 .sumTitle {
@@ -755,7 +759,7 @@ applyValidation()
 }
 .row2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
 }
 .hint {
@@ -829,7 +833,7 @@ applyValidation()
     font-size: 28px;
   }
   .item {
-    grid-template-columns: 72px 1fr;
+    grid-template-columns: 72px minmax(0, 1fr);
     grid-template-areas:
       'thumb mid'
       'actions actions';
@@ -853,7 +857,7 @@ applyValidation()
     display: flex;
   }
   .row2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .summary {
     position: sticky;
@@ -891,7 +895,8 @@ applyValidation()
   flex-shrink: 0;
 }
 .couponInput {
-  flex: 1;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   border: 0;
   background: transparent;

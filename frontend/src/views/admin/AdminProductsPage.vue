@@ -640,6 +640,8 @@ onBeforeUnmount(clearPick)
   margin: 6px 0 12px;
   padding: 0;
   display: grid;
+  /* Rows stay within the screen width on phones. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 .catRow {
@@ -668,6 +670,7 @@ onBeforeUnmount(clearPick)
 .catAr {
   flex: 1 1 160px;
   width: auto;
+  min-width: 0;
   padding: 8px 10px;
   border-radius: 10px;
 }
@@ -777,7 +780,7 @@ onBeforeUnmount(clearPick)
 .form {
   flex: 1 1 380px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 12px;
   align-content: start;
 }
@@ -1024,7 +1027,7 @@ tbody td {
 }
 .galleryGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .galleryItem {

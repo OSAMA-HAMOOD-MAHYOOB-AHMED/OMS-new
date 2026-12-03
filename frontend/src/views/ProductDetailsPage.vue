@@ -765,7 +765,7 @@ onMounted(load)
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -797,7 +797,7 @@ onMounted(load)
 
 @media (max-width: 900px) {
   .mainGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
   .media {
@@ -967,7 +967,7 @@ onMounted(load)
 }
 .barRow {
   display: grid;
-  grid-template-columns: 34px 1fr 28px;
+  grid-template-columns: 34px minmax(0, 1fr) 28px;
   gap: 8px;
   align-items: center;
   font-size: 13px;
