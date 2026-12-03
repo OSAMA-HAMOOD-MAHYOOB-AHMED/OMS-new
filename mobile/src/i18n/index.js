@@ -1,14 +1,10 @@
 // Arabic / English for the app. Layout direction is applied with the `direction` style on the
 // root view (see App.js), so switching language is instant and needs no app restart.
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { getLocales } from 'expo-localization'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { cachedCategories } from '../api/categories'
 import { appPhrases } from './appPhrases'
 import { messages } from './messages'
 import { arPhrases } from './phrases'
-
-const STORAGE_KEY = 'oms_lang'
 
 const AR = { ...arPhrases, ...appPhrases }
 // Current language for tp(); kept in sync by LanguageProvider. Screens re-render on change
@@ -25,15 +21,6 @@ export function tp(text) {
   if (currentLang !== 'ar' || text === null || text === undefined) return text
   const key = String(text)
   return AR[key] ?? AR[key.trim()] ?? patternPhrase(key, AR) ?? text
-}
-
-function deviceLanguage() {
-  try {
-    const code = getLocales()?.[0]?.languageCode || ''
-    return code.toLowerCase() === 'ar' ? 'ar' : 'en'
-  } catch {
-    return 'en'
-  }
 }
 
 function lookup(table, key) {
@@ -61,21 +48,12 @@ export function categoryGroup(category) {
 const I18nContext = createContext(null)
 
 export function LanguageProvider({ children }) {
-  const [lang, setLang] = useState(deviceLanguage())
-  const [ready, setReady] = useState(false)
-
-  useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((saved) => {
-        if (saved === 'ar' || saved === 'en') setLang(saved)
-      })
-      .finally(() => setReady(true))
-  }, [])
+  // The app always opens in Arabic; a switch to English lasts until the app is closed.
+  const [lang, setLang] = useState('ar')
+  const ready = true
 
   const setLanguage = useCallback((next) => {
-    const value = next === 'ar' ? 'ar' : 'en'
-    setLang(value)
-    AsyncStorage.setItem(STORAGE_KEY, value).catch(() => {})
+    setLang(next === 'ar' ? 'ar' : 'en')
   }, [])
 
   currentLang = lang

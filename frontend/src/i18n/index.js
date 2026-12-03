@@ -16,13 +16,14 @@ function initialLocale() {
     /* not in a browser */
   }
   try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved === 'ar' || saved === 'en') return saved
+    // A language picked in this tab is kept while browsing and on refresh.
+    const picked = sessionStorage.getItem(STORAGE_KEY)
+    if (picked === 'ar' || picked === 'en') return picked
   } catch {
     /* storage unavailable */
   }
-  const nav = typeof navigator !== 'undefined' ? String(navigator.language || '') : ''
-  return nav.toLowerCase().startsWith('ar') ? 'ar' : 'en'
+  // Every new visit opens in Arabic; visitors can switch to English from the header.
+  return 'ar'
 }
 
 export const locale = ref(initialLocale())
@@ -34,11 +35,17 @@ function applyDocument(lang) {
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
 }
 applyDocument(locale.value)
+try {
+  // Older versions kept the choice forever; visits now start in Arabic.
+  localStorage.removeItem(STORAGE_KEY)
+} catch {
+  /* ignore */
+}
 
 watch(locale, (lang) => {
   applyDocument(lang)
   try {
-    localStorage.setItem(STORAGE_KEY, lang)
+    sessionStorage.setItem(STORAGE_KEY, lang)
   } catch {
     /* ignore */
   }
