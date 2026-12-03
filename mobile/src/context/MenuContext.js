@@ -132,7 +132,8 @@ function SideMenu({ open, side, onClose }) {
   const { role, user, logout } = useAuth()
   const { count } = useCart()
   const { favouriteIds, unread } = useShopper()
-  const panelWidth = Math.min(320, Math.round(width * 0.84))
+  // Narrow panel so most of the page stays visible behind it.
+  const panelWidth = Math.min(272, Math.round(width * 0.7))
   const anim = useRef(new Animated.Value(0)).current
   const [visible, setVisible] = useState(false)
 
@@ -176,7 +177,7 @@ function SideMenu({ open, side, onClose }) {
           <View style={styles.head}>
             <Image source={logo} style={styles.logo} resizeMode="contain" />
             <View style={{ flex: 1 }}>
-              <Text style={styles.store} numberOfLines={1}>
+              <Text style={styles.store} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                 {tp('Al-Wakeel Al-Shamel')}
               </Text>
               {user?.email ? (
@@ -240,7 +241,7 @@ function SideMenu({ open, side, onClose }) {
             </Pressable>
             ) : null}
 
-            <View style={{ paddingHorizontal: 18, paddingTop: 18 }}>
+            <View style={{ paddingHorizontal: 16, paddingTop: 18 }}>
               <SocialLinks dark />
             </View>
           </ScrollView>
@@ -264,20 +265,20 @@ const styles = StyleSheet.create({
   head: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 16,
+    gap: 8,
+    paddingHorizontal: 14,
     paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: colors.nightBorder,
     marginBottom: 6,
   },
-  logo: { width: 42, height: 42, borderRadius: 10, backgroundColor: '#fff' },
-  store: { fontFamily: fonts.heading, fontSize: 17, color: '#fff', textAlign: 'left' },
+  logo: { width: 38, height: 38, borderRadius: 10, backgroundColor: '#fff' },
+  store: { fontFamily: fonts.heading, fontSize: 16, color: '#fff', textAlign: 'left' },
   email: { fontFamily: fonts.regular, fontSize: 12, color: colors.nightText, textAlign: 'left', writingDirection: 'ltr' },
-  close: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingVertical: 12 },
+  close: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   label: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: '#fff', textAlign: 'left' },
   badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
   badgeText: { fontFamily: fonts.bold, fontSize: 11, color: colors.ink },
-  divider: { height: 1, backgroundColor: colors.nightBorder, marginVertical: 6, marginHorizontal: 18 },
+  divider: { height: 1, backgroundColor: colors.nightBorder, marginVertical: 6, marginHorizontal: 16 },
 })
