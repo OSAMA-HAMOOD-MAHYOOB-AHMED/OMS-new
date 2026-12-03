@@ -33,15 +33,17 @@
           <tr v-for="c in customers" :key="c.email">
             <td>
               <div class="strong">{{ c.name }}</div>
-              <div class="custId mono">{{ customerId(c.email) }}</div>
+              <div class="custId" dir="auto">{{ c.address }}</div>
             </td>
             <td>
               <div class="line"><span class="g" aria-hidden="true">✉</span> {{ c.email }}</div>
               <div class="line"><span class="g" aria-hidden="true">📞</span> {{ c.phoneNumber }}</div>
             </td>
-            <td class="mutedTd">{{ registeredOn(c.email) }}</td>
+            <td class="mutedTd">{{ day(c.createdAt) }}</td>
             <td class="right">
-              <span class="pill">{{ orderCountLabel(c.email) }}</span>
+              <span class="pill">{{ c.orderCount }} {{ tp(c.orderCount === 1 ? 'order' : 'orders') }}</span>
+              <div v-if="c.orderCount" class="spent" dir="ltr">{{ format(c.totalSpent) }}</div>
+              <div v-if="c.lastOrderAt" class="spent">{{ tp('Last order') }}: {{ day(c.lastOrderAt) }}</div>
             </td>
           </tr>
         </tbody>
@@ -54,8 +56,20 @@
 import { useI18n } from '../../i18n'
 import { onMounted, ref } from 'vue'
 import { api } from '../../api/client'
+import { useCurrency } from '../../composables/useCurrency'
 
-const { tp } = useI18n()
+const { tp, locale } = useI18n()
+const { format } = useCurrency()
+
+// Real dates from the database, in the store's language (Gregorian calendar).
+function day(iso) {
+  if (!iso) return '—'
+  return new Date(iso).toLocaleDateString(locale.value === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
 
 const q = ref('')
 const customers = ref([])
@@ -77,31 +91,8 @@ async function load() {
 
 onMounted(load)
 
-function customerId(email) {
-  const e = String(email || '').toLowerCase()
-  if (!e) return 'C000'
-  let h = 0
-  for (let i = 0; i < e.length; i++) h = (h * 31 + e.charCodeAt(i)) >>> 0
-  const n = (h % 900) + 100
-  return `C${n}`
-}
 
-function registeredOn(email) {
-  const e = String(email || '')
-  let h = 0
-  for (let i = 0; i < e.length; i++) h = (h * 17 + e.charCodeAt(i)) >>> 0
-  const day = 1 + (h % 27)
-  const month = 1 + (h % 11)
-  return `2024-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-}
 
-function orderCountLabel(email) {
-  const e = String(email || '')
-  let h = 0
-  for (let i = 0; i < e.length; i++) h = (h * 13 + e.charCodeAt(i)) >>> 0
-  const n = h % 5
-  return `${n} orders`
-}
 </script>
 
 <style scoped>
@@ -265,6 +256,11 @@ tbody td {
   border: 1px solid rgba(180, 35, 24, 0.2);
   padding: 8px 10px;
   border-radius: 12px;
+}
+.spent {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
 }
 </style>
 

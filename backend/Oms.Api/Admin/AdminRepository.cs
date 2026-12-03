@@ -228,15 +228,28 @@ public sealed class AdminRepository(IDbConnectionFactory db)
     {
         const string sql = """
             SELECT
-              email AS Email,
-              name AS Name,
-              phoneNumber AS PhoneNumber,
-              address AS Address,
-              role AS Role
-            FROM "User"
-            WHERE role = 'Customer'
-              AND (@q IS NULL OR email LIKE CONCAT('%', @q, '%') OR name LIKE CONCAT('%', @q, '%'))
-            ORDER BY name ASC
+              u.email AS Email,
+              u.name AS Name,
+              u.phoneNumber AS PhoneNumber,
+              u.address AS Address,
+              u.role AS Role,
+              u.createdat AS CreatedAt,
+              COALESCE(o.orders, 0)::int AS OrderCount,
+              COALESCE(o.spent, 0) AS TotalSpent,
+              o.lastorder AS LastOrderAt
+            FROM "User" u
+            LEFT JOIN (
+              -- Cancelled orders don't count towards what a customer spent.
+              SELECT email,
+                     COUNT(*) AS orders,
+                     SUM(CASE WHEN orderstatus = 'Cancelled' THEN 0 ELSE totalprice END) AS spent,
+                     MAX(orderdate) AS lastorder
+              FROM "Order" GROUP BY email
+            ) o ON o.email = u.email
+            WHERE u.role = 'Customer'
+              AND (@q IS NULL OR u.email ILIKE CONCAT('%', @q, '%') OR u.name ILIKE CONCAT('%', @q, '%')
+                   OR u.phonenumber LIKE CONCAT('%', @q, '%'))
+            ORDER BY u.createdat DESC
             LIMIT 200;
             """;
 

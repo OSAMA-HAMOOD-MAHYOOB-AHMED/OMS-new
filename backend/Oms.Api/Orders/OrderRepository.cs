@@ -304,23 +304,25 @@ public sealed class OrderRepository(IDbConnectionFactory db)
     {
         const string sql = """
             SELECT
-              orderID AS OrderID,
-              orderDate AS OrderDate,
-              totalPrice AS TotalPrice,
-              orderStatus AS OrderStatus,
-              paymentMethod AS PaymentMethod,
-              email AS Email,
-              cancelreason AS CancelReason,
-              returnreason AS ReturnReason,
-              shipmethod AS ShipMethod,
-              shipfee AS ShipFee,
-              shipaddress AS ShipAddress,
-              shipcity AS ShipCity,
-              shipphone AS ShipPhone,
-              carrier AS Carrier,
-              trackingnumber AS TrackingNumber
-            FROM "Order"
-            ORDER BY orderDate DESC
+              o.orderID AS OrderID,
+              o.orderDate AS OrderDate,
+              o.totalPrice AS TotalPrice,
+              o.orderStatus AS OrderStatus,
+              o.paymentMethod AS PaymentMethod,
+              o.email AS Email,
+              u.name AS CustomerName,
+              o.cancelreason AS CancelReason,
+              o.returnreason AS ReturnReason,
+              o.shipmethod AS ShipMethod,
+              o.shipfee AS ShipFee,
+              o.shipaddress AS ShipAddress,
+              o.shipcity AS ShipCity,
+              o.shipphone AS ShipPhone,
+              o.carrier AS Carrier,
+              o.trackingnumber AS TrackingNumber
+            FROM "Order" o
+            LEFT JOIN "User" u ON u.email = o.email
+            ORDER BY o.orderDate DESC
             LIMIT @limit;
             """;
 

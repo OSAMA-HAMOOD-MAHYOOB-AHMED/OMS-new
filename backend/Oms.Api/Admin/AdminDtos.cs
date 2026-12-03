@@ -18,7 +18,9 @@ public sealed record ProductUpsertRequest(
     string? Compatible = null
 );
 
-public sealed record AdminCustomerRow(string Email, string Name, string PhoneNumber, string Address, string Role);
+public sealed record AdminCustomerRow(
+    string Email, string Name, string PhoneNumber, string Address, string Role,
+    DateTime CreatedAt, int OrderCount, decimal TotalSpent, DateTime? LastOrderAt);
 
 public sealed record AdminSalesDailyRow(DateTime Day, long Orders, decimal Revenue, decimal AvgValue);
 

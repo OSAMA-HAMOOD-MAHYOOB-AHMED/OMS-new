@@ -22,6 +22,7 @@ public sealed class RecentOrderRow
     public required string OrderStatus { get; init; }
     public required string PaymentMethod { get; init; }
     public required string Email { get; init; }
+    public string? CustomerName { get; init; }
     public string? CancelReason { get; init; }
     public string? ReturnReason { get; init; }
     public string? ShipMethod { get; init; }

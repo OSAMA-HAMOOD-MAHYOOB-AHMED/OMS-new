@@ -49,6 +49,17 @@ public static class ShopperFeaturesSchema
             ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS statusupdatedat TIMESTAMPTZ NULL;
             ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS cancelreason TEXT NULL;
             ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS returnreason TEXT NULL;
+
+            -- The sign-up date column was added after some accounts existed, so those accounts got the
+            -- day it was added. An account is at least as old as its first order or review.
+            UPDATE "User" u SET createdat = f.first
+            FROM (
+              SELECT email, MIN(at) AS first FROM (
+                SELECT email, orderdate AS at FROM "Order"
+                UNION ALL SELECT email, createdat FROM product_review
+              ) x GROUP BY email
+            ) f
+            WHERE f.email = u.email AND f.first < u.createdat;
             """);
     }
 }

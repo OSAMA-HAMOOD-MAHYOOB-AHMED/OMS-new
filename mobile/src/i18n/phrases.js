@@ -871,4 +871,7 @@ export const arPhrases = {
   "Test email sent to": "انرسل الإيميل التجريبي إلى",
   "check your inbox and spam folder.": "شيّك صندوق الوارد والرسائل غير المرغوب فيها.",
   "The email could not be sent.": "ما قدرنا نرسل الإيميل.",
+  // Customer list
+  "order": "طلب",
+  "Last order": "آخر طلب",
 }

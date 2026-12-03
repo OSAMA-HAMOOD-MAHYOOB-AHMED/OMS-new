@@ -5,9 +5,12 @@ import { useApi } from '../../api/useApi'
 import { Card, Empty, ErrorBox, Loading } from '../../components/ui'
 import { colors, radius } from '../../theme'
 import { tp } from '../../i18n'
+import { useCurrency } from '../../context/CurrencyContext'
+import { formatDate } from '../../utils/format'
 
 export default function AdminCustomersScreen() {
   const { data, error, loading, refreshing, refresh, reload } = useApi('/api/admin/customers', { initial: [] })
+  const { format } = useCurrency()
   const [query, setQuery] = useState('')
 
   const rows = useMemo(() => {
@@ -65,6 +68,10 @@ export default function AdminCustomersScreen() {
             </Text>
           ) : null}
           {u.address ? <Text style={styles.soft}>{u.address}</Text> : null}
+          <Text style={styles.soft}>
+            {tp('Registered')}: {formatDate(u.createdAt)} · {u.orderCount ?? 0} {tp(u.orderCount === 1 ? 'order' : 'orders')}
+            {u.orderCount ? ` · ${format(u.totalSpent)}` : ''}
+          </Text>
         </Card>
       )}
     />

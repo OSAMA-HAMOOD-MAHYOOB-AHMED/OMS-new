@@ -35,8 +35,8 @@
           <tr v-for="o in filtered" :key="o.orderID">
             <td class="mono strong">{{ o.orderID }}</td>
             <td>
-              <div class="custName">{{ customerName(o.email) }}</div>
-              <div class="custId">{{ customerId(o.email) }}</div>
+              <div class="custName">{{ o.customerName || o.email }}</div>
+              <div class="custId" dir="ltr">{{ o.email }}</div>
             </td>
             <td class="mutedTd">{{ formatDate(o.orderDate) }}</td>
             <td class="strong">{{ format(o.totalPrice) }}</td>
@@ -105,23 +105,7 @@ function formatDate(iso) {
   return `${yyyy}-${mm}-${dd}`
 }
 
-function customerName(email) {
-  const e = String(email || '')
-  if (!e) return 'Customer'
-  const local = e.split('@')[0] || 'customer'
-  const parts = local.split(/[._-]+/g).filter(Boolean)
-  if (parts.length === 0) return 'Customer'
-  return parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ')
-}
 
-function customerId(email) {
-  const e = String(email || '').toLowerCase()
-  if (!e) return 'C000'
-  let h = 0
-  for (let i = 0; i < e.length; i++) h = (h * 31 + e.charCodeAt(i)) >>> 0
-  const n = (h % 900) + 100
-  return `C${n}`
-}
 
 function paymentLabel(method) {
   if (method === 'CreditCard') return 'Credit Card'
