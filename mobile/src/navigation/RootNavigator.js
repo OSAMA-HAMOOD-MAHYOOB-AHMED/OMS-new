@@ -6,6 +6,7 @@ import AppHeader from '../components/AppHeader'
 import { Loading } from '../components/ui'
 import { ROLES, useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import { MenuButton } from '../context/MenuContext'
 import { tp, useI18n } from '../i18n'
 import { colors, fonts } from '../theme'
 
@@ -27,6 +28,7 @@ import VouchersScreen from '../screens/customer/VouchersScreen'
 import AddressesScreen from '../screens/customer/AddressesScreen'
 import AddressFormScreen from '../screens/customer/AddressFormScreen'
 import PoliciesScreen from '../screens/common/PoliciesScreen'
+import ContactScreen from '../screens/common/ContactScreen'
 
 import InvoiceScreen from '../screens/common/InvoiceScreen'
 import ProfileScreen from '../screens/common/ProfileScreen'
@@ -43,6 +45,7 @@ import AdminProductsScreen from '../screens/admin/AdminProductsScreen'
 import AdminReportsScreen from '../screens/admin/AdminReportsScreen'
 import AdminCouponsScreen from '../screens/admin/AdminCouponsScreen'
 import ProductFormScreen from '../screens/admin/ProductFormScreen'
+import AdminSettingsScreen from '../screens/admin/AdminSettingsScreen'
 
 const Stack = createNativeStackNavigator()
 const Tab = createBottomTabNavigator()
@@ -60,6 +63,8 @@ const stackScreenOptions = { ...stackOptions, header: (props) => <AppHeader {...
 
 const tabOptions = (icons) => ({ route }) => ({
   ...stackOptions,
+  // The side menu button sits at the start of every tab screen's header, as on the website.
+  headerLeft: () => <MenuButton color={colors.goldLight} style={{ marginStart: 8 }} />,
   tabBarActiveTintColor: '#fff',
   tabBarInactiveTintColor: '#A89D87',
   tabBarLabelStyle: { fontSize: 11, fontFamily: fonts.medium },
@@ -123,6 +128,7 @@ function CustomerStack() {
       <Stack.Screen name="Addresses" component={AddressesScreen} options={{ title: tp('My addresses') }} />
       <Stack.Screen name="AddressForm" component={AddressFormScreen} options={({ route }) => ({ title: route.params?.address ? tp('Edit address') : tp('New address') })} />
       <Stack.Screen name="Policies" component={PoliciesScreen} options={{ title: tp('Store policies') }} />
+      <Stack.Screen name="Contact" component={ContactScreen} options={{ title: tp('Contact us') }} />
     </Stack.Navigator>
   )
 }
@@ -206,6 +212,7 @@ function AdminStack() {
       <Stack.Screen name="ProductForm" component={ProductFormScreen} options={{ title: t('titles.product') }} />
       <Stack.Screen name="AdminReports" component={AdminReportsScreen} options={{ title: t('titles.salesReports') }} />
       <Stack.Screen name="AdminCoupons" component={AdminCouponsScreen} options={{ title: tp('Discount codes') }} />
+      <Stack.Screen name="AdminSettings" component={AdminSettingsScreen} options={{ title: tp('Store settings') }} />
       <Stack.Screen name="Invoice" component={InvoiceScreen} options={{ title: t('titles.orderDetails') }} />
     </Stack.Navigator>
   )

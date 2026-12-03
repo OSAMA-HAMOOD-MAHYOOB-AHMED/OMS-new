@@ -7,6 +7,7 @@ import { api } from '../../api/client'
 import { useApi } from '../../api/useApi'
 import { Button, Card, ErrorBox, InfoBox, Input, Loading, Row, Screen, SectionTitle } from '../../components/ui'
 import ContactCard from '../../components/ContactCard'
+import SocialLinks from '../../components/SocialLinks'
 import { API_URL } from '../../config'
 import { ROLES, useAuth } from '../../context/AuthContext'
 import { useShopper } from '../../context/ShopperContext'
@@ -282,6 +283,9 @@ export default function ProfileScreen() {
       </Card>
 
       <ContactCard />
+      <View style={{ marginTop: 14 }}>
+        <SocialLinks />
+      </View>
 
       <SectionTitle>Security</SectionTitle>
       <Card>

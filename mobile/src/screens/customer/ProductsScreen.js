@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useCategories } from '../../api/categories'
@@ -9,6 +9,7 @@ import { ROLES, useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
 import { useShopper } from '../../context/ShopperContext'
+import { MenuButton } from '../../context/MenuContext'
 import FavButton from '../../components/FavButton'
 import { categoryGroup, tp, useI18n } from '../../i18n'
 import { discountPercent, isOnSale } from '../../utils/pricing'
@@ -111,9 +112,18 @@ export function ProductCard({ product: p, onOpen, onAdd, canBuy }) {
   )
 }
 
-export default function ProductsScreen({ navigation }) {
+// Same promises as the "why shop with us" strip on the website.
+const WHY = [
+  ['cash-outline', 'Cash on delivery', 'Pay in cash when your order arrives.'],
+  ['shield-checkmark-outline', 'Secure card payment', 'Visa and Mastercard, fully encrypted.'],
+  ['navigate-outline', 'Order tracking', 'Follow your order from placement to delivery.'],
+  ['chatbubbles-outline', 'Instant assistant', 'Ask the smart assistant about any product.'],
+]
+
+export default function ProductsScreen({ navigation, route }) {
   const insets = useSafeAreaInsets()
   const listRef = useRef(null)
+  const productsY = useRef(420)
   const { role } = useAuth()
   const isCustomer = role === ROLES.Customer
   const { add } = useCart()
@@ -182,6 +192,25 @@ export default function ProductsScreen({ navigation }) {
     const byId = new Map((data || []).map((p) => [p.productID, p]))
     return recentIds.map((id) => byId.get(id)).filter(Boolean).slice(0, 10)
   }, [data, recentIds])
+  const offers = useMemo(() => (data || []).filter((p) => isOnSale(p) && p.stockLevel > 0).slice(0, 10), [data])
+  const scrollToProducts = () =>
+    setTimeout(() => listRef.current?.scrollToOffset({ offset: Math.max(0, productsY.current), animated: true }), 250)
+
+  // The side menu opens this screen as Home, Products or Offers.
+  useEffect(() => {
+    const view = route?.params?.view
+    if (!view) return
+    setQuery('')
+    setCat('all')
+    setMinRating(0)
+    setMyPhone('')
+    setInStockOnly(false)
+    setOffersOnly(view === 'offers')
+    if (view === 'home') listRef.current?.scrollToOffset({ offset: 0, animated: true })
+    else scrollToProducts()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route?.params?.at])
+
   const openProduct = (p) => {
     if (query.trim()) addSearch(query)
     navigation.navigate('ProductDetails', { productID: p.productID, product: p })
@@ -194,6 +223,7 @@ export default function ProductsScreen({ navigation }) {
       <View style={[styles.darkTop, { marginTop: -(insets.top + 12), paddingTop: insets.top + 12 }]}>
       <View style={styles.topRow}>
         <View style={styles.brandRow}>
+          <MenuButton style={{ marginEnd: -4 }} />
           <Image source={logo} style={styles.logo} resizeMode="contain" />
           <View>
             <Text style={[styles.welcome, { textAlign }]}>{isCustomer ? t('home.welcome') : t('home.catalog')}</Text>
@@ -284,7 +314,7 @@ export default function ProductsScreen({ navigation }) {
             <Text style={[styles.bannerTitle, { textAlign }]}>{t('home.offerTitle')}</Text>
             <Pressable
               style={styles.bannerBtn}
-              onPress={() => listRef.current?.scrollToOffset({ offset: 420, animated: true })}
+              onPress={scrollToProducts}
               accessibilityRole="button"
             >
               <Text style={styles.bannerBtnText}>{t('home.shopNow')}</Text>
@@ -315,6 +345,38 @@ export default function ProductsScreen({ navigation }) {
         })}
       </ScrollView>
 
+      {isCustomer && !query && cat === 'all' && !offersOnly && offers.length ? (
+        <View style={{ marginBottom: 16 }}>
+          <View style={styles.sectionRow}>
+            <Text style={styles.sectionTitle}>{`% ${tp('Offers')}`}</Text>
+            <Pressable
+              onPress={() => {
+                setOffersOnly(true)
+                scrollToProducts()
+              }}
+              hitSlop={8}
+            >
+              <Text style={styles.seeAll}>{tp('See all')}</Text>
+            </Pressable>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+            {offers.map((p) => (
+              <Pressable key={p.productID} onPress={() => openProduct(p)} style={styles.recentCard}>
+                <Image source={productImageSource(p)} style={styles.recentImg} resizeMode="cover" />
+                <View style={styles.offerBadge}>
+                  <Text style={styles.saleText}>{`\u200E-${discountPercent(p)}%`}</Text>
+                </View>
+                <Text style={styles.recentName} numberOfLines={1}>
+                  {p.name}
+                </Text>
+                <Text style={styles.recentPrice}>{format(p.price)}</Text>
+                <Text style={[styles.recentPrice, styles.was]}>{format(p.compareAtPrice)}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+
       {!query && cat === 'all' && recent.length ? (
         <View style={{ marginBottom: 16 }}>
           <Text style={[styles.sectionTitle, { textAlign, marginBottom: 10 }]}>{tp('Recently viewed')}</Text>
@@ -332,7 +394,14 @@ export default function ProductsScreen({ navigation }) {
         </View>
       ) : null}
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginBottom: 12 }}
+        onLayout={(e) => {
+          productsY.current = e.nativeEvent.layout.y + insets.top + 4
+        }}
+      >
         <Chip label={`% ${tp('Offers')}`} active={offersOnly} onPress={() => setOffersOnly((v) => !v)} />
         <Chip label={t('home.inStockOnly')} active={inStockOnly} onPress={() => setInStockOnly((v) => !v)} />
         <Chip label={`\u200E★ 4+`} active={minRating === 4} onPress={() => setMinRating((r) => (r === 4 ? 0 : 4))} />
@@ -366,6 +435,21 @@ export default function ProductsScreen({ navigation }) {
         ListHeaderComponent={header}
         refreshing={refreshing}
         onRefresh={refresh}
+        ListFooterComponent={
+          isCustomer && products.length ? (
+            <View style={styles.why}>
+              {WHY.map(([icon, title, body]) => (
+                <View key={title} style={styles.whyItem}>
+                  <View style={styles.whyIcon}>
+                    <Ionicons name={icon} size={20} color={colors.goldLight} />
+                  </View>
+                  <Text style={styles.whyTitle}>{tp(title)}</Text>
+                  <Text style={styles.whyBody}>{tp(body)}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null
+        }
         ListEmptyComponent={
           error ? null : offersOnly && !hasOffers ? (
             <Empty
@@ -531,6 +615,13 @@ const styles = StyleSheet.create({
   catLabel: { fontSize: 12, fontFamily: fonts.medium, color: colors.text },
   sectionRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 },
   sectionTitle: { fontSize: 18, fontFamily: fonts.heading, color: colors.text },
+  seeAll: { fontFamily: fonts.semibold, fontSize: 13, color: colors.goldText },
+  offerBadge: { position: 'absolute', top: 6, start: 6, backgroundColor: colors.danger, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
+  why: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 18 },
+  whyItem: { width: '48%', flexGrow: 1, backgroundColor: colors.night, borderRadius: radius.md, padding: 14, gap: 6 },
+  whyIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.night2, borderWidth: 1, borderColor: colors.nightBorder },
+  whyTitle: { fontFamily: fonts.bold, fontSize: 14, color: '#fff', textAlign: 'left' },
+  whyBody: { fontFamily: fonts.regular, fontSize: 12, color: colors.nightText, textAlign: 'left' },
   count: { color: colors.textSoft, fontSize: 13, fontFamily: fonts.regular },
   card: {
     flex: 1,

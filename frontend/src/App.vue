@@ -329,7 +329,19 @@
           <AppIcon name="shield" :size="16" />{{ tp('Authenticated by the Saudi Business Center') }}
         </a>
         <span v-if="socialLinks.length" class="socials">
-          <a v-for="s in socialLinks" :key="s.name" :href="s.url" target="_blank" rel="noopener">{{ s.name }}</a>
+          <a
+            v-for="s in socialLinks"
+            :key="s.name"
+            class="social"
+            :href="s.url"
+            target="_blank"
+            rel="noopener"
+            :aria-label="s.name"
+            :title="s.name"
+          >
+            <AppIcon :name="s.icon" :size="18" />
+            <span class="socialName">{{ s.name }}</span>
+          </a>
         </span>
       </div>
       <div class="footerBottom">
@@ -419,13 +431,13 @@ const socialLinks = computed(() => {
   const handle = (v) => String(v || '').trim().replace(/^@/, '')
   const link = (v, base) => (/^https?:\/\//.test(v) ? v : base + handle(v))
   return [
-    ['Instagram', s.instagram, 'https://instagram.com/'],
-    ['Snapchat', s.snapchat, 'https://snapchat.com/add/'],
-    ['TikTok', s.tiktok, 'https://tiktok.com/@'],
-    ['X', s.x, 'https://x.com/'],
+    ['Instagram', 'instagram', s.instagram, 'https://instagram.com/'],
+    ['Snapchat', 'snapchat', s.snapchat, 'https://snapchat.com/add/'],
+    ['TikTok', 'tiktok', s.tiktok, 'https://tiktok.com/@'],
+    ['X', 'x', s.x, 'https://x.com/'],
   ]
-    .filter(([, v]) => handle(v))
-    .map(([name, v, base]) => ({ name, url: link(String(v).trim(), base) }))
+    .filter(([, , v]) => handle(v))
+    .map(([name, icon, v, base]) => ({ name, icon, url: link(String(v).trim(), base) }))
 })
 
 const isAdminShell = computed(() => {
@@ -855,9 +867,35 @@ async function logout() {
   align-items: center;
   gap: 6px;
 }
+/* Social accounts: icon and name on wide screens, round icons only on phones. */
 .socials {
   display: inline-flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.social {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid #3a342b;
+  border-radius: 999px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.social:hover {
+  border-color: #b8955a;
+  background: rgba(212, 178, 122, 0.1);
+}
+@media (max-width: 768px) {
+  .social {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .socialName {
+    display: none;
+  }
 }
 .footerBottom {
   width: min(1240px, calc(100% - 32px));

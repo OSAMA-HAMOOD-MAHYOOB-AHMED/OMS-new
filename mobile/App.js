@@ -19,6 +19,7 @@ import { AuthProvider } from './src/context/AuthContext'
 import { CartProvider } from './src/context/CartContext'
 import { ShopperProvider } from './src/context/ShopperContext'
 import { CurrencyProvider } from './src/context/CurrencyContext'
+import { MenuProvider } from './src/context/MenuContext'
 import { LanguageProvider, useI18n } from './src/i18n'
 import RootNavigator from './src/navigation/RootNavigator'
 import { colors, fonts } from './src/theme'
@@ -63,7 +64,9 @@ function Navigation() {
       }}
     >
       <StatusBar style="light" />
-      <RootNavigator />
+      <MenuProvider>
+        <RootNavigator />
+      </MenuProvider>
     </NavigationContainer>
   )
 }
