@@ -14,15 +14,23 @@ import { useShopper } from './ShopperContext'
 const MenuContext = createContext({ openMenu: () => {} })
 export const useMenu = () => useContext(MenuContext)
 
-/** Side menu like the website's: slides in from the start side (the right in Arabic). */
+/**
+ * Side menu like the website's. The ☰ button sits at the end of the header (the left in Arabic,
+ * the right in English) and the menu slides in from the side the button is on.
+ */
 export function MenuProvider({ children }) {
   const [open, setOpen] = useState(false)
-  const openMenu = useCallback(() => setOpen(true), [])
+  // 'left' or 'right' on screen; set from where the button that opened the menu is.
+  const [side, setSide] = useState(null)
+  const openMenu = useCallback((from) => {
+    setSide(from === 'left' || from === 'right' ? from : null)
+    setOpen(true)
+  }, [])
   const value = useMemo(() => ({ openMenu }), [openMenu])
   return (
     <MenuContext.Provider value={value}>
       {children}
-      <SideMenu open={open} onClose={() => setOpen(false)} />
+      <SideMenu open={open} side={side} onClose={() => setOpen(false)} />
     </MenuContext.Provider>
   )
 }
@@ -30,9 +38,17 @@ export function MenuProvider({ children }) {
 /** The ☰ button for headers and the home screen. */
 export function MenuButton({ color = '#fff', style }) {
   const { openMenu } = useMenu()
+  const { width } = useWindowDimensions()
+  const ref = useRef(null)
+  // Open the menu on the side of the screen where this button is drawn.
+  const onPress = () => {
+    if (!ref.current?.measureInWindow) return openMenu()
+    ref.current.measureInWindow((x, y, w) => openMenu(x + w / 2 < width / 2 ? 'left' : 'right'))
+  }
   return (
     <Pressable
-      onPress={openMenu}
+      ref={ref}
+      onPress={onPress}
       hitSlop={8}
       style={({ pressed }) => [{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.6 }, style]}
       accessibilityRole="button"
@@ -108,7 +124,7 @@ function menuItems(role, t, counts) {
   }
 }
 
-function SideMenu({ open, onClose }) {
+function SideMenu({ open, side, onClose }) {
   const navigation = useNavigation()
   const insets = useSafeAreaInsets()
   const { width } = useWindowDimensions()
@@ -138,7 +154,9 @@ function SideMenu({ open, onClose }) {
     const [name, p] = to
     navigation.navigate(name, p?.params ? { ...p, params: { ...p.params, at: Date.now() } } : p)
   }
-  const hidden = isRtl ? panelWidth : -panelWidth
+  // The end side by default: the left in Arabic, the right in English.
+  const fromLeft = (side || (isRtl ? 'left' : 'right')) === 'left'
+  const hidden = fromLeft ? -panelWidth : panelWidth
   const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [hidden, 0] })
 
   return (
@@ -148,7 +166,11 @@ function SideMenu({ open, onClose }) {
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={tp('Close menu')} />
         </Animated.View>
         <Animated.View
-          style={[styles.panel, { width: panelWidth, paddingTop: insets.top + 8, transform: [{ translateX }] }]}
+          style={[
+            styles.panel,
+            fromLeft ? styles.panelLeft : styles.panelRight,
+            { width: panelWidth, paddingTop: insets.top + 8, transform: [{ translateX }] },
+          ]}
           accessibilityViewIsModal
         >
           <View style={styles.head}>
@@ -234,11 +256,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    start: 0,
     backgroundColor: colors.night,
-    borderEndWidth: 1,
-    borderEndColor: colors.nightBorder,
   },
+  // left/right are screen sides here (not start/end), so the panel lands next to the button.
+  panelLeft: { left: 0, borderRightWidth: 1, borderRightColor: colors.nightBorder },
+  panelRight: { right: 0, borderLeftWidth: 1, borderLeftColor: colors.nightBorder },
   head: {
     flexDirection: 'row',
     alignItems: 'center',

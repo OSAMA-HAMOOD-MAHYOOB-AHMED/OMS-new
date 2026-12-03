@@ -5,6 +5,7 @@ import { api } from '../../api/client'
 import { useApi } from '../../api/useApi'
 import { Card, Empty, ErrorBox, InfoBox, Loading } from '../../components/ui'
 import { useCurrency } from '../../context/CurrencyContext'
+import { MenuButton } from '../../context/MenuContext'
 import { colors, radius } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
 import { productImageSource } from '../../utils/images'
@@ -20,9 +21,12 @@ export default function AdminProductsScreen({ navigation }) {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <Pressable onPress={() => navigation.navigate('ProductForm')} hitSlop={10} style={{ marginEnd: 16 }} accessibilityLabel={tp('Add product')}>
-          <Ionicons name="add-circle" size={28} color={colors.primary} />
-        </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Pressable onPress={() => navigation.navigate('ProductForm')} hitSlop={10} style={{ marginEnd: 4 }} accessibilityLabel={tp('Add product')}>
+            <Ionicons name="add-circle" size={28} color={colors.primary} />
+          </Pressable>
+          <MenuButton color={colors.goldLight} style={{ marginEnd: 8 }} />
+        </View>
       ),
     })
   }, [navigation])

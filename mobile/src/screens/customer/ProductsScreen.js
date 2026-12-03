@@ -226,13 +226,13 @@ export default function ProductsScreen({ navigation, route }) {
       <View style={[styles.darkTop, { marginTop: -(insets.top + 12), paddingTop: insets.top + 12 }]}>
       <View style={styles.topRow}>
         <View style={styles.brandRow}>
-          <MenuButton style={{ marginEnd: -4 }} />
           <Image source={logo} style={styles.logo} resizeMode="contain" />
           <View>
             <Text style={[styles.welcome, { textAlign }]}>{isShopper ? t('home.welcome') : t('home.catalog')}</Text>
             <Text style={[styles.brand, { textAlign }]}>{t('home.offerTag')}</Text>
           </View>
         </View>
+        <View style={styles.topEnd}>
         {isCustomer ? (
           <View style={styles.topIcons}>
             <Pressable
@@ -274,6 +274,8 @@ export default function ProductsScreen({ navigation, route }) {
             <Text style={styles.signInText}>{tp('Sign in')}</Text>
           </Pressable>
         ) : null}
+        <MenuButton style={{ marginStart: -4 }} />
+        </View>
       </View>
 
       <View style={styles.search}>
@@ -551,6 +553,7 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 26,
     marginBottom: 18,
   },
+  topEnd: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   topIcons: { flexDirection: 'row', gap: 4 },
   topIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.night2, borderWidth: 1, borderColor: colors.nightBorder },

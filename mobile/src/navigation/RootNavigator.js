@@ -63,8 +63,8 @@ const stackScreenOptions = { ...stackOptions, header: (props) => <AppHeader {...
 
 const tabOptions = (icons) => ({ route }) => ({
   ...stackOptions,
-  // The side menu button sits at the start of every tab screen's header, as on the website.
-  headerLeft: () => <MenuButton color={colors.goldLight} style={{ marginStart: 8 }} />,
+  // The side menu button sits at the end of every tab screen's header, as on the website.
+  headerRight: () => <MenuButton color={colors.goldLight} style={{ marginEnd: 8 }} />,
   tabBarActiveTintColor: '#fff',
   tabBarInactiveTintColor: '#A89D87',
   tabBarLabelStyle: { fontSize: 11, fontFamily: fonts.medium },
