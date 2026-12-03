@@ -9,16 +9,6 @@
         </div>
       </div>
 
-      <button
-        class="menuBtn adminMenuBtn"
-        type="button"
-        :aria-expanded="adminNavOpen ? 'true' : 'false'"
-        aria-controls="adminDrawer"
-        :aria-label="t('shell.menu')"
-        @click="adminNavOpen = !adminNavOpen"
-      >
-        <AppIcon name="menu" />
-      </button>
 
       <div v-if="adminNavOpen" class="drawerBackdrop" aria-hidden="true" @click="closeNav" />
       <nav id="adminDrawer" class="adminNav" :class="{ open: adminNavOpen }" :aria-label="t('shell.menu')">
@@ -60,6 +50,17 @@
         <button v-if="isAuthed" class="adminLogout" type="button" @click="logout">{{ t('shell.logout') }}</button>
         <RouterLink v-else class="adminLogout" to="/login">{{ t('shell.login') }}</RouterLink>
       </div>
+      <!-- At the end of the first row (left in Arabic, right in English), like the shop's ☰. -->
+      <button
+        class="menuBtn adminMenuBtn"
+        type="button"
+        :aria-expanded="adminNavOpen ? 'true' : 'false'"
+        aria-controls="adminDrawer"
+        :aria-label="t('shell.menu')"
+        @click="adminNavOpen = !adminNavOpen"
+      >
+        <AppIcon name="menu" />
+      </button>
     </header>
 
     <template v-else>
@@ -1274,6 +1275,12 @@ async function logout() {
   .adminActions {
     min-width: 0;
     gap: 6px;
+    /* Second row on phones, so the ☰ stays on the first row next to the title. */
+    order: 3;
+    width: 100%;
+  }
+  .adminMenuBtn {
+    order: 2;
   }
   .menuBtn {
     display: inline-flex;
@@ -1284,46 +1291,38 @@ async function logout() {
     line-height: 1.5;
     padding: 6px 12px;
   }
-  /* Phone menu: a sidebar that slides in from the start side (right in Arabic, left in English). */
+  /* Phone menu: a narrow sidebar. The ☰ sits at the end of the header (left in Arabic, right in
+     English), so the menu slides in from that same side. inset-inline-end follows the text direction. */
   .nav,
   .adminNav {
     position: fixed;
     top: 0;
     bottom: 0;
     z-index: 60;
-    width: min(300px, 84vw);
+    width: min(260px, 72vw);
     margin: 0;
-    padding: 0 16px 24px;
+    padding: 0 14px 24px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
+    justify-content: flex-start;
     gap: 6px;
     overflow-y: auto;
     background: #fff;
     box-shadow: 0 0 40px rgba(20, 20, 20, 0.25);
-    /* Parked just off-screen on the start side; inset-inline-start follows the text direction. */
-    inset-inline-start: calc(-1 * min(300px, 84vw) - 48px);
+    /* Parked just off-screen on the end side. */
+    inset-inline-start: auto;
+    inset-inline-end: calc(-1 * min(260px, 72vw) - 48px);
     visibility: hidden;
-    transition: inset-inline-start 0.25s ease, visibility 0.25s;
+    transition: inset-inline-end 0.25s ease, visibility 0.25s;
   }
   .adminNav {
     background: var(--admin-bg);
   }
-  /* The shop's ☰ sits at the end of the header (left in Arabic, right in English), so its menu
-     slides in from that same side. */
-  .nav {
-    inset-inline-start: auto;
-    inset-inline-end: calc(-1 * min(300px, 84vw) - 48px);
-    transition: inset-inline-end 0.25s ease, visibility 0.25s;
-  }
   .nav.open,
   .adminNav.open {
-    inset-inline-start: 0;
-    visibility: visible;
-  }
-  .nav.open {
-    inset-inline-start: auto;
     inset-inline-end: 0;
+    visibility: visible;
   }
   .drawerHead {
     display: flex;
