@@ -295,6 +295,7 @@ public sealed class OrderRepository(IDbConnectionFactory db)
             CancelReason = h.CancelReason,
             ReturnReason = h.ReturnReason,
             CanCancel = ShopperRepository.CanCancel(h.OrderStatus),
+            InvoiceAvailable = Oms.Api.Invoicing.InvoicePolicy.IsAvailable(h.PaymentMethod, h.OrderStatus),
             CanReturn = ShopperRepository.CanReturn(h.OrderStatus, h.StatusUpdatedAt ?? h.OrderDate),
             Items = grouped.TryGetValue(h.OrderID, out var its) ? its : Array.Empty<OrderItemResponse>()
         }).ToList();

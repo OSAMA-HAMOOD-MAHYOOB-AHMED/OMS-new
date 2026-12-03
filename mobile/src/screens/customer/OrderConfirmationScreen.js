@@ -9,6 +9,8 @@ import { tp } from '../../i18n'
 export default function OrderConfirmationScreen({ navigation, route }) {
   const order = route.params?.order || {}
   const { format } = useCurrency()
+  // Cash on delivery: the invoice comes after delivery. Card orders are paid, so it exists now.
+  const invoiceNow = order.invoiceAvailable ?? order.paymentMethod !== 'Cash'
 
   return (
     <Screen>
@@ -27,7 +29,9 @@ export default function OrderConfirmationScreen({ navigation, route }) {
         </View>
         <Title style={{ marginTop: 16, textAlign: 'center' }}>{tp('Thank you for your order!')}</Title>
         <Subtitle style={{ textAlign: 'center', marginTop: 6 }}>
-          {tp('A confirmation email with your invoice is on its way.')}
+          {invoiceNow
+            ? tp('A confirmation email with your invoice is on its way.')
+            : tp('We emailed your order confirmation. Your invoice will be sent to you after you receive your order.')}
         </Subtitle>
       </View>
 
@@ -49,13 +53,15 @@ export default function OrderConfirmationScreen({ navigation, route }) {
         <Text style={{ fontFamily: fonts.heading, fontSize: 16, color: colors.text, marginBottom: 6, textAlign: 'left' }}>
           {tp('Shipping')}
         </Text>
-        <Row label={tp('Carrier')} value={order.shippingService || order.shippingCarrier} />
-        <Row label={tp('Cost')} value={tp(order.shippingCostLabel)} />
-        <Row label={tp('Estimated delivery')} value={tp(order.shippingEstimatedDelivery)} />
-        <Row label={tp('Tracking number')} value={order.shippingTrackingNumber} />
+        <Row label={tp('Delivery')} value={tp(order.shippingService || 'Standard delivery')} />
+        <Row label={tp('Cost')} value={order.shippingFee > 0 ? format(order.shippingFee) : tp('Free')} />
+        {order.shippingEstimatedDelivery ? <Row label={tp('Estimated delivery')} value={tp(order.shippingEstimatedDelivery)} /> : null}
+        {order.shippingAddress ? <Text style={{ fontFamily: fonts.regular, fontSize: 13, color: colors.textSoft, textAlign: 'left', marginTop: 4 }}>{order.shippingAddress}</Text> : null}
       </Card>
 
-      <Button title={tp('View invoice')} icon="document-text" onPress={() => navigation.replace('Invoice', { orderID: order.orderID })} />
+      {invoiceNow ? (
+        <Button title={tp('View invoice')} icon="document-text" onPress={() => navigation.replace('Invoice', { orderID: order.orderID })} />
+      ) : null}
       <Button
         title={tp('Continue shopping')}
         variant="secondary"

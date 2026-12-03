@@ -9,7 +9,7 @@ namespace Oms.Api.Admin;
 [ApiController]
 [Route("api/admin")]
 [Authorize(Roles = UserRole.Admin)]
-public sealed class AdminController(AdminRepository admin, DashboardRepository dashboards, ProductImageRepository images, CategoryRepository categories, Oms.Api.Orders.ShopperRepository shop, Oms.Api.Invoicing.CustomerMessenger messenger) : ControllerBase
+public sealed class AdminController(AdminRepository admin, DashboardRepository dashboards, ProductImageRepository images, CategoryRepository categories, Oms.Api.Orders.ShopperRepository shop, Oms.Api.Invoicing.CustomerMessenger messenger, Oms.Api.Invoicing.InvoiceIssuer issuer) : ControllerBase
 {
     [HttpGet("dashboard")]
     public async Task<ActionResult<SalesDashboardResponse>> Dashboard()
@@ -140,7 +140,11 @@ public sealed class AdminController(AdminRepository admin, DashboardRepository d
         var changed = await shop.SetStatus(orderID, status);
         if (changed is null) return NotFound("Order not found.");
         // The customer also gets the update by email (and SMS/WhatsApp once connected).
-        if (changed == true) await messenger.OrderUpdateAsync(orderID, status);
+        if (changed == true)
+        {
+            var invoiced = status == "Delivered" && await issuer.IssueOnDeliveryAsync(orderID);
+            if (!invoiced) await messenger.OrderUpdateAsync(orderID, status);
+        }
         return NoContent();
     }
 

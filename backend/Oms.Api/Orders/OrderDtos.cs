@@ -26,7 +26,8 @@ public sealed record CheckoutResponse(
     string? CouponCode = null,
     string? ShippingMethod = null,
     decimal ShippingFee = 0,
-    string? ShippingAddress = null
+    string? ShippingAddress = null,
+    bool InvoiceAvailable = true
 );
 
 public sealed record OrderItemResponse(string ProductID, string Name, int Quantity, decimal Subtotal);
@@ -56,6 +57,8 @@ public sealed class OrderResponse
     public bool CanCancel { get; init; }
     /// <summary>Delivered within the return window.</summary>
     public bool CanReturn { get; init; }
+    /// <summary>Card orders: right away. Cash on delivery: once delivered.</summary>
+    public bool InvoiceAvailable { get; init; }
     public required IReadOnlyList<OrderItemResponse> Items { get; init; }
 }
 

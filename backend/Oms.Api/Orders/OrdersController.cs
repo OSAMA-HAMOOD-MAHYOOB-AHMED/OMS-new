@@ -112,11 +112,10 @@ public sealed class OrdersController(
 
             await delivery.Apply(orderID, shipping);
             await shop.NotifyPlaced(email, orderID);
-            var (cashInvoiceBody, cashInvoicePdf) = await invoices.GenerateAndStore(orderID, email);
+            // Cash on delivery: a confirmation now; the invoice is issued once the order is delivered and paid.
             try
             {
-                await notifications.SendOrderConfirmationWithInvoiceAsync(
-                    email, user.Name, orderID, total, req.PaymentMethod, null, cashInvoiceBody, cashInvoicePdf);
+                await notifications.SendOrderConfirmationAsync(email, user.Name, orderID, total);
             }
             catch (Exception ex)
             {
@@ -147,7 +146,8 @@ public sealed class OrdersController(
             couponCode,
             shipping.Method,
             shipping.Fee,
-            shipping.Address);
+            shipping.Address,
+            Oms.Api.Invoicing.InvoicePolicy.IsAvailable(paymentMethod, "Placed"));
 
     [HttpGet("mine")]
     [Authorize(Roles = "Customer")]

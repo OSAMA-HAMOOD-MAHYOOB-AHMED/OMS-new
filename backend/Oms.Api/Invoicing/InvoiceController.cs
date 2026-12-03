@@ -14,7 +14,9 @@ public sealed class InvoiceController(IDbConnectionFactory db, InvoiceService in
     [HttpGet("{orderID}")]
     public async Task<ActionResult<InvoiceSummaryResponse>> GetByOrder([FromRoute] string orderID)
     {
-        var row = await FindOrCreateInvoice(orderID);
+        InvoiceMetaRow? row;
+        try { row = await FindOrCreateInvoice(orderID); }
+        catch (InvoiceNotReadyException) { return Conflict(InvoiceNotReadyException.Text); }
         if (row is null) return NotFound();
 
         var data = await invoices.LoadDocumentData(orderID);
@@ -50,7 +52,9 @@ public sealed class InvoiceController(IDbConnectionFactory db, InvoiceService in
         [FromQuery] string? currencyCode = null,
         [FromQuery] decimal? rate = null)
     {
-        var row = await FindOrCreateInvoice(orderID);
+        InvoiceMetaRow? row;
+        try { row = await FindOrCreateInvoice(orderID); }
+        catch (InvoiceNotReadyException) { return Conflict(InvoiceNotReadyException.Text); }
         if (row is null) return NotFound();
 
         var pdf = await invoices.GeneratePdf(orderID, currencyCode ?? "USD", rate ?? 1m);
@@ -69,10 +73,14 @@ public sealed class InvoiceController(IDbConnectionFactory db, InvoiceService in
         var isAdmin = User.IsInRole(Oms.Api.Models.UserRole.Admin);
 
         using var conn = db.Create();
-        var owner = await conn.QuerySingleOrDefaultAsync<string?>(
-            """SELECT email FROM "Order" WHERE orderID = @orderID LIMIT 1;""", new { orderID });
+        var order = await conn.QuerySingleOrDefaultAsync<(string Email, string PaymentMethod, string OrderStatus)>(
+            """SELECT email AS Email, paymentmethod AS PaymentMethod, orderstatus AS OrderStatus FROM "Order" WHERE orderID = @orderID LIMIT 1;""",
+            new { orderID });
+        var owner = order.Email;
         if (owner is null) return null;
         if (!isAdmin && !string.Equals(owner, email, StringComparison.OrdinalIgnoreCase)) return null;
+        if (!isAdmin && !InvoicePolicy.IsAvailable(order.PaymentMethod, order.OrderStatus))
+            throw new InvoiceNotReadyException();
 
         const string findSql = """
             SELECT
@@ -104,4 +112,10 @@ public sealed class InvoiceController(IDbConnectionFactory db, InvoiceService in
         public required string Subject { get; init; }
         public DateTime CreatedAt { get; init; }
     }
+}
+
+/// <summary>A cash-on-delivery order isn't delivered yet, so it has no invoice.</summary>
+internal sealed class InvoiceNotReadyException : Exception
+{
+    public const string Text = "The invoice will be available after you receive your order.";
 }

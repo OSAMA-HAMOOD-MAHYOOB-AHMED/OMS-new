@@ -198,15 +198,20 @@ export default function MyOrdersScreen({ navigation }) {
                   <Row label={t('orders.tracking')} value={`${o.shippingCarrier ? `${tp(o.shippingCarrier)} ` : ''}${o.shippingTrackingNumber}`} />
                 ) : null}
                 {o.paymentStatus ? <Row label={t('orders.paymentStatus')} value={o.paymentStatus} /> : null}
+                {!o.invoiceAvailable && o.orderStatus !== 'Cancelled' ? (
+                  <Text style={[styles.soft, { textAlign, marginTop: 8 }]}>{tp('Invoice available after delivery')}</Text>
+                ) : null}
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-                  <Button
-                    title={t('orders.invoice')}
-                    icon="document-text-outline"
-                    variant="secondary"
-                    small
-                    style={{ flex: 1 }}
-                    onPress={() => navigation.navigate('Invoice', { orderID: o.orderID })}
-                  />
+                  {o.invoiceAvailable ? (
+                    <Button
+                      title={t('orders.invoice')}
+                      icon="document-text-outline"
+                      variant="secondary"
+                      small
+                      style={{ flex: 1 }}
+                      onPress={() => navigation.navigate('Invoice', { orderID: o.orderID })}
+                    />
+                  ) : null}
                   <Button title={tp('Buy again')} icon="cart-outline" small style={{ flex: 1 }} onPress={() => reorder(o)} />
                 </View>
                 {o.canCancel || o.canReturn ? (

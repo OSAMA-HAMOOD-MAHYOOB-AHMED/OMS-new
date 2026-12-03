@@ -88,14 +88,19 @@
         </div>
 
         <div class="actions">
-          <RouterLink class="btnPrimary small" :to="{ name: 'checkoutInvoice', params: { orderId: o.orderID } }">
-            <AppIcon name="receipt" :size="18" />
-            {{ t('orders.invoice') }}
-          </RouterLink>
-          <button class="btnGhost small" type="button" @click="downloadPdf(o.orderID)">
-            <AppIcon name="download" :size="18" />
-            {{ t('orders.pdf') }}
-          </button>
+          <template v-if="o.invoiceAvailable">
+            <RouterLink class="btnPrimary small" :to="{ name: 'checkoutInvoice', params: { orderId: o.orderID } }">
+              <AppIcon name="receipt" :size="18" />
+              {{ t('orders.invoice') }}
+            </RouterLink>
+            <button class="btnGhost small" type="button" @click="downloadPdf(o.orderID)">
+              <AppIcon name="download" :size="18" />
+              {{ t('orders.pdf') }}
+            </button>
+          </template>
+          <span v-else-if="!isCancelled(o)" class="invoiceLater">
+            <AppIcon name="receipt" :size="16" />{{ tp('Invoice available after delivery') }}
+          </span>
           <button class="btnGhost small" type="button" @click="reorder(o)">
             <AppIcon name="cart" :size="18" />
             {{ tp('Buy again') }}
@@ -338,6 +343,17 @@ onMounted(load)
 </script>
 
 <style scoped>
+.invoiceLater {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--sand-2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
 .tabs {
   display: flex;
   gap: 6px;

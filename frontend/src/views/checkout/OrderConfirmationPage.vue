@@ -6,7 +6,7 @@
       <div class="successIcon" aria-hidden="true"><AppIcon name="check" :size="30" :stroke="2.6" /></div>
       <h1 class="h1">{{ tp('Order placed successfully') }}</h1>
       <p class="sub">
-        {{ tp('Thank you for your purchase. Your order is being prepared for FedEx Express delivery.') }}
+        {{ tp('Thank you for your purchase. Your order is being prepared.') }}
       </p>
 
       <div class="details">
@@ -44,18 +44,34 @@
         </div>
       </div>
 
-      <p class="notice">
+      <!-- Cash on delivery: a confirmation now, the invoice after delivery. Card: the invoice now. -->
+      <p v-if="invoiceNow" class="notice">
         {{ tp('We are emailing your confirmation and invoice to') }}
         <strong dir="ltr">{{ auth.email }}</strong>.
         {{ tp('If it is not in your inbox within a few minutes, check your spam folder.') }}
       </p>
+      <p v-else class="notice">
+        {{ tp('We emailed your order confirmation to') }}
+        <strong dir="ltr">{{ auth.email }}</strong>.
+        {{ tp('Your invoice will be sent to you after you receive your order.') }}
+      </p>
 
       <CheckoutReturnPanel
+        v-if="invoiceNow"
         :seconds-left="secondsLeft"
         :total-seconds="CONFIRMATION_SECONDS"
         message="You will be redirected to your invoice page shortly. Please wait or click below to continue."
         hint="Do not close this browser window until you have saved your invoice."
         button-label="View invoice"
+        @proceed="proceedToInvoice"
+      />
+      <CheckoutReturnPanel
+        v-else
+        :seconds-left="secondsLeft"
+        :total-seconds="CONFIRMATION_SECONDS"
+        message="You will be taken to your orders shortly. Please wait or click below to continue."
+        hint="You can follow your order and its delivery from My orders."
+        button-label="My orders"
         @proceed="proceedToInvoice"
       />
     </div>
@@ -98,8 +114,15 @@ const { secondsLeft, start: startReturnTimer, proceedNow: proceedToInvoice } = u
   goToInvoice()
 }, CONFIRMATION_SECONDS)
 
+// Older saved orders have no flag: card orders are paid, so their invoice exists.
+const invoiceNow = computed(() => order.value?.invoiceAvailable ?? order.value?.paymentMethod !== 'Cash')
+
 function goToInvoice() {
   if (!order.value?.orderID) return
+  if (!invoiceNow.value) {
+    router.push({ name: 'customerOrders' })
+    return
+  }
   router.push({ name: 'checkoutInvoice', params: { orderId: order.value.orderID } })
 }
 

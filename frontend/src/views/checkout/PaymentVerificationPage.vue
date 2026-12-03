@@ -167,6 +167,7 @@ async function submitCheckout() {
       shippingMethod: res.data.shippingMethod || null,
       shippingFee: res.data.shippingFee || 0,
       shippingAddress: res.data.shippingAddress || null,
+      invoiceAvailable: res.data.invoiceAvailable ?? res.data.paymentMethod !== 'Cash',
     }
 
     cart.clear()

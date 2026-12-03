@@ -62,6 +62,7 @@ builder.Services.AddSingleton<InvoiceRepository>();
 builder.Services.AddSingleton<InvoicePdfGenerator>();
 builder.Services.AddSingleton<InvoiceService>();
 builder.Services.AddSingleton<NotificationService>();
+builder.Services.AddSingleton<InvoiceIssuer>();
 builder.Services.AddSingleton<PaymentService>();
 builder.Services.AddSingleton<EmailVerificationService>();
 builder.Services.AddHttpClient();

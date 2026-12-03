@@ -124,6 +124,75 @@ public sealed class NotificationService(IEmailSender emailSender, IConfiguration
         return emailSender.Send(email, subject, plainBody, htmlBody);
     }
 
+    /// <summary>Cash on delivery: the order is confirmed now; the invoice follows once it's delivered.</summary>
+    public Task SendOrderConfirmationAsync(string email, string name, string orderID, decimal total)
+    {
+        var ordersUrl = $"{FrontendUrl.TrimEnd('/')}/customer/orders";
+        var subject = $"Order received — {orderID} · تم استلام طلبك";
+        var e = (Func<string, string>)System.Net.WebUtility.HtmlEncode;
+        var body = $"""
+            Hello {name},
+
+            Thank you for your order! We received it and are preparing it now.
+
+            Order ID:  {orderID}
+            Amount:    SAR {total:0.##} — pay in cash when it arrives
+
+            Your invoice will be emailed to you once the order is delivered.
+            Follow your order here: {ordersUrl}
+
+            شكرًا لطلبك! وصلنا طلبك ونجهزه الحين. المبلغ يُدفع نقدًا عند الاستلام،
+            والفاتورة بتوصلك على الإيميل بعد ما تستلم طلبك.
+
+            — Al-Wakeel Al-Shamel
+            """;
+        var html = $"""
+            <!DOCTYPE html>
+            <html><body style="margin:0;padding:0;background:#faf8f4;font-family:Segoe UI,Arial,sans-serif;color:#141414;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#faf8f4;padding:24px 12px;"><tr><td align="center">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #ece6da;border-radius:16px;overflow:hidden;">
+                  <tr><td style="background:#141414;padding:22px 26px;border-bottom:4px solid #b8914f;">
+                    <div style="font-size:20px;font-weight:800;color:#ffffff;">Al-Wakeel Al-Shamel · الوكيل الشامل</div>
+                    <div style="font-size:13px;color:#cfc7b8;margin-top:4px;">Order received · تم استلام طلبك</div>
+                  </td></tr>
+                  <tr><td style="padding:26px;font-size:15px;line-height:1.7;">
+                    <p style="margin:0 0 10px;">Hello {e(name)}, thank you for your order! We're preparing it now.</p>
+                    <p style="margin:0 0 4px;"><b>Order:</b> {e(orderID)}</p>
+                    <p style="margin:0 0 14px;"><b>Amount:</b> SAR {total:0.##} — pay in cash when it arrives</p>
+                    <p style="margin:0 0 18px;">Your invoice will be emailed to you once the order is delivered.</p>
+                    <div dir="rtl" style="text-align:right;margin:0 0 18px;">شكرًا لطلبك! نجهز طلبك الحين، والمبلغ يُدفع نقدًا عند الاستلام. الفاتورة بتوصلك على الإيميل بعد ما تستلم الطلب.</div>
+                    <a href="{ordersUrl}" style="display:inline-block;background:#b8914f;color:#141414;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:10px;">Track your order · تتبّع طلبك</a>
+                  </td></tr>
+                </table>
+              </td></tr></table>
+            </body></html>
+            """;
+        logger.LogInformation("Sending order confirmation (no invoice yet) to {Email} for order {OrderID}", email, orderID);
+        return emailSender.Send(email, subject, body, html);
+    }
+
+    /// <summary>Cash on delivery: the order was delivered and paid, here is the invoice.</summary>
+    public Task SendInvoiceAfterDeliveryAsync(string email, string name, string orderID, decimal total, byte[] invoicePdf)
+    {
+        var invoiceUrl = $"{FrontendUrl.TrimEnd('/')}/checkout/invoice/{Uri.EscapeDataString(orderID)}";
+        var subject = $"Your invoice — {orderID} · فاتورتك";
+        var body = $"""
+            Hello {name},
+
+            Your order {orderID} was delivered. Thank you for shopping with us!
+            Amount paid: SAR {total:0.##}
+
+            Your invoice is attached to this email. You can also view it online:
+            {invoiceUrl}
+
+            تم توصيل طلبك {orderID}، شكرًا لتسوقك معنا! الفاتورة مرفقة بهذا الإيميل.
+
+            — Al-Wakeel Al-Shamel
+            """;
+        logger.LogInformation("Sending invoice after delivery to {Email} for order {OrderID}", email, orderID);
+        return emailSender.SendWithAttachment(email, subject, body, $"invoice-{orderID}.pdf", invoicePdf, "application/pdf");
+    }
+
     public Task SendOrderConfirmationWithInvoiceAsync(
         string email,
         string name,
