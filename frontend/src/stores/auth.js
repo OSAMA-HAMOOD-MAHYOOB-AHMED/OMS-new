@@ -50,6 +50,8 @@ export const useAuthStore = defineStore('auth', {
       this.emailVerified = false
       this.error = null
       localStorage.removeItem(STORAGE_KEY)
+      // The account's cart stays saved for its next sign-in; this device goes back to the guest cart.
+      useCartStore().switchTo(null)
     },
     async login({ email, password }) {
       this.loading = true
@@ -59,15 +61,13 @@ export const useAuthStore = defineStore('auth', {
           email: String(email ?? '').trim().toLowerCase(),
           password: String(password ?? '').trim(),
         })
-        const previousEmail = this.email
         this.token = res.data.token
         this.email = res.data.email
         this.role = res.data.role
         this.emailVerified = res.data.emailVerified ?? false
         this.persist()
-        if (previousEmail !== res.data.email) {
-          useCartStore().clear()
-        }
+        // Load this account's saved cart (and add anything picked before signing in).
+        useCartStore().switchTo(res.data.email)
         return 'ok'
       } catch (e) {
         if (e?.response?.status === 403) {
@@ -86,13 +86,12 @@ export const useAuthStore = defineStore('auth', {
       this.error = null
       try {
         const res = await api.post('/api/auth/phone/verify', { phone: String(phone ?? '').trim(), code: String(code ?? '').trim() })
-        const previousEmail = this.email
         this.token = res.data.token
         this.email = res.data.email
         this.role = res.data.role
         this.emailVerified = res.data.emailVerified ?? false
         this.persist()
-        if (previousEmail !== res.data.email) useCartStore().clear()
+        useCartStore().switchTo(res.data.email)
         return 'ok'
       } catch (e) {
         this.error = formatApiError(e)

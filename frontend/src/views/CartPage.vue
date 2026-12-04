@@ -859,10 +859,6 @@ applyValidation()
   .row2 {
     grid-template-columns: minmax(0, 1fr);
   }
-  .summary {
-    position: sticky;
-    bottom: 8px;
-  }
 }
 /* ----- Discount code ----- */
 .srOnly {
