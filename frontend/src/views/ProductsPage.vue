@@ -17,8 +17,9 @@
           {{ categoryLabel(c.name) }}
         </button>
       </div>
-      <div class="toolRight">
-        <div class="search">
+      <div class="toolRight" :class="{ withSearch: !headerSearch }">
+        <!-- Customers and guests search from the header; staff without it get a search here. -->
+        <div v-if="!headerSearch" class="search">
           <AppIcon name="search" :size="18" class="searchIcon" />
           <label class="srOnly" for="productSearch">{{ t('shell.searchLabel') }}</label>
           <input id="productSearch" v-model.trim="q" class="searchInput" type="search" :placeholder="t('shell.searchPlaceholder')" />
@@ -29,6 +30,16 @@
           <span v-if="filterCount > 0" class="filterBadge">{{ filterCount }}</span>
         </button>
       </div>
+    </div>
+
+    <div v-if="headerSearch && q" class="queryLine">
+      <span>{{ tp('Results for') }}</span>
+      <span class="queryChip">
+        <bdi class="queryText">{{ q }}</bdi>
+        <button type="button" class="clearQuery" :aria-label="tp('Clear search')" @click="clearQuery">
+          <AppIcon name="close" :size="14" />
+        </button>
+      </span>
     </div>
 
     <div v-if="showFilter" class="filterPanel">
@@ -159,11 +170,15 @@ import ProductCard from '../components/ProductCard.vue'
 import { isOnSale } from '../utils/pricing'
 import { fitsPhone, groupVariants, myPhone, phoneModels } from '../utils/variants'
 import { loadCategories, shopCategories } from '../stores/categories'
+import { useAuthStore } from '../stores/auth'
 
 const { t, tp, isRtl, categoryGroup, categoryLabel } = useI18n()
 const { currencyCode, rate } = useCurrency()
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
+// The header search is shown to guests and customers; the page has its own only for staff.
+const headerSearch = computed(() => !auth.token || auth.role === 'Customer')
 
 // Older links used category groups (?cat=chargers); keep them working.
 const groupKeys = ['chargers', 'powerbanks', 'earphones', 'cases']
@@ -200,6 +215,12 @@ watch(
   () => route.query.offers,
   (v) => (offersOnly.value = v === '1'),
 )
+
+function clearQuery() {
+  const query = { ...route.query }
+  delete query.q
+  router.replace({ name: 'products', query }).catch(() => {})
+}
 
 function setOffers() {
   const query = { ...route.query }
@@ -384,8 +405,53 @@ onMounted(load)
 .toolRight {
   display: flex;
   gap: 10px;
-  flex: 1 1 360px;
   justify-content: flex-end;
+}
+.toolRight.withSearch {
+  flex: 1 1 360px;
+}
+/* What the shopper searched for in the header, with a way to clear it. */
+.queryLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text);
+  font-size: 15px;
+}
+.queryChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding-inline: 12px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  max-width: 100%;
+}
+.queryText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clearQuery {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.clearQuery:hover {
+  background: var(--sand);
+  color: var(--ink);
 }
 .search {
   flex: 1 1 260px;
@@ -627,7 +693,7 @@ onMounted(load)
   .skeleton {
     height: 280px;
   }
-  .toolRight {
+  .toolRight.withSearch {
     flex-basis: 100%;
   }
   .search {

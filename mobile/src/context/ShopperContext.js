@@ -5,10 +5,12 @@ import { api } from '../api/client'
 import { ROLES, useAuth } from './AuthContext'
 
 // Favourites and notifications (saved on the account, same as the website),
-// recently viewed products and recent searches (saved on the phone).
+// recently viewed products and recent searches (saved on the phone, separately for each account).
+// Visitors who are not signed in get neither, so nobody sees what another person on this phone opened.
 const ShopperContext = createContext(null)
-const RECENT_KEY = 'oms_recent'
-const SEARCH_KEY = 'oms_searches'
+const LEGACY_KEYS = ['oms_recent', 'oms_searches'] // older versions shared one list on the phone
+const recentKey = (owner) => `oms_recent_${owner}`
+const searchKey = (owner) => `oms_searches_${owner}`
 
 export function ShopperProvider({ children }) {
   const { role, session } = useAuth()
@@ -23,17 +25,33 @@ export function ShopperProvider({ children }) {
   const [alertIds, setAlertIds] = useState([])
   const favRef = useRef([])
   favRef.current = favouriteIds
+  // Whose lists are loaded: the signed-in customer's email, or null for nobody.
+  const owner = isCustomer && session?.email ? String(session.email).toLowerCase() : null
+  const ownerRef = useRef(owner)
+  ownerRef.current = owner
 
   useEffect(() => {
-    AsyncStorage.multiGet([RECENT_KEY, SEARCH_KEY])
+    AsyncStorage.multiRemove(LEGACY_KEYS).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    setRecentIds([])
+    setRecentSearches([])
+    if (!owner) return undefined
+    let alive = true
+    AsyncStorage.multiGet([recentKey(owner), searchKey(owner)])
       .then(([[, r], [, s]]) => {
+        if (!alive) return
         const recent = r ? JSON.parse(r) : []
         const searches = s ? JSON.parse(s) : []
         setRecentIds(Array.isArray(recent) ? recent : [])
         setRecentSearches(Array.isArray(searches) ? searches : [])
       })
       .catch(() => {})
-  }, [])
+    return () => {
+      alive = false
+    }
+  }, [owner])
 
   const loadFavourites = useCallback(async () => {
     try {
@@ -115,32 +133,36 @@ export function ShopperProvider({ children }) {
   }, [])
 
   const addRecent = useCallback((id) => {
-    if (!id) return
+    const who = ownerRef.current
+    if (!id || !who) return
     setRecentIds((list) => {
       const next = [id, ...list.filter((x) => x !== id)].slice(0, 12)
-      AsyncStorage.setItem(RECENT_KEY, JSON.stringify(next)).catch(() => {})
+      AsyncStorage.setItem(recentKey(who), JSON.stringify(next)).catch(() => {})
       return next
     })
   }, [])
 
   const clearRecent = useCallback(() => {
+    const who = ownerRef.current
     setRecentIds([])
-    AsyncStorage.removeItem(RECENT_KEY).catch(() => {})
+    if (who) AsyncStorage.removeItem(recentKey(who)).catch(() => {})
   }, [])
 
   const addSearch = useCallback((text) => {
+    const who = ownerRef.current
     const q = String(text || '').trim()
-    if (q.length < 2) return
+    if (q.length < 2 || !who) return
     setRecentSearches((list) => {
       const next = [q, ...list.filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 6)
-      AsyncStorage.setItem(SEARCH_KEY, JSON.stringify(next)).catch(() => {})
+      AsyncStorage.setItem(searchKey(who), JSON.stringify(next)).catch(() => {})
       return next
     })
   }, [])
 
   const clearSearches = useCallback(() => {
+    const who = ownerRef.current
     setRecentSearches([])
-    AsyncStorage.removeItem(SEARCH_KEY).catch(() => {})
+    if (who) AsyncStorage.removeItem(searchKey(who)).catch(() => {})
   }, [])
 
   const value = useMemo(

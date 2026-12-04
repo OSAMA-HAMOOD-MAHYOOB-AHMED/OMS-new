@@ -452,6 +452,8 @@ export const arPhrases = {
   "Fast delivery": "توصيل سريع",
   "Pay on delivery,": "ادفع عند الاستلام،",
   "delivered to your door": "وتوصيل لباب بيتك",
+  "Results for": "نتائج البحث عن",
+  "Clear search": "مسح البحث",
   "Reserving your items": "حجز المنتجات لطلبك",
   "We are preparing your order. You pay in cash when you receive it.": "نجهّز طلبك، وتدفع نقدًا عند الاستلام.",
   "View customer orders and their delivery details": "عرض طلبات العملاء وتفاصيل التوصيل",

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { api } from '../api/client'
 import { formatApiError } from '../utils/apiError'
 import { useCartStore } from './cart'
+import { switchRecent } from '../utils/recent'
 
 const STORAGE_KEY = 'oms_auth'
 
@@ -52,6 +53,7 @@ export const useAuthStore = defineStore('auth', {
       localStorage.removeItem(STORAGE_KEY)
       // The account's cart stays saved for its next sign-in; this device goes back to the guest cart.
       useCartStore().switchTo(null)
+      switchRecent(null)
     },
     async login({ email, password }) {
       this.loading = true
@@ -68,6 +70,7 @@ export const useAuthStore = defineStore('auth', {
         this.persist()
         // Load this account's saved cart (and add anything picked before signing in).
         useCartStore().switchTo(res.data.email)
+        switchRecent(res.data.email)
         return 'ok'
       } catch (e) {
         if (e?.response?.status === 403) {
@@ -92,6 +95,7 @@ export const useAuthStore = defineStore('auth', {
         this.emailVerified = res.data.emailVerified ?? false
         this.persist()
         useCartStore().switchTo(res.data.email)
+        switchRecent(res.data.email)
         return 'ok'
       } catch (e) {
         this.error = formatApiError(e)
