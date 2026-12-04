@@ -51,11 +51,13 @@ const track = ref(null)
 const index = ref(0)
 
 // The track is always left-to-right (dir="ltr") so the photo order is the same in both languages.
+// Each photo is its own card with a gap between them, so one step is a card plus the gap.
+const GAP = 12
 function go(i) {
   const el = track.value
   if (!el) return
   const target = Math.max(0, Math.min(props.images.length - 1, i))
-  el.scrollTo({ left: target * el.clientWidth, behavior: 'smooth' })
+  el.scrollTo({ left: target * (el.clientWidth + GAP), behavior: 'smooth' })
   index.value = target
 }
 
@@ -64,7 +66,7 @@ function onScroll() {
   cancelAnimationFrame(raf)
   raf = requestAnimationFrame(() => {
     const el = track.value
-    if (el && el.clientWidth) index.value = Math.round(el.scrollLeft / el.clientWidth)
+    if (el && el.clientWidth) index.value = Math.round(el.scrollLeft / (el.clientWidth + GAP))
   })
 }
 
@@ -87,17 +89,18 @@ watch(
 }
 .stage {
   position: relative;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 28px;
-  overflow: hidden;
 }
+/* Sideways swipes flip the photos; up and down swipes scroll the page, even when they start on a photo. */
 .track {
   display: flex;
+  gap: 12px; /* keep in step with GAP in the script */
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 .track::-webkit-scrollbar {
   display: none;
@@ -109,12 +112,19 @@ watch(
   display: grid;
   place-items: center;
   padding: 24px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  overflow: hidden;
 }
+/* The photo itself never takes the touch (no long-press drag or save menu), so the swipe goes to the page. */
 .slide img {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  user-select: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 .arrow {
   position: absolute;

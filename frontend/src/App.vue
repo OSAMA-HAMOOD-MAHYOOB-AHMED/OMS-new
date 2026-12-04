@@ -64,8 +64,9 @@
     </header>
 
     <template v-else>
-      <!-- The promo strip and the header stay pinned together while the page scrolls. -->
-      <div class="stickyTop">
+      <!-- The promo strip and the header stay pinned together while the page scrolls.
+           On a product page on phones the header is one slim row (logo, cart, menu) so the product has the screen. -->
+      <div class="stickyTop" :class="{ productPage: route.name === 'productDetails' }">
       <div v-if="showShopChrome && !authPage" class="promo">{{ localized('promo') || t('shell.promo') }}</div>
 
       <header class="topbar">
@@ -1617,6 +1618,16 @@ async function logout() {
   .darkBtn {
     padding: 0 10px;
     gap: 6px;
+  }
+}
+@media (max-width: 768px) {
+  .productPage .promo,
+  .productPage .searchWrap {
+    display: none;
+  }
+  .productPage .topRow {
+    flex-wrap: nowrap;
+    padding: 10px 0;
   }
 }
 @media (max-width: 768px) {
