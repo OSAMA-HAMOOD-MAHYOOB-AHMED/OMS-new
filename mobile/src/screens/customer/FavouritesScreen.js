@@ -27,7 +27,7 @@ export default function FavouritesScreen({ navigation }) {
     <View style={styles.grid}>
       {list.map((p) => (
         <View key={p.productID} style={styles.cell}>
-          <ProductCard product={p} canBuy onOpen={() => open(p)} onAdd={() => add(p, 1)} />
+          <ProductCard product={p} canBuy style={styles.card} onOpen={() => open(p)} onAdd={() => add(p, 1)} />
         </View>
       ))}
     </View>
@@ -67,5 +67,7 @@ export default function FavouritesScreen({ navigation }) {
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   cell: { width: '48.5%' },
+  // The cell is already half the row, so the card fills it (its own 48.5% cap is for the home grid).
+  card: { maxWidth: '100%' },
   link: { color: colors.goldText, fontFamily: fonts.semibold, fontSize: 13 },
 })

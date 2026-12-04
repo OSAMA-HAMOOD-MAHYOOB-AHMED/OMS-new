@@ -41,7 +41,8 @@ export function Stars({ rating, count, size = 12 }) {
   )
 }
 
-export function ProductCard({ product: p, onOpen, onAdd, canBuy }) {
+// `style` lets a page that places the card in its own column (favourites) let it fill that column.
+export function ProductCard({ product: p, onOpen, onAdd, canBuy, style }) {
   const { t, categoryLabel, textAlign } = useI18n()
   const { format } = useCurrency()
   const [justAdded, setJustAdded] = useState(false)
@@ -50,7 +51,7 @@ export function ProductCard({ product: p, onOpen, onAdd, canBuy }) {
   const sale = isOnSale(p)
 
   return (
-    <Pressable style={({ pressed }) => [styles.card, pressed && { opacity: 0.92 }]} onPress={onOpen}>
+    <Pressable style={({ pressed }) => [styles.card, style, pressed && { opacity: 0.92 }]} onPress={onOpen}>
       <View>
         <Image source={productImageSource(p)} style={styles.image} resizeMode="cover" />
         {out || low ? (
