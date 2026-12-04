@@ -64,7 +64,7 @@
               </div>
               <div class="right">
                 <div class="strong">{{ format(o.totalPrice) }}</div>
-                <span class="badge" :class="badgeClass(o.orderStatus)">{{ tp(o.orderStatus) }}</span>
+                <span class="badge" :class="badgeClass(o.orderStatus)">{{ statusLabel(o.orderStatus, isPickupOrder(o)) }}</span>
               </div>
             </div>
           </div>
@@ -97,12 +97,12 @@
 </template>
 
 <script setup>
-import { useI18n } from '../../i18n'
+import { useI18n, isPickupOrder } from '../../i18n'
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../../api/client'
 import { useCurrency } from '../../composables/useCurrency'
 
-const { tp } = useI18n()
+const { tp, statusLabel } = useI18n()
 
 const { format } = useCurrency()
 const data = ref({ totalOrders: 0, cashRevenue: 0, cashOrders: 0, recentOrders: [] })

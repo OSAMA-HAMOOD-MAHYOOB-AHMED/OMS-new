@@ -190,12 +190,13 @@ export function Empty({ icon = 'file-tray-outline', title, message, action }) {
   )
 }
 
-export function StatusBadge({ status }) {
+/** Order status pill. `pickup` words it for orders collected at the shop (Preparing / Ready for pickup / Picked up). */
+export function StatusBadge({ status, pickup = false }) {
   const { statusLabel } = useI18n()
   const c = statusColors[status] || { bg: colors.border, fg: colors.textSoft }
   return (
     <View style={[styles.badge, { backgroundColor: c.bg }]}>
-      <Text style={[styles.badgeText, { color: c.fg }]}>{status ? statusLabel(status) : '—'}</Text>
+      <Text style={[styles.badgeText, { color: c.fg }]}>{status ? statusLabel(status, pickup) : '—'}</Text>
     </View>
   )
 }

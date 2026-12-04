@@ -29,7 +29,7 @@
           <div class="blockTitle">{{ tp('Order') }}</div>
           <div class="detail"><span>{{ tp('Order number') }}</span><strong class="mono">{{ invoice.orderId }}</strong></div>
           <div class="detail"><span>{{ tp('Order date') }}</span><strong>{{ formatDate(invoice.orderDate) }}</strong></div>
-          <div class="detail"><span>{{ tp('Status') }}</span><strong>{{ statusLabel(invoice.orderStatus) }}</strong></div>
+          <div class="detail"><span>{{ tp('Status') }}</span><strong>{{ statusLabel(invoice.orderStatus, isPickupOrder(invoice)) }}</strong></div>
         </div>
 
         <div class="block">
@@ -107,7 +107,7 @@
 </template>
 
 <script setup>
-import { useI18n } from '../../i18n'
+import { useI18n, isPickupOrder } from '../../i18n'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 const isMobile = ref(window.innerWidth < 768)

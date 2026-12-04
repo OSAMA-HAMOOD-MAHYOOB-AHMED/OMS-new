@@ -10,7 +10,7 @@ import { useShopper } from '../../context/ShopperContext'
 import { useI18n } from '../../i18n'
 import { colors, fonts, radius } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
-import { formatDate, paymentMethodLabel } from '../../utils/format'
+import { formatDate, isPickupOrder, paymentMethodLabel } from '../../utils/format'
 import { tp } from '../../i18n'
 
 // Order lifecycle shown as a progress tracker.
@@ -43,7 +43,7 @@ function stepIndex(status) {
   return 0
 }
 
-function Tracker({ status }) {
+function Tracker({ status, pickup = false }) {
   const { t, statusLabel } = useI18n()
   if (String(status || '').toLowerCase().includes('cancel')) {
     return <Text style={styles.cancelled}>{t('orders.cancelled')}</Text>
@@ -67,7 +67,7 @@ function Tracker({ status }) {
               {done ? <Ionicons name="checkmark" size={12} color="#fff" /> : null}
             </View>
             <Text style={[styles.stepLabel, (done || current) && { color: colors.text, fontFamily: fonts.semibold }]} numberOfLines={1}>
-              {statusLabel(s)}
+              {statusLabel(s, pickup)}
             </Text>
           </View>
         )
@@ -157,7 +157,7 @@ export default function MyOrdersScreen({ navigation }) {
                   </Text>
                   <Text style={[styles.soft, { textAlign }]}>{formatDate(o.orderDate, true)}</Text>
                 </View>
-                <StatusBadge status={o.orderStatus} />
+                <StatusBadge status={o.orderStatus} pickup={isPickupOrder(o)} />
               </View>
               <View style={[styles.head, { marginTop: 8 }]}>
                 <Text style={styles.soft}>
@@ -165,7 +165,7 @@ export default function MyOrdersScreen({ navigation }) {
                 </Text>
                 <Text style={styles.total}>{format(o.totalPrice)}</Text>
               </View>
-              <Tracker status={o.orderStatus} />
+              <Tracker status={o.orderStatus} pickup={isPickupOrder(o)} />
               {isReturn ? (
                 <Text style={[styles.returnNote, { textAlign }]}>
                   {o.orderStatus === 'Returned'
@@ -192,14 +192,14 @@ export default function MyOrdersScreen({ navigation }) {
                   <Row key={it.productID} label={`${it.quantity} × ${it.name}`} value={format(it.subtotal)} />
                 ))}
                 <Divider />
-                <Row label={t('orders.shipping')} value={`${tp(o.shippingService || 'Standard delivery')} — ${o.shippingCost > 0 ? format(o.shippingCost) : tp('Free')}`} />
+                <Row label={isPickupOrder(o) ? tp('Receive by') : t('orders.shipping')} value={`${tp(o.shippingService || 'Standard delivery')} — ${o.shippingCost > 0 ? format(o.shippingCost) : tp('Free')}`} />
                 {o.shippingAddress ? <Text style={[styles.soft, { textAlign, marginVertical: 4 }]}>{o.shippingAddress}</Text> : null}
                 {o.shippingTrackingNumber ? (
                   <Row label={t('orders.tracking')} value={`${o.shippingCarrier ? `${tp(o.shippingCarrier)} ` : ''}${o.shippingTrackingNumber}`} />
                 ) : null}
                 {o.paymentStatus ? <Row label={t('orders.paymentStatus')} value={o.paymentStatus} /> : null}
                 {!o.invoiceAvailable && o.orderStatus !== 'Cancelled' ? (
-                  <Text style={[styles.soft, { textAlign, marginTop: 8 }]}>{tp('Invoice available after delivery')}</Text>
+                  <Text style={[styles.soft, { textAlign, marginTop: 8 }]}>{tp(isPickupOrder(o) ? 'Invoice available after pickup' : 'Invoice available after delivery')}</Text>
                 ) : null}
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                   {o.invoiceAvailable ? (

@@ -37,7 +37,7 @@
           <tr v-for="o in data.recentOrders" :key="o.orderID">
             <td class="mono">{{ o.orderID }}</td>
             <td>{{ o.email }}</td>
-            <td>{{ tp(o.orderStatus) }}</td>
+            <td>{{ statusLabel(o.orderStatus, isPickupOrder(o)) }}</td>
             <td>{{ format(o.totalPrice) }}</td>
             <td>{{ new Date(o.orderDate).toLocaleString() }}</td>
           </tr>
@@ -48,12 +48,12 @@
 </template>
 
 <script setup>
-import { useI18n } from '../i18n'
+import { useI18n, isPickupOrder } from '../i18n'
 import { onMounted, ref } from 'vue'
 import { api } from '../api/client'
 import { useCurrency } from '../composables/useCurrency'
 
-const { tp } = useI18n()
+const { tp, statusLabel } = useI18n()
 
 const { format } = useCurrency()
 const data = ref({ totalOrders: 0, cashRevenue: 0, cashOrders: 0, recentOrders: [] })

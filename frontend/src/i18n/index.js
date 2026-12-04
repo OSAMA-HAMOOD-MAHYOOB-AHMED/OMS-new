@@ -80,8 +80,21 @@ export function toggleLocale() {
   setLocale(locale.value === 'ar' ? 'en' : 'ar')
 }
 
-/** Order statuses come from the API in English; show them in the active language. */
-export function statusLabel(status) {
+/** Pick up from the shop (no delivery). Works for customer orders and staff order rows. */
+export function isPickupOrder(o) {
+  return o?.shippingMethod === 'pickup' || o?.shipMethod === 'pickup' || o?.shippingService === 'Pick up from the shop'
+}
+
+/**
+ * Order statuses come from the API in English; show them in the active language.
+ * Pickup orders read "Preparing / Ready for pickup / Picked up" instead of shipping words.
+ */
+export function statusLabel(status, pickup = false) {
+  if (pickup) {
+    const pk = `pickupStatus.${String(status || '').trim()}`
+    const ptext = t(pk)
+    if (ptext !== pk) return ptext
+  }
   const key = `status.${String(status || '').trim()}`
   const text = t(key)
   return text === key ? String(status || '') : text

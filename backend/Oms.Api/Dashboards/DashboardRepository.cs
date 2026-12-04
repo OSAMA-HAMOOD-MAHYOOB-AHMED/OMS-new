@@ -24,7 +24,8 @@ public sealed class DashboardRepository(IDbConnectionFactory db)
               totalPrice AS TotalPrice,
               orderStatus AS OrderStatus,
               paymentMethod AS PaymentMethod,
-              email AS Email
+              email AS Email,
+              shipmethod AS ShipMethod
             FROM "Order"
             ORDER BY orderDate DESC
             LIMIT 10;

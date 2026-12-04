@@ -47,15 +47,15 @@
           </div>
 
           <div class="rightTop">
-            <span class="badge" :class="badgeClass(o.orderStatus)">{{ statusLabel(o.orderStatus) }}</span>
+            <span class="badge" :class="badgeClass(o.orderStatus)">{{ statusLabel(o.orderStatus, isPickupOrder(o)) }}</span>
             <div class="total" dir="ltr">{{ format(o.totalPrice) }}</div>
           </div>
         </div>
 
-        <ol v-if="!isCancelled(o)" class="tracker" :aria-label="statusLabel(o.orderStatus)">
+        <ol v-if="!isCancelled(o)" class="tracker" :aria-label="statusLabel(o.orderStatus, isPickupOrder(o))">
           <li v-for="(step, i) in trackSteps" :key="step" :class="stepClass(o, i)">
             <span class="stepDot"><AppIcon v-if="stepIndex(o) > i" name="check" :size="14" :stroke="3" /></span>
-            <span class="stepLabel">{{ statusLabel(step) }}</span>
+            <span class="stepLabel">{{ statusLabel(step, isPickupOrder(o)) }}</span>
           </li>
         </ol>
         <p v-else class="cancelled">
@@ -78,7 +78,7 @@
         <div class="metaRow">
           <div class="pay">{{ t('orders.payment') }}: <span class="strong">{{ tp(paymentLabel(o.paymentMethod)) }}</span></div>
           <div class="pay">
-            {{ t('orders.shipping') }}: <span class="strong">{{ tp(o.shippingService || 'Standard delivery') }}</span>
+            {{ isPickupOrder(o) ? tp('Receive by') : t('orders.shipping') }}: <span class="strong">{{ tp(o.shippingService || 'Standard delivery') }}</span>
             <span class="mutedInline"> · {{ o.shippingCost > 0 ? format(o.shippingCost) : tp('Free') }}</span>
           </div>
           <div v-if="o.shippingAddress" class="pay" dir="auto">{{ tp('Address') }}: {{ o.shippingAddress }}</div>
@@ -99,7 +99,7 @@
             </button>
           </template>
           <span v-else-if="!isCancelled(o)" class="invoiceLater">
-            <AppIcon name="receipt" :size="16" />{{ tp('Invoice available after delivery') }}
+            <AppIcon name="receipt" :size="16" />{{ tp(isPickupOrder(o) ? 'Invoice available after pickup' : 'Invoice available after delivery') }}
           </span>
           <button class="btnGhost small" type="button" @click="reorder(o)">
             <AppIcon name="cart" :size="18" />
@@ -165,7 +165,7 @@ import { downloadInvoicePdf, paymentMethodLabel } from '../utils/invoice'
 import { useCartStore } from '../stores/cart'
 import { RouterLink, useRouter } from 'vue-router'
 import { useCurrency } from '../composables/useCurrency'
-import { useI18n } from '../i18n'
+import { useI18n, isPickupOrder } from '../i18n'
 import AppIcon from '../components/AppIcon.vue'
 import { loadNotifications } from '../stores/shopper'
 

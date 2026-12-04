@@ -116,7 +116,7 @@ const unverifiedEmail = ref('')
 const sessionExpired = computed(() => route.query.reason === 'session-expired')
 
 function roleHome(role) {
-  if (role === 'Customer') return { name: 'products' }
+  if (role === 'Customer') return { name: 'home' }
   if (role === 'Retail Salesperson') return { name: 'salesDashboard' }
   if (role === 'Warehouse Manager') return { name: 'warehouseDashboard' }
   // Admins sign in here too and go straight to the admin panel.
@@ -151,6 +151,13 @@ async function verifyCode() {
   codeError.value = null
   const result = await auth.loginWithCode({ phone: phone.value, code: code.value })
   if (result !== 'ok') return
+  return goAfterSignIn()
+}
+
+// Customers always start on the home page after signing in. Staff go back to the page that
+// asked them to sign in (or their dashboard).
+function goAfterSignIn() {
+  if (auth.role === 'Customer') return router.push({ name: 'home' })
   const next = route.query.next
   if (typeof next === 'string' && next.startsWith('/')) return router.push(next)
   return router.push(roleHome(auth.role))
@@ -171,9 +178,7 @@ async function submit() {
   }
   if (result !== 'ok') return
 
-  const next = route.query.next
-  if (typeof next === 'string' && next.startsWith('/')) return router.push(next)
-  return router.push(roleHome(auth.role))
+  return goAfterSignIn()
 }
 </script>
 

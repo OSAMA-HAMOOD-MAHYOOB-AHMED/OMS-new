@@ -9,7 +9,7 @@ import { API_URL } from '../../config'
 import { useCurrency } from '../../context/CurrencyContext'
 import { tp, useI18n } from '../../i18n'
 import { colors, fonts, radius } from '../../theme'
-import { formatDate, paymentMethodLabel } from '../../utils/format'
+import { formatDate, isPickupOrder, paymentMethodLabel } from '../../utils/format'
 import { logo } from '../../utils/images'
 
 // Card orders are paid at checkout; cash orders only once delivered.
@@ -82,7 +82,7 @@ export default function InvoiceScreen({ route }) {
       <Card>
         <View style={styles.cardHead}>
           <Text style={styles.cardTitle}>{tp('Order')}</Text>
-          <StatusBadge status={inv.orderStatus} />
+          <StatusBadge status={inv.orderStatus} pickup={isPickupOrder(inv)} />
         </View>
         <Row label={tp('Date')} value={formatDate(inv.orderDate, true)} />
         <Row label={tp('Customer')} value={inv.customerName} />

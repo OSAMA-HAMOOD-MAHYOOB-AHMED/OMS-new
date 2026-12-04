@@ -172,20 +172,23 @@ public sealed class NotificationService(IEmailSender emailSender, IConfiguration
     }
 
     /// <summary>Cash on delivery: the order was delivered and paid, here is the invoice.</summary>
-    public Task SendInvoiceAfterDeliveryAsync(string email, string name, string orderID, decimal total, byte[] invoicePdf)
+    public Task SendInvoiceAfterDeliveryAsync(string email, string name, string orderID, decimal total, byte[] invoicePdf, bool pickup = false)
     {
         var invoiceUrl = $"{FrontendUrl.TrimEnd('/')}/checkout/invoice/{Uri.EscapeDataString(orderID)}";
         var subject = $"Your invoice — {orderID} · فاتورتك";
+        // Pick up from the shop: the customer collected it, nothing was delivered.
+        var doneEn = pickup ? $"You picked up your order {orderID}" : $"Your order {orderID} was delivered";
+        var doneAr = pickup ? "تم استلام طلبك" : "تم توصيل طلبك";
         var body = $"""
             Hello {name},
 
-            Your order {orderID} was delivered. Thank you for shopping with us!
+            {doneEn}. Thank you for shopping with us!
             Amount paid: SAR {total:0.##}
 
             Your invoice is attached to this email. You can also view it online:
             {invoiceUrl}
 
-            تم توصيل طلبك {orderID}، شكرًا لتسوقك معنا! الفاتورة مرفقة بهذا الإيميل.
+            {doneAr} {orderID}، شكرًا لتسوقك معنا! الفاتورة مرفقة بهذا الإيميل.
 
             — Al-Wakeel Al-Shamel
             """;

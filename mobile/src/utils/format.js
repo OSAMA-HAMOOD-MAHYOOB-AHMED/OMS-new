@@ -24,6 +24,11 @@ export function paymentMethodLabel(method) {
 
 export const ORDER_STATUSES = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Return requested', 'Returned']
 
+/** Pick up from the shop (no delivery). Works for customer orders, invoices and staff order rows. */
+export function isPickupOrder(o) {
+  return o?.shippingMethod === 'pickup' || o?.shipMethod === 'pickup' || o?.shippingService === 'Pick up from the shop'
+}
+
 /** How a delivery method is named (the server sends English; the app translates with tp). */
 export function shippingServiceName(method) {
   if (method === 'pickup') return 'Pick up from the shop'

@@ -37,11 +37,12 @@ public sealed class InvoiceIssuer(
                 """, new { orderId });
             if (o is null || !InvoicePolicy.IsCash(o.PaymentMethod)) return false;
 
-            // The courier collected the money.
+            // The courier (or the shop, for pickup orders) collected the money.
             await conn.ExecuteAsync("""UPDATE "Order" SET paymentstatus = 'Completed' WHERE orderid = @orderId;""", new { orderId });
 
             var (body, pdf) = await invoices.GenerateAndStore(orderId, o.Email);
-            await notifications.SendInvoiceAfterDeliveryAsync(o.Email, o.Name ?? "Customer", orderId, o.TotalPrice, pdf);
+            var pickup = await Oms.Api.Orders.OrderNotices.IsPickupAsync(conn, orderId);
+            await notifications.SendInvoiceAfterDeliveryAsync(o.Email, o.Name ?? "Customer", orderId, o.TotalPrice, pdf, pickup);
             return true;
         }
         catch (Exception ex)

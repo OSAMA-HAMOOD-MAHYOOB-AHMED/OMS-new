@@ -8,14 +8,15 @@ import { ROLES, useAuth } from '../../context/AuthContext'
 import { useCurrency } from '../../context/CurrencyContext'
 import { colors, radius } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
-import { formatDate, ORDER_STATUSES, paymentMethodLabel, shippingServiceName } from '../../utils/format'
+import { formatDate, isPickupOrder, ORDER_STATUSES, paymentMethodLabel, shippingServiceName } from '../../utils/format'
 
 const CARRIERS = ['Store delivery', 'SMSA', 'Aramex', 'SPL (Saudi Post)', 'J&T Express', 'Other']
-import { tp } from '../../i18n'
+import { tp, useI18n } from '../../i18n'
 
 // Order list for Retail Salesperson and Admin, with status updates.
 export default function OrdersManageScreen({ navigation }) {
   const { role } = useAuth()
+  const { statusLabel } = useI18n()
   const isAdmin = role === ROLES.Admin
   const { format } = useCurrency()
   const { data, error, loading, refreshing, refresh, reload, setData } = useApi('/api/orders', {
@@ -131,7 +132,7 @@ export default function OrdersManageScreen({ navigation }) {
                 <Text style={styles.id} numberOfLines={1} ellipsizeMode="middle">
                   #{o.orderID}
                 </Text>
-                <StatusBadge status={o.orderStatus} />
+                <StatusBadge status={o.orderStatus} pickup={isPickupOrder(o)} />
               </View>
               <Text style={styles.soft} numberOfLines={1}>
                 {o.email}
@@ -194,7 +195,7 @@ export default function OrdersManageScreen({ navigation }) {
                 <Text style={[styles.soft, { marginBottom: 8, fontWeight: '600' }]}>{tp('Change status')}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 8 }}>
                   {ORDER_STATUSES.map((s) => (
-                    <Chip key={s} label={s} active={o.orderStatus === s} onPress={() => busy ? null : updateStatus(o, s)} />
+                    <Chip key={s} label={statusLabel(s, isPickupOrder(o))} active={o.orderStatus === s} onPress={() => busy ? null : updateStatus(o, s)} />
                   ))}
                 </View>
                 {busy === o.orderID ? <Text style={[styles.soft, { marginTop: 8 }]}>{tp('Saving…')}</Text> : null}

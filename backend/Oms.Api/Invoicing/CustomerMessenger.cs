@@ -65,7 +65,8 @@ public sealed class CustomerMessenger(
                 FROM "Order" o LEFT JOIN "User" u ON u.email = o.email WHERE o.orderid = @orderId;
                 """, new { orderId });
             if (who.Email is null) return;
-            var (te, ta, be, ba) = Oms.Api.Orders.OrderNotices.Text(status, Oms.Api.Orders.OrderNotices.ShortId(orderId));
+            var pickup = await Oms.Api.Orders.OrderNotices.IsPickupAsync(conn, orderId);
+            var (te, ta, be, ba) = Oms.Api.Orders.OrderNotices.Text(status, Oms.Api.Orders.OrderNotices.ShortId(orderId), pickup);
             await SendAsync(who.Email, who.Phone, te, ta, be, ba, "/customer/orders");
         }
         catch (Exception ex)

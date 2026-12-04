@@ -68,7 +68,13 @@ export function LanguageProvider({ children }) {
       tp,
       setLanguage,
       toggleLanguage: () => setLanguage(lang === 'ar' ? 'en' : 'ar'),
-      statusLabel: (status) => {
+      // Pickup orders read "Preparing / Ready for pickup / Picked up" instead of shipping words.
+      statusLabel: (status, pickup = false) => {
+        if (pickup) {
+          const pk = `pickupStatus.${String(status || '').trim()}`
+          const ptext = t(pk)
+          if (ptext !== pk) return ptext
+        }
         const key = `status.${String(status || '').trim()}`
         const text = t(key)
         return text === key ? String(status || '') : text

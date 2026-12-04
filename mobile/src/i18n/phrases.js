@@ -881,6 +881,8 @@ export const arPhrases = {
   "You will be taken to your orders shortly. Please wait or click below to continue.": "بننقلك لصفحة طلباتك بعد لحظات. انتظر أو اضغط تحت للمتابعة.",
   "You can follow your order and its delivery from My orders.": "تقدر تتابع طلبك وتوصيله من «طلباتي».",
   "Invoice available after delivery": "الفاتورة تتوفر بعد الاستلام",
+  "Receive by": "طريقة الاستلام",
+  "Invoice available after pickup": "الفاتورة تتوفر بعد استلام الطلب من المحل",
   "The invoice will be available after you receive your order.": "الفاتورة بتتوفر بعد ما تستلم طلبك.",
   "We emailed your order confirmation. Your invoice will be sent to you after you receive your order.": "أرسلنا لك تأكيد الطلب على الإيميل، والفاتورة بتوصلك بعد ما تستلم طلبك.",
 }

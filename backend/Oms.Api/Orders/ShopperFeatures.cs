@@ -83,7 +83,34 @@ public static class OrderNotices
         return "#" + (id.Length > 8 ? id[..8] : id).ToUpperInvariant();
     }
 
-    public static (string TitleEn, string TitleAr, string BodyEn, string BodyAr) Text(string status, string id) =>
+    /// <summary>Whether the order is collected at the shop (no delivery), so the wording fits.</summary>
+    public static async Task<bool> IsPickupAsync(IDbConnection conn, string orderId, IDbTransaction? tx = null) =>
+        string.Equals(await conn.ExecuteScalarAsync<string?>(
+            """SELECT shipmethod FROM "Order" WHERE orderid = @orderId;""", new { orderId }, tx), "pickup", StringComparison.OrdinalIgnoreCase);
+
+    public static (string TitleEn, string TitleAr, string BodyEn, string BodyAr) Text(string status, string id, bool pickup = false) =>
+        pickup ? PickupText(status, id) : DeliveryText(status, id);
+
+    /// <summary>Pick up from the shop: preparing → ready for pickup → picked up, with no delivery wording.</summary>
+    private static (string, string, string, string) PickupText(string status, string id) =>
+        status.ToLowerInvariant() switch
+        {
+            "placed" => ("Order placed", "تم استلام طلبك",
+                $"We received your order {id}. We'll let you know when it's ready for pickup at the shop.",
+                $"وصلنا طلبك {id}، وبنبلغك أول ما يكون جاهز للاستلام من المحل."),
+            "processing" => ("Order being prepared", "طلبك قيد التجهيز",
+                $"We're preparing your order {id} for pickup.",
+                $"جاري تجهيز طلبك {id} للاستلام من المحل."),
+            "shipped" => ("Ready for pickup", "طلبك جاهز للاستلام",
+                $"Your order {id} is ready. You can pick it up from the shop.",
+                $"طلبك {id} جاهز، تقدر تستلمه من المحل."),
+            "delivered" => ("Order picked up", "تم استلام الطلب",
+                $"You picked up your order {id}. Enjoy it, and tell others what you think with a review.",
+                $"تم استلام طلبك {id} من المحل. نتمنى يعجبك، وشاركنا رأيك بتقييم المنتج."),
+            _ => DeliveryText(status, id),
+        };
+
+    private static (string, string, string, string) DeliveryText(string status, string id) =>
         status.ToLowerInvariant() switch
         {
             "placed" => ("Order placed", "تم استلام طلبك",
@@ -114,9 +141,10 @@ public static class OrderNotices
 
     public static async Task AddAsync(IDbConnection conn, string email, string orderId, string status, IDbTransaction? tx = null)
     {
-        var (te, ta, be, _) = Text(status, ShortId(orderId));
+        var pickup = await IsPickupAsync(conn, orderId, tx);
+        var (te, ta, be, _) = Text(status, ShortId(orderId), pickup);
         // In Arabic the order number is kept left-to-right so "#" stays in front of it.
-        var (_, _, _, ba) = Text(status, "\u2066" + ShortId(orderId) + "\u2069");
+        var (_, _, _, ba) = Text(status, "\u2066" + ShortId(orderId) + "\u2069", pickup);
         await conn.ExecuteAsync("""
             INSERT INTO notification (email, orderid, titleen, titlear, bodyen, bodyar)
             VALUES (@email, @orderId, @te, @ta, @be, @ba);

@@ -3,7 +3,7 @@ import { useApi } from '../../api/useApi'
 import { Button, Card, Empty, ErrorBox, Loading, Screen, SectionTitle, StatCard, StatusBadge } from '../../components/ui'
 import { useCurrency } from '../../context/CurrencyContext'
 import { colors } from '../../theme'
-import { formatDate, paymentMethodLabel } from '../../utils/format'
+import { formatDate, isPickupOrder, paymentMethodLabel } from '../../utils/format'
 import { tp } from '../../i18n'
 
 // Shared by the Retail Salesperson dashboard and (with a different endpoint) the admin dashboard.
@@ -15,7 +15,7 @@ export function RecentOrdersList({ orders, format, onPressOrder }) {
         <Text style={{ fontWeight: '800', color: colors.text, flex: 1, marginEnd: 8 }} numberOfLines={1} ellipsizeMode="middle">
           #{o.orderID}
         </Text>
-        <StatusBadge status={o.orderStatus} />
+        <StatusBadge status={o.orderStatus} pickup={isPickupOrder(o)} />
       </View>
       <Text style={{ color: colors.textSoft, marginTop: 4 }} numberOfLines={1}>
         {o.email}

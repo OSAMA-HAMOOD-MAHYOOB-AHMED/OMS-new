@@ -71,6 +71,12 @@ export const messages = {
       'Return requested': 'Return requested',
       Returned: 'Returned',
     },
+    // Pick up from the shop: the same statuses, worded without delivery.
+    pickupStatus: {
+      Processing: 'Preparing',
+      Shipped: 'Ready for pickup',
+      Delivered: 'Picked up',
+    },
     home: {
       badge: 'New arrivals · fast GaN chargers',
       title1: 'Everything your phone needs,',
@@ -222,6 +228,11 @@ export const messages = {
       Cancelled: 'ملغي',
       'Return requested': 'طلب إرجاع',
       Returned: 'تم الإرجاع',
+    },
+    pickupStatus: {
+      Processing: 'قيد التجهيز',
+      Shipped: 'جاهز للاستلام',
+      Delivered: 'تم الاستلام',
     },
     home: {
       badge: 'وصل حديثًا · شواحن GaN سريعة',

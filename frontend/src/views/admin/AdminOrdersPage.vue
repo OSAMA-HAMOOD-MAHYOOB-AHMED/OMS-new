@@ -49,7 +49,7 @@
                 :disabled="updatingStatus[o.orderID]"
                 @change="(e) => updateStatus(o, e.target.value)"
               >
-                <option v-for="s in ORDER_STATUSES" :key="s" :value="s">{{ tp(s) }}</option>
+                <option v-for="s in ORDER_STATUSES" :key="s" :value="s">{{ statusLabel(s, isPickupOrder(o)) }}</option>
               </select>
               <div v-if="o.returnReason && o.orderStatus.startsWith('Return')" class="reason" dir="auto">
                 {{ tp('Return reason') }}: {{ tp(o.returnReason) }}
@@ -69,13 +69,13 @@
 </template>
 
 <script setup>
-import { useI18n } from '../../i18n'
+import { useI18n, isPickupOrder } from '../../i18n'
 import { computed, onMounted, ref, reactive } from 'vue'
 import { api } from '../../api/client'
 import ShippingCell from '../../components/ShippingCell.vue'
 import { useCurrency } from '../../composables/useCurrency'
 
-const { tp } = useI18n()
+const { tp, statusLabel } = useI18n()
 
 const ORDER_STATUSES = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled', 'Return requested', 'Returned']
 
