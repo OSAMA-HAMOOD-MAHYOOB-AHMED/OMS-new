@@ -3,7 +3,7 @@
     <div class="head">
       <div>
         <h1 class="h1">{{ tp('Order Management') }}</h1>
-        <p class="sub">{{ tp('View customer orders — FedEx Express ships automatically after checkout') }}</p>
+        <p class="sub">{{ tp('View customer orders and their delivery details') }}</p>
       </div>
       <button class="btnGhost" type="button" :disabled="loading" @click="load">{{ tp('Refresh') }}</button>
     </div>

@@ -629,16 +629,6 @@ applyValidation()
   gap: 8px;
   flex-wrap: wrap;
 }
-.fedexBadge {
-  display: inline-flex;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: #4d148c;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 950;
-  letter-spacing: 0.03em;
-}
 .shipService {
   font-weight: 900;
   color: var(--text-h);

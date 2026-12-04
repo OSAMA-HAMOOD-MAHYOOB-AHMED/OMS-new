@@ -82,7 +82,7 @@ const creditCardSteps = [
 
 const cashSteps = [
   'Confirming order details',
-  'Scheduling FedEx shipment',
+  'Reserving your items',
   'Preparing cash on delivery',
   'Finalizing your order',
 ]
@@ -107,7 +107,7 @@ const subline = computed(() => {
     return 'Taking you to your order confirmation…'
   }
   if (pending.value?.paymentMethod === 'Cash') {
-    return 'Your order is being prepared for FedEx Express delivery with cash on delivery.'
+    return 'We are preparing your order. You pay in cash when you receive it.'
   }
   return 'Your payment is being securely verified with the payment gateway. This may take a moment.'
 })
