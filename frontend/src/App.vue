@@ -221,11 +221,15 @@
           </div>
           <RouterLink class="pill" :class="{ on: route.name === 'home' }" to="/" @click="closeNav">{{ t('shell.home') }}</RouterLink>
 
+          <!-- Products and Offers both open /products (Offers adds ?offers=1), and the router ignores the
+               query when it marks the active link, so it would light up both. `on` decides instead. -->
           <RouterLink
             v-if="showShopChrome"
             class="pill"
             :class="{ on: (route.name === 'products' && route.query.offers !== '1') || route.name === 'productDetails' }"
             to="/products"
+            active-class=""
+            exact-active-class=""
             @click="closeNav"
           >
             {{ t('shell.products') }}
@@ -236,6 +240,8 @@
             class="pill"
             :class="{ on: route.name === 'products' && route.query.offers === '1' }"
             :to="{ name: 'products', query: { offers: '1' } }"
+            active-class=""
+            exact-active-class=""
             @click="closeNav"
           >
             {{ tp('Offers') }}
