@@ -8,7 +8,7 @@ import {
   IBMPlexSansArabic_600SemiBold,
   IBMPlexSansArabic_700Bold,
 } from '@expo-google-fonts/ibm-plex-sans-arabic'
-import { NavigationContainer } from '@react-navigation/native'
+import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native'
 import { useFonts } from 'expo-font'
 import { StatusBar } from 'expo-status-bar'
 import * as Updates from 'expo-updates'
@@ -22,6 +22,7 @@ import { CurrencyProvider } from './src/context/CurrencyContext'
 import { MenuProvider } from './src/context/MenuContext'
 import { LanguageProvider, useI18n } from './src/i18n'
 import RootNavigator from './src/navigation/RootNavigator'
+import AddedToCart from './src/components/AddedToCart'
 import { colors, fonts } from './src/theme'
 
 const navTheme = {
@@ -49,6 +50,8 @@ function Directional({ children }) {
   return <View style={{ flex: 1, direction: isRtl ? 'rtl' : 'ltr' }}>{children}</View>
 }
 
+const navigationRef = createNavigationContainerRef()
+
 // Remounts the screens when the language changes (so every label is redrawn) while keeping
 // the user on the same screen by restoring the saved navigation state.
 function Navigation() {
@@ -57,6 +60,7 @@ function Navigation() {
   return (
     <NavigationContainer
       key={lang}
+      ref={navigationRef}
       theme={navTheme}
       initialState={navState.current}
       onStateChange={(state) => {
@@ -67,6 +71,7 @@ function Navigation() {
       <MenuProvider>
         <RootNavigator />
       </MenuProvider>
+      <AddedToCart navigationRef={navigationRef} />
     </NavigationContainer>
   )
 }

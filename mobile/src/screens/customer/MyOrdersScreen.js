@@ -96,7 +96,7 @@ export default function MyOrdersScreen({ navigation }) {
   function reorder(o) {
     for (const it of o.items || []) {
       const price = it.quantity > 0 ? it.subtotal / it.quantity : 0
-      add({ productID: it.productID, name: it.name, price, stockLevel: 999, imageUrl: it.imageUrl }, it.quantity)
+      add({ productID: it.productID, name: it.name, price, stockLevel: 999, imageUrl: it.imageUrl }, it.quantity, { quiet: true })
     }
     navigation.navigate('Cart')
   }

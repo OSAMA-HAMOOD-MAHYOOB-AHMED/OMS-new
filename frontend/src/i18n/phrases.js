@@ -454,6 +454,8 @@ export const arPhrases = {
   "delivered to your door": "وتوصيل لباب بيتك",
   "Results for": "نتائج البحث عن",
   "Clear search": "مسح البحث",
+  "Added to cart": "انضاف للسلة",
+  "View cart": "عرض السلة",
   "Reserving your items": "حجز المنتجات لطلبك",
   "We are preparing your order. You pay in cash when you receive it.": "نجهّز طلبك، وتدفع نقدًا عند الاستلام.",
   "View customer orders and their delivery details": "عرض طلبات العملاء وتفاصيل التوصيل",

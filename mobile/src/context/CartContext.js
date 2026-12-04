@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { ROLES, useAuth } from './AuthContext'
 
 // The cart is saved per signed-in email so switching accounts never mixes carts.
@@ -14,6 +14,11 @@ export function CartProvider({ children }) {
   const email = session?.email
   const [items, setItems] = useState([])
   const [loadedFor, setLoadedFor] = useState(null)
+  // The last item added, for the small "added to cart" card. `at` makes each add a new notice.
+  const [notice, setNotice] = useState(null)
+  // Always the latest cart, so several adds in a row (order again) build on each other.
+  const itemsRef = useRef(items)
+  itemsRef.current = items
 
   useEffect(() => {
     let cancelled = false
@@ -50,6 +55,7 @@ export function CartProvider({ children }) {
 
   const persist = useCallback(
     (next) => {
+      itemsRef.current = next
       setItems(next)
       AsyncStorage.setItem(keyFor(email), JSON.stringify(next)).catch(() => {})
     },
@@ -57,7 +63,8 @@ export function CartProvider({ children }) {
   )
 
   const add = useCallback(
-    (product, qty = 1) => {
+    (product, qty = 1, { quiet = false } = {}) => {
+      const items = itemsRef.current
       const existing = items.find((x) => x.productID === product.productID)
       const max = Number(product.stockLevel ?? Infinity)
       const next = existing
@@ -77,9 +84,11 @@ export function CartProvider({ children }) {
             },
           ]
       persist(next)
+      if (!quiet) setNotice({ at: Date.now(), product, qty })
     },
-    [items, persist],
+    [persist],
   )
+  const dismissNotice = useCallback(() => setNotice(null), [])
 
   const setQuantity = useCallback(
     (productID, quantity) => {
@@ -100,8 +109,11 @@ export function CartProvider({ children }) {
   const value = useMemo(() => {
     const total = items.reduce((acc, i) => acc + i.price * i.quantity, 0)
     const count = items.reduce((acc, i) => acc + i.quantity, 0)
-    return { items, total, count, add, setQuantity, remove, clear, loaded: loadedFor === (email ?? null) }
-  }, [items, add, setQuantity, remove, clear, loadedFor, email])
+    return {
+      items, total, count, add, setQuantity, remove, clear, notice, dismissNotice,
+      loaded: loadedFor === (email ?? null),
+    }
+  }, [items, add, setQuantity, remove, clear, notice, dismissNotice, loadedFor, email])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

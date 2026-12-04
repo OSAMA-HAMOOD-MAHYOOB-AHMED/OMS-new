@@ -1,11 +1,11 @@
 import { useFocusEffect } from '@react-navigation/native'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { Ionicons } from '@expo/vector-icons'
-import { useCallback, useEffect, useState } from 'react'
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Animated, Easing, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useApi } from '../../api/useApi'
-import { ErrorBox, InfoBox, Loading, Screen } from '../../components/ui'
+import { ErrorBox, Loading, Screen } from '../../components/ui'
 import { ROLES, useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
@@ -26,12 +26,11 @@ export default function ProductDetailsScreen({ navigation, route }) {
   const isGuest = !role
   // Guests add to a cart saved on the phone and sign in at checkout.
   const isCustomer = role === ROLES.Customer || isGuest
-  const { add, items } = useCart()
+  const { add, items, count } = useCart()
   const { format } = useCurrency()
   const { t, isRtl, textAlign, categoryLabel } = useI18n()
   const { data, error, loading, reload } = useApi(`/api/products/${encodeURIComponent(productID)}`, { initial })
   const [qty, setQty] = useState(1)
-  const [added, setAdded] = useState(false)
   const { addRecent, alertIds, toggleAlert } = useShopper()
   useFocusEffect(
     useCallback(() => {
@@ -81,7 +80,6 @@ export default function ProductDetailsScreen({ navigation, route }) {
 
   function onAdd() {
     add(p, qty)
-    setAdded(true)
     setQty(1)
   }
 
@@ -100,14 +98,21 @@ export default function ProductDetailsScreen({ navigation, route }) {
           </Pressable>
           <Pressable
             onPress={share}
-            style={[styles.roundBtn, { top: insets.top + 10, end: 16 }]}
+            style={[styles.roundBtn, { top: insets.top + 10, start: 68 }]}
             accessibilityRole="button"
             accessibilityLabel={tp('Share')}
             hitSlop={6}
           >
             <Ionicons name="share-social-outline" size={20} color={colors.ink} />
           </Pressable>
-          <FavButton productID={p.productID} size={21} style={[styles.favBtn, { top: insets.top + 10, end: 68 }]} />
+          <FavButton productID={p.productID} size={21} style={[styles.favBtn, { top: insets.top + 10, end: isCustomer ? 68 : 16 }]} />
+          {isCustomer ? (
+            <CartButton
+              count={count}
+              style={{ top: insets.top + 10, end: 16 }}
+              onPress={() => navigation.navigate(isGuest ? 'GuestHome' : 'CustomerHome', { screen: 'Cart' })}
+            />
+          ) : null}
           {sale ? (
             <View style={styles.saleBadge} pointerEvents="none">
               <Text style={styles.saleText}>{`\u200E-${discountPercent(p)}%`}</Text>
@@ -213,15 +218,7 @@ export default function ProductDetailsScreen({ navigation, route }) {
             </View>
           </View>
 
-          {isCustomer && added ? (
-            <View style={{ marginTop: 14 }}>
-              <InfoBox tone="success" message={t('product.added')} />
-              <Pressable onPress={() => navigation.navigate(isGuest ? 'GuestHome' : 'CustomerHome', { screen: 'Cart' })} style={styles.linkBtn}>
-                <Text style={styles.linkText}>{t('product.goToCart')}</Text>
-              </Pressable>
-            </View>
-          ) : null}
-          {isCustomer && inCart > 0 && !added ? (
+          {isCustomer && inCart > 0 ? (
             <Text style={[styles.inCart, { textAlign }]}>{t('product.inCart', { n: inCart })}</Text>
           ) : null}
         </View>
@@ -271,7 +268,54 @@ export default function ProductDetailsScreen({ navigation, route }) {
   )
 }
 
+// The cart at the top of the product page. Its count gives a short nudge each time something is added.
+function CartButton({ count, style, onPress }) {
+  const scale = useRef(new Animated.Value(1)).current
+  const last = useRef(count)
+  useEffect(() => {
+    if (count > last.current) {
+      const ease = Easing.bezier(0.22, 1, 0.36, 1)
+      Animated.sequence([
+        Animated.timing(scale, { toValue: 1.25, duration: 120, easing: ease, useNativeDriver: true }),
+        Animated.timing(scale, { toValue: 1, duration: 180, easing: ease, useNativeDriver: true }),
+      ]).start()
+    }
+    last.current = count
+  }, [count, scale])
+  return (
+    <Pressable
+      onPress={onPress}
+      style={[styles.roundBtn, style]}
+      accessibilityRole="button"
+      accessibilityLabel={`${tp('View cart')} (${count})`}
+      hitSlop={6}
+    >
+      <Ionicons name="cart-outline" size={21} color={colors.ink} />
+      {count > 0 ? (
+        <Animated.View style={[styles.cartBadge, { transform: [{ scale }] }]}>
+          <Text style={styles.cartBadgeText}>{count > 99 ? '99+' : count}</Text>
+        </Animated.View>
+      ) : null}
+    </Pressable>
+  )
+}
+
 const styles = StyleSheet.create({
+  cartBadge: {
+    position: 'absolute',
+    top: -2,
+    end: -2,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 4,
+    borderRadius: 10,
+    backgroundColor: colors.ink,
+    borderWidth: 2,
+    borderColor: colors.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cartBadgeText: { color: colors.goldLight, fontFamily: fonts.semibold, fontSize: 10, lineHeight: 13 },
   hero: { height: 340, backgroundColor: '#fff' },
   worksRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
   worksText: { fontFamily: fonts.regular, fontSize: 13, color: colors.text, flexShrink: 1 },
