@@ -937,7 +937,7 @@ export const arPhrases = {
   "The full terms are on the delivery and returns pages.": "الشروط كاملة في صفحتي التوصيل والإرجاع.",
   "Read the returns policy": "اقرأ سياسة الإرجاع",
   "How do I pay?": "كيف أدفع؟",
-  "Cash on delivery. The card form on the site is in test mode for now and takes no real payment.": "نقدًا عند الاستلام. الدفع بالبطاقة في الموقع حاليًا للتجربة فقط ولا يخصم أي مبلغ.",
+  "Pay cash on delivery or by card online.": "الدفع متوفر نقدًا عند الاستلام أو عبر البطاقة الإلكترونية.",
   "When does my order arrive?": "متى يوصل طلبي؟",
   "In {city}: the same or the next day. Other cities in Saudi Arabia: 2 to 5 business days.": "داخل {city}: نفس اليوم أو اليوم التالي. باقي مدن المملكة: من 2 إلى 5 أيام عمل.",
   "Can I return a product?": "أقدر أرجّع المنتج؟",

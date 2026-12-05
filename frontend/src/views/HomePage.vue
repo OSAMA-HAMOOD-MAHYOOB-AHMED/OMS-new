@@ -282,7 +282,7 @@ const ordersLink = computed(() => (auth.token ? { name: 'customerOrders' } : { n
 
 // ----- Questions -----
 const faq = computed(() => [
-  { icon: 'cash', q: tp('How do I pay?'), a: tp('Cash on delivery. The card form on the site is in test mode for now and takes no real payment.') },
+  { icon: 'cash', q: tp('How do I pay?'), a: tp('Pay cash on delivery or by card online.') },
   {
     icon: 'truck',
     q: tp('When does my order arrive?'),
