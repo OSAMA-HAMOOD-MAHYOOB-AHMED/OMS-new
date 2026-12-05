@@ -70,7 +70,7 @@
       <div v-if="showShopChrome && !authPage" class="promo">{{ localized('promo') || t('shell.promo') }}</div>
 
       <header class="topbar">
-        <div class="topRow">
+        <div class="topRow" :class="{ signedIn: isAuthed && !authPage }">
           <RouterLink class="brand" :to="{ name: 'home' }">
             <img class="logo" :src="siteLogoUrl" :alt="t('shell.name')" />
             <span class="title">{{ t('shell.name') }}</span>
@@ -419,7 +419,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth'
 import { useCartStore } from './stores/cart'
@@ -504,10 +504,26 @@ watch([navOpen, adminNavOpen], ([a, b]) => {
 function onKey(e) {
   if (e.key === 'Escape' && (navOpen.value || adminNavOpen.value)) closeNav()
 }
-onMounted(() => window.addEventListener('keydown', onKey))
+// The pinned header's height as --hdr on <html>: the page keeps a focused link or a jumped-to heading
+// clear of it (style.css: scroll-padding-top).
+let hdrObserver = null
+function measureHeader() {
+  const top = document.querySelector('.stickyTop, .adminTopbar')
+  document.documentElement.style.setProperty('--hdr', `${top ? Math.round(top.getBoundingClientRect().height) : 0}px`)
+}
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  measureHeader()
+  if ('ResizeObserver' in window) {
+    hdrObserver = new ResizeObserver(measureHeader)
+    hdrObserver.observe(document.querySelector('#app') || document.body)
+  }
+})
+watch(() => route.name, () => nextTick(measureHeader))
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
   document.body.style.overflow = ''
+  hdrObserver?.disconnect()
 })
 
 function isActive(name) {
@@ -723,8 +739,8 @@ async function logout() {
   height: 46px;
   padding: 0 16px;
   border: 0;
-  background: var(--gold);
-  color: var(--ink);
+  background: transparent;
+  color: var(--gold-light);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -732,6 +748,9 @@ async function logout() {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+.searchBtn:hover {
+  background: #26221c;
 }
 
 .actions {
@@ -958,10 +977,25 @@ async function logout() {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 18px;
+  /* the bar's content on the same lines as the admin pages below it (1280px, centred) */
+  padding: 12px max(16px, calc((100% - 1280px) / 2));
   background: var(--admin-bg);
   color: var(--admin-text);
   border-bottom: 1px solid #2e2a24;
+}
+/* Laptops and tablets: the seven admin links take a row of their own under the brand and actions,
+   so they never break onto two lines (phones use the drawer). */
+@media (min-width: 769px) and (max-width: 1360px) {
+  .adminTopbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .adminNav {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+  }
 }
 .adminBrand {
   display: flex;
@@ -1005,9 +1039,11 @@ async function logout() {
 .adminLink:hover {
   color: #fff;
 }
+/* The page you are on: gold words on a gold underline (no filled pill, so the panel keeps one button look). */
 .adminLink.active {
-  color: var(--ink);
-  background: var(--gold);
+  color: var(--gold-light);
+  box-shadow: inset 0 -2px 0 var(--gold);
+  border-radius: 0;
 }
 .adminActions {
   display: flex;
@@ -1031,13 +1067,18 @@ async function logout() {
   gap: 6px;
   cursor: pointer;
   text-decoration: none;
-  background: #26221c;
+  background: transparent;
   color: var(--admin-text);
-  padding: 9px 12px;
+  min-height: 44px;
+  padding: 0 12px;
   border-radius: 12px;
   font-weight: 600;
   font-size: 13px;
-  border: 1px solid #3a342b;
+  border: 0;
+}
+.adminLang:hover,
+.adminLogout:hover {
+  background: #26221c;
 }
 
 .menuBtn {
@@ -1234,13 +1275,14 @@ async function logout() {
   position: absolute;
   top: 3px;
   inset-inline-end: 1px;
-  min-width: 14px;
-  height: 18px;
+  min-width: 20px;
+  height: 20px;
   padding: 0 4px;
   border-radius: 10px;
   background: var(--gold);
   color: var(--ink);
   font-size: 11px;
+  line-height: 1;
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -1555,16 +1597,18 @@ async function logout() {
 .iconLink:hover {
   background: #1f1c17;
 }
+/* The cart in the header reads like the other header links (icon, word, count), so the page's own buttons
+   stay the site's one button pair. */
 .darkBtn {
-  background: var(--gold);
-  color: var(--ink);
+  background: transparent;
+  color: #f1ead9;
 }
 .darkBtn:hover {
-  background: var(--gold-light);
+  background: #1f1c17;
 }
 .badge {
-  background: var(--ink);
-  color: var(--gold-light);
+  background: var(--gold);
+  color: var(--ink);
 }
 .countBadge {
   border-color: #0f0e0c;
@@ -1634,6 +1678,10 @@ async function logout() {
 /* The smallest phones: Sign in shows as its icon, so the logo, name, Sign in and menu stay on one row. */
 @media (max-width: 360px) {
   .loginText {
+    display: none;
+  }
+  /* signed in, the header carries notifications, cart and menu: the logo stands for the name */
+  .signedIn .title {
     display: none;
   }
 }

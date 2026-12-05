@@ -12,9 +12,10 @@
   --brand-blue-2: #85652a; /* active / hover text */
   --brand-teal: #b8914f;
 
-  --text: #6b6459;
+  /* Body text 8:1 and muted lines 5.5:1 on the cream ground (body copy needs 7:1, small grey text 4.5:1). */
+  --text: #4d473e;
   --text-h: #141414;
-  --muted: #8a8273;
+  --muted: #6b6459;
 
   --bg: #faf8f4;
   --surface: #ffffff;
@@ -26,6 +27,14 @@
 
   --shadow-sm: 0 1px 2px rgba(20, 20, 20, 0.05);
   --shadow-md: 0 12px 32px rgba(20, 20, 20, 0.08);
+
+  /* Names the kit's motion layer (public/assets/motion/motion.css) reads: hover tones, the field ring. */
+  --action: var(--ink);
+  --card: #ffffff;
+  --line: var(--border);
+  --line-strong: var(--border-strong);
+  /* The focus ring: ink on the light pages, light gold on the dark header, footer, bars and admin top bar. */
+  --focus: var(--ink);
 
   --radius-sm: 10px;
   --radius-md: 14px;
@@ -78,8 +87,23 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--focus) !important;
   outline-offset: 2px;
+}
+/* Dark areas: the ring in light gold so it shows (about 9:1 on near-black). */
+.topbar,
+.adminTopbar,
+.footer,
+.bottomBar,
+.siteNav,
+.adminNav {
+  --focus: var(--gold-light);
+}
+/* A field inside a .field label draws its own ring (motion.css: a 2px line in --action and a soft halo). */
+.field :is(input, select, textarea):focus-visible {
+  outline: none !important;
+  border-color: var(--action);
+  box-shadow: 0 0 0 1px var(--action), 0 0 0 4px color-mix(in oklab, var(--action) 20%, transparent);
 }
 
 a {
@@ -88,6 +112,11 @@ a {
 
 * {
   box-sizing: border-box;
+}
+
+/* A link reached with Tab, or a heading jumped to, stops below the pinned header (App.vue sets --hdr). */
+html {
+  scroll-padding-top: calc(var(--hdr, 0px) + 16px);
 }
 
 img {

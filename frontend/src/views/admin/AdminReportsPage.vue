@@ -52,7 +52,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card m-nolift">
         <div class="cardHead">
           <h2 class="cardTitle">{{ tp('Daily revenue') }}</h2>
           <span class="hint">{{ tp('Last {n} days').replace('{n}', days) }}</span>
@@ -67,7 +67,7 @@
       </div>
 
       <div class="twoCol">
-        <div class="card">
+        <div class="card m-nolift">
           <div class="cardHead">
             <h2 class="cardTitle">{{ tp('Daily Sales Summary') }}</h2>
           </div>
@@ -94,7 +94,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card m-nolift">
           <div class="cardHead">
             <h2 class="cardTitle">{{ tp('Order Status Breakdown') }}</h2>
           </div>
@@ -390,18 +390,24 @@ onMounted(load)
   gap: 6px;
   flex-wrap: wrap;
 }
+/* Filters wear the site's secondary button (white, a hairline, radius 12); the chosen one the primary (ink). */
 .chip {
-  border: 0;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--sand-2);
-  color: var(--ink);
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
   font-size: 13px;
   font-weight: 500;
+  color: var(--ink);
   cursor: pointer;
+}
+.chip:hover {
+  background: var(--sand-2);
 }
 .chip.active {
   background: var(--ink);
+  border-color: transparent;
   color: #fff;
 }
 .btnPrimary,

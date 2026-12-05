@@ -24,7 +24,7 @@
         </button>
       </div>
 
-      <div class="card topCard">
+      <div class="card m-nolift topCard">
         <div class="profileRow">
           <div class="avatarWrap">
             <img v-if="avatarUrl" :src="avatarUrl" class="avatarImg" :alt="tp('Profile photo')" />
@@ -73,7 +73,7 @@
         </div>
       </div>
 
-      <div class="card stats">
+      <div class="card m-nolift stats">
         <div class="stat a">
           <div class="sNum">{{ stats.totalOrders }}</div>
           <div class="sLbl">{{ tp('Total Orders') }}</div>
@@ -93,10 +93,10 @@
       </div>
 
       <div class="grid">
-        <div class="card">
+        <div class="card m-nolift">
           <div class="cardHeader">
             <div>
-              <h3 class="h3">{{ tp('Personal info') }}</h3>
+              <h2 class="h3">{{ tp('Personal info') }}</h2>
               <p class="muted">{{ tp(editingProfile ? 'Update your account information.' : 'Your account information.') }}</p>
             </div>
             <button v-if="!editingProfile" class="btnEdit" type="button" @click="startEditProfile">{{ tp('Edit') }}</button>
@@ -128,8 +128,8 @@
           </div>
         </div>
 
-        <div class="card">
-          <h3 class="h3">{{ tp('Change password') }}</h3>
+        <div class="card m-nolift">
+          <h2 class="h3">{{ tp('Change password') }}</h2>
           <p class="muted">{{ tp('Use a strong password for your demo account.') }}</p>
           <div class="form">
             <label class="field">
@@ -149,8 +149,8 @@
 
       <AddressBook v-if="auth.role === 'Customer'" />
 
-      <div v-if="!isDemoAccount" class="card danger">
-        <h3 class="h3 dangerTitle">{{ tp('Delete account') }}</h3>
+      <div v-if="!isDemoAccount" class="card m-nolift danger">
+        <h2 class="h3 dangerTitle">{{ tp('Delete account') }}</h2>
         <p class="muted">
           {{ tp('Permanently remove your account, profile details, and order history. This action cannot be undone.') }}
         </p>
@@ -675,14 +675,15 @@ onMounted(load)
 }
 .btnEdit {
   flex-shrink: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   cursor: pointer;
   background: #fff;
-  color: var(--brand-blue);
-  padding: 6px 14px;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 13px;
+  color: var(--ink);
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
 }
 .infoList {
   margin-top: 12px;
@@ -728,7 +729,8 @@ onMounted(load)
 .h3 {
   margin: 0;
   color: var(--text-h);
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 600;
 }
 .form {
   margin-top: 12px;
@@ -757,20 +759,22 @@ input {
 .btnPrimary {
   border: 0;
   cursor: pointer;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: white;
-  padding: 12px 14px;
-  border-radius: 14px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
   font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 .btnGhost {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   cursor: pointer;
   background: #fff;
   color: var(--text-h);
-  padding: 12px 14px;
-  border-radius: 14px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
   font-weight: 700;
 }
 .error {
@@ -835,8 +839,9 @@ input {
   cursor: pointer;
   background: #b42318;
   color: #fff;
-  padding: 12px 14px;
-  border-radius: 14px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
   font-weight: 700;
   box-shadow: var(--shadow-sm);
 }

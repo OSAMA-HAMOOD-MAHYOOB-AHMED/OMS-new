@@ -1,6 +1,6 @@
 <template>
   <div class="wrap">
-    <div class="card">
+    <div class="card m-nolift">
       <img class="avatar" :src="siteLogoUrl" :alt="tp('Al-Wakeel Al-Shamel')" />
       <h2 class="h2">{{ tp('Create Account') }}</h2>
       <p class="sub">{{ tp('Sign up with a valid email — we\'ll send a verification link before you can sign in.') }}</p>
@@ -93,7 +93,7 @@
 
       <p class="muted center">
         {{ tp('Already have an account?') }}
-        <RouterLink class="link" to="/login">{{ tp('Sign In') }}</RouterLink>
+        <RouterLink class="textLink" to="/login">{{ tp('Sign In') }}</RouterLink>
       </p>
 
     </div>
@@ -222,7 +222,7 @@ applyValidation()
 }
 .sub {
   margin: 8px 0 0;
-  color: var(--muted);
+  color: var(--text);
   font-weight: 600;
   line-height: 1.45;
 }
@@ -259,10 +259,14 @@ applyValidation()
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 0 12px;
   background: #fff;
+}
+/* the field itself is the 44px tap target, not only its frame */
+.input input {
+  min-height: 46px;
 }
 .glyph {
   color: var(--muted);
@@ -301,7 +305,7 @@ input {
 .center {
   text-align: center;
 }
-.link {
+.textLink {
   font-weight: 700;
 }
 .error {

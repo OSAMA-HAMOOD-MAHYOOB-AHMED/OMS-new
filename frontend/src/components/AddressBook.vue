@@ -14,8 +14,8 @@
           <a v-if="a.lat" class="map" :href="`https://www.google.com/maps?q=${a.lat},${a.lng}`" target="_blank" rel="noopener">{{ tp('View on map') }}</a>
         </div>
         <div class="actions">
-          <button type="button" class="link" @click="editing = a">{{ tp('Edit') }}</button>
-          <button type="button" class="link danger" @click="remove(a)">{{ tp('Delete') }}</button>
+          <button type="button" class="textLink" @click="editing = a">{{ tp('Edit') }}</button>
+          <button type="button" class="textLink danger" @click="remove(a)">{{ tp('Delete') }}</button>
         </div>
       </li>
     </ul>
@@ -68,7 +68,8 @@ onMounted(() => {
 }
 .title {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -79,7 +80,7 @@ onMounted(() => {
   gap: 6px;
   height: 38px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 0;
   background: var(--ink);
   color: #fff;
@@ -87,7 +88,7 @@ onMounted(() => {
   cursor: pointer;
 }
 .muted {
-  color: var(--muted);
+  color: var(--text);
   font-size: 13px;
   margin: 0;
 }
@@ -119,6 +120,9 @@ onMounted(() => {
   border-radius: 999px;
 }
 .map {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--gold-text);
   font-size: 13px;
   font-weight: 600;
@@ -129,14 +133,16 @@ onMounted(() => {
   gap: 6px;
   align-items: flex-end;
 }
-.link {
+.textLink {
+  min-height: 44px;
+  padding: 0 8px;
   border: 0;
   background: none;
   color: var(--gold-text);
   font-weight: 600;
   cursor: pointer;
 }
-.link.danger {
+.textLink.danger {
   color: var(--danger);
 }
 </style>

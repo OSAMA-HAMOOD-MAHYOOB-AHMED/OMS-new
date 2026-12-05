@@ -1,6 +1,6 @@
 <template>
   <div class="wrap">
-    <div class="card">
+    <div class="card m-nolift">
       <div v-if="loading" class="icon">⏳</div>
       <div v-else-if="success" class="icon ok"><AppIcon name="check" :size="28" /></div>
       <div v-else class="icon err"><AppIcon name="close" :size="28" /></div>
@@ -110,7 +110,7 @@ onMounted(async () => {
 }
 .sub {
   margin: 10px 0 20px;
-  color: var(--muted);
+  color: var(--text);
   font-weight: 600;
   line-height: 1.5;
 }

@@ -1,5 +1,5 @@
 <template>
-  <section class="card">
+  <section class="card m-nolift">
     <h2>{{ tp('Inventory') }}</h2>
     <p class="muted">{{ tp('Warehouse controls: receive stock and log check-ups.') }}</p>
 
@@ -7,27 +7,40 @@
       <div class="box">
         <h3>{{ tp('Receive Stock') }}</h3>
         <div class="row">
-          <select v-model="receiveProductID">
-            <option v-for="x in rows" :key="x.productID" :value="x.productID">
-              {{ x.productName }} ({{ x.productID }})
-            </option>
-          </select>
-          <input v-model.number="receiveQty" type="number" min="1" />
+          <label class="lbl grow">
+            <span>{{ tp('Product') }}</span>
+            <select v-model="receiveProductID">
+              <option v-for="x in rows" :key="x.productID" :value="x.productID">
+                {{ x.productName }} ({{ x.productID }})
+              </option>
+            </select>
+          </label>
+          <label class="lbl">
+            <span>{{ tp('Quantity') }}</span>
+            <input v-model.number="receiveQty" type="number" min="1" />
+          </label>
         </div>
-        <input v-model.trim="receiveNote" :placeholder="tp('Note (optional)')" />
+        <label class="lbl">
+          <span>{{ tp('Note (optional)') }}</span>
+          <input v-model.trim="receiveNote" />
+        </label>
         <button class="btn" :disabled="loading" @click="receive">{{ tp('Receive') }}</button>
       </div>
 
       <div class="box">
         <h3>{{ tp('Log Check-up') }}</h3>
-        <div class="row">
+        <label class="lbl">
+          <span>{{ tp('Product') }}</span>
           <select v-model="checkupInventoryID">
             <option v-for="x in rows" :key="x.inventoryID" :value="x.inventoryID">
               {{ x.productName }} — {{ x.location }} ({{ x.inventoryID }})
             </option>
           </select>
-        </div>
-        <input v-model.trim="checkupNote" :placeholder="tp('Note (optional)')" />
+        </label>
+        <label class="lbl">
+          <span>{{ tp('Note (optional)') }}</span>
+          <input v-model.trim="checkupNote" />
+        </label>
         <button class="btn" :disabled="loading" @click="checkup">{{ tp('Log check-up') }}</button>
       </div>
     </div>
@@ -164,6 +177,20 @@ onMounted(async () => {
   gap: 10px;
   margin: 8px 0;
 }
+.lbl {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.row .lbl {
+  margin: 0;
+}
+.lbl.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 select,
 input {
   width: 100%;
@@ -176,11 +203,12 @@ input {
 .btn {
   border: 0;
   cursor: pointer;
-  background: #007aff;
-  color: white;
-  padding: 10px 14px;
+  background: var(--ink);
+  color: #fff;
+  min-height: 44px;
+  padding: 0 16px;
   border-radius: 12px;
-  font-weight: 700;
+  font-weight: 600;
   margin-top: 10px;
 }
 .tableWrap {

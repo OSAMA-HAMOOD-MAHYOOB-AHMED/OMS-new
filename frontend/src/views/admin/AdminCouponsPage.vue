@@ -7,7 +7,7 @@
       </div>
     </div>
 
-    <form class="card form" novalidate @submit.prevent="save">
+    <form class="card m-nolift form" novalidate @submit.prevent="save">
       <h2 class="h2">{{ editing ? tp('Edit code') : tp('New code') }}</h2>
       <div class="grid">
         <label class="field">
@@ -43,7 +43,7 @@
       </div>
     </form>
 
-    <div class="card">
+    <div class="card m-nolift">
       <div v-if="loading" class="muted">{{ tp('Loading...') }}</div>
       <p v-else-if="!coupons.length" class="muted">{{ tp('No discount codes yet.') }}</p>
       <div v-else class="tableWrap">
@@ -258,7 +258,7 @@ onMounted(load)
   color: #fff;
 }
 .btnGhost {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: #fff;
 }
 .msg {

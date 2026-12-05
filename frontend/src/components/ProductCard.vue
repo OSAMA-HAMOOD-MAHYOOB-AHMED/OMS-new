@@ -238,11 +238,9 @@ function add() {
   line-height: 1.45;
   color: var(--ink);
   text-decoration: none;
+  /* the whole name shows (two or three lines), so nothing hides under the stock line */
   min-height: 46px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: block;
 }
 .name:hover {
   color: var(--gold-text);
@@ -275,7 +273,7 @@ function add() {
   color: var(--ink);
 }
 .add {
-  height: 42px;
+  height: 48px;
   padding: 0 14px;
   border: 0;
   border-radius: 12px;
@@ -337,7 +335,7 @@ function add() {
   font-weight: 600;
 }
 .add {
-  background: #0f0e0c;
+  background: var(--ink);
   color: var(--gold-light);
 }
 .add:hover:not(:disabled) {

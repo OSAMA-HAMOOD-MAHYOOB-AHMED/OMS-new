@@ -9,10 +9,10 @@
     </div>
 
     <div class="toolbar">
-      <div class="search">
-        <span class="searchIcon" aria-hidden="true">⌕</span>
+      <label class="search">
+        <span class="searchIcon">{{ tp('Search') }}</span>
         <input v-model.trim="q" class="searchInput" type="search" :placeholder="tp('Search by order ID or customer...')" />
-      </div>
+      </label>
     </div>
 
     <div v-if="loading" class="muted">{{ tp('Loading...') }}</div>
@@ -27,7 +27,7 @@
             <th>{{ tp('Date') }}</th>
             <th>{{ tp('Total') }}</th>
             <th>{{ tp('Payment') }}</th>
-            <th>{{ tp('Status') }}</th>
+            <th id="ordStatusHead">{{ tp('Status') }}</th>
             <th>{{ tp('Shipping') }}</th>
           </tr>
         </thead>
@@ -45,6 +45,7 @@
               <select
                 :value="o.orderStatus"
                 class="statusSelect"
+                aria-labelledby="ordStatusHead"
                 :class="statusClass(o.orderStatus)"
                 :disabled="updatingStatus[o.orderID]"
                 @change="(e) => updateStatus(o, e.target.value)"
@@ -197,7 +198,9 @@ onMounted(load)
 }
 .searchIcon {
   color: var(--muted);
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .searchInput {
   border: 0;
@@ -290,7 +293,7 @@ tbody td {
 .reason { margin-top: 6px; max-width: 220px; font-size: 12px; color: var(--text); line-height: 1.5; }
 
 .btnGhost {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: #fff;
   padding: 10px 12px;
   border-radius: 12px;

@@ -413,7 +413,7 @@ onMounted(load)
   padding: 10px 12px;
   border-radius: 12px;
   background: #fff7ed;
-  color: #9a3412;
+  color: #7c2d12;
   font-size: 14px;
 }
 .returnNote :deep(svg) {
@@ -422,11 +422,11 @@ onMounted(load)
   margin-inline-end: 4px;
 }
 .btnDangerGhost {
-  border: 1px solid rgba(185, 28, 28, 0.3);
+  border: 1px solid var(--border-strong);
   background: #fff;
   color: #b91c1c;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   cursor: pointer;
 }
 .btnDanger {
@@ -625,10 +625,10 @@ onMounted(load)
   color: var(--text-h);
 }
 .btnGhost {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: #fff;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 700;
   cursor: pointer;
   color: var(--text-h);
@@ -759,16 +759,17 @@ onMounted(load)
 .btnPrimary {
   border: 0;
   cursor: pointer;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: white;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 .small {
-  padding: 9px 10px;
-  border-radius: 14px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
 }
 
 .error {

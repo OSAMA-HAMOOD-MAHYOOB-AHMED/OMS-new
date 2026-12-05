@@ -12,7 +12,7 @@
     </div>
 
     <div id="admin-product-panel" class="panel">
-      <h3 class="h3">{{ isEditing ? `Edit product · ${form.productID}` : 'Add a product' }}</h3>
+      <h2 class="h3">{{ isEditing ? `${tp('Edit product')} · ${form.productID}` : tp('Add a product') }}</h2>
       <div class="editor">
         <div class="photoCol">
           <div
@@ -144,19 +144,24 @@
 
     <section id="admin-categories" class="panel">
       <div class="catHead">
-        <h3 class="h3">{{ tp('Categories') }}</h3>
+        <h2 class="h3">{{ tp('Categories') }}</h2>
         <span class="hint">{{ tp('Shoppers see a category in the menu once it has products.') }}</span>
+      </div>
+      <!-- Column names over the list: each row's Arabic field is named by them and by its category. -->
+      <div class="catCols">
+        <span>{{ tp('Category') }}</span>
+        <span id="catArCol">{{ tp('Arabic name') }}</span>
       </div>
 
       <ul class="catList">
-        <li v-for="c in categories" :key="c.name" class="catRow">
+        <li v-for="(c, i) in categories" :key="c.name" class="catRow">
           <div class="catNames">
-            <span class="catName">{{ c.name }}</span>
+            <span :id="`catName${i}`" class="catName">{{ c.name }}</span>
             <input
               class="catAr"
               :value="c.nameAr || ''"
               :placeholder="tp('Arabic name')"
-              :aria-label="`${tp('Arabic name')}: ${c.name}`"
+              :aria-labelledby="`catArCol catName${i}`"
               dir="rtl"
               @change="renameAr(c, $event.target.value)"
             />
@@ -178,8 +183,14 @@
       </ul>
 
       <form class="catAdd" @submit.prevent="addCategory">
-        <input v-model.trim="newCat.name" :placeholder="tp('New category (English)')" :aria-label="tp('New category (English)')" />
-        <input v-model.trim="newCat.nameAr" :placeholder="tp('Arabic name')" :aria-label="tp('Arabic name')" dir="rtl" />
+        <label class="field catField">
+          <span>{{ tp('New category (English)') }}</span>
+          <input v-model.trim="newCat.name" />
+        </label>
+        <label class="field catField">
+          <span>{{ tp('Arabic name') }}</span>
+          <input v-model.trim="newCat.nameAr" dir="rtl" />
+        </label>
         <button class="btnPrimary" type="submit" :disabled="catBusy || newCat.name.length < 2">{{ tp('Add category') }}</button>
       </form>
       <p v-if="catOk" class="success">{{ tp(catOk) }}</p>
@@ -187,10 +198,10 @@
     </section>
 
     <div class="toolbar">
-      <div class="search">
-        <span class="searchIcon" aria-hidden="true">⌕</span>
+      <label class="search">
+        <span class="searchIcon">{{ tp('Search') }}</span>
         <input v-model.trim="q" class="searchInput" type="search" :placeholder="tp('Search products...')" />
-      </div>
+      </label>
     </div>
 
     <div class="tableWrap">
@@ -661,6 +672,23 @@ onBeforeUnmount(clearPick)
   align-items: center;
   gap: 10px;
 }
+.catCols {
+  display: flex;
+  gap: 10px;
+  padding: 0 13px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.catCols > span:first-child {
+  min-width: 120px;
+}
+.catField {
+  flex: 1 1 200px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
 .catName {
   font-weight: 600;
   color: var(--text-h);
@@ -688,9 +716,11 @@ onBeforeUnmount(clearPick)
   flex-wrap: wrap;
   gap: 10px;
 }
+.catAdd {
+  align-items: flex-end;
+}
 .catAdd input {
-  flex: 1 1 200px;
-  width: auto;
+  width: 100%;
 }
 .dangerBtn {
   border: 0;
@@ -855,7 +885,9 @@ textarea {
 }
 .searchIcon {
   color: var(--muted);
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .searchInput {
   border: 0;
@@ -973,18 +1005,18 @@ tbody td {
 .btnPrimary {
   border: 0;
   cursor: pointer;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: white;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 .btnGhost {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: #fff;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 700;
   cursor: pointer;
   color: var(--text-h);

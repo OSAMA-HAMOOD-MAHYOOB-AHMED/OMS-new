@@ -506,21 +506,24 @@ onMounted(load)
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Filters wear the site's secondary button (white, a hairline, radius 12); the chosen one the primary (ink). */
 .chip {
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 0;
-  background: var(--sand-2);
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
   font-size: 14px;
   font-weight: 500;
   color: var(--ink);
   cursor: pointer;
 }
 .chip:hover {
-  background: var(--sand);
+  background: var(--sand-2);
 }
 .chip.active {
   background: var(--ink);
+  border-color: transparent;
   color: #fff;
 }
 

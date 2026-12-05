@@ -524,7 +524,7 @@ onMounted(load)
 .price {
   font-family: var(--font-head);
   font-weight: 600;
-  font-size: 38px;
+  font-size: 26px;
   color: var(--ink);
 }
 .priceNote {
@@ -563,7 +563,7 @@ onMounted(load)
   display: flex;
   align-items: center;
   border: 1px solid var(--border-strong);
-  border-radius: 14px;
+  border-radius: 12px;
   background: #fff;
   height: 54px;
 }
@@ -589,9 +589,9 @@ onMounted(load)
 }
 .darkBtn,
 .goldBtn {
-  height: 54px;
+  height: 48px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   font-size: 16px;
   font-weight: 600;
   display: inline-flex;
@@ -608,12 +608,14 @@ onMounted(load)
 .darkBtn:hover:not(:disabled) {
   background: #2a2620;
 }
+/* Buy now is the second action: the site's secondary button (white, a hairline). */
 .goldBtn {
-  background: var(--gold);
+  background: #fff;
+  border: 1px solid var(--border-strong);
   color: var(--ink);
 }
 .goldBtn:hover:not(:disabled) {
-  background: var(--gold-light);
+  background: var(--sand-2);
 }
 .darkBtn:disabled,
 .goldBtn:disabled {
@@ -667,8 +669,8 @@ onMounted(load)
 }
 .h2 {
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 26px;
+  font-weight: 600;
 }
 .specs {
   flex: 1 1 300px;
@@ -698,9 +700,9 @@ onMounted(load)
 }
 
 .alertBtn {
-  height: 50px;
+  height: 48px;
   border-radius: 12px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--border-strong);
   background: #fff;
   color: var(--ink);
   font-weight: 600;

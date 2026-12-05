@@ -1,5 +1,5 @@
 <template>
-  <section class="card">
+  <section class="card m-nolift">
     <h2>{{ tp('Warehouse Dashboard') }}</h2>
     <p class="muted">{{ tp('Low stock alerts + recent inventory activity.') }}</p>
 

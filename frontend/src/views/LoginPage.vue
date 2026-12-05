@@ -1,6 +1,6 @@
 <template>
   <div class="wrap">
-    <div class="card">
+    <div class="card m-nolift">
       <img class="avatar" :src="siteLogoUrl" :alt="tp('Al-Wakeel Al-Shamel')" />
       <h2 class="h2">{{ tp('Sign In') }}</h2>
       <p class="sub">{{ tp('With your email or phone number') }}</p>
@@ -82,14 +82,14 @@
       <p v-if="auth.error" class="error">{{ tp(auth.error) }}</p>
       <p v-if="unverifiedEmail" class="notice">
         {{ tp('Your account is not verified yet.') }}
-        <RouterLink class="link" :to="{ name: 'verifyEmailPending', query: { email: unverifiedEmail } }">
+        <RouterLink class="textLink" :to="{ name: 'verifyEmailPending', query: { email: unverifiedEmail } }">
           {{ tp('Resend verification email') }}
         </RouterLink>
       </p>
 
       <p class="muted center">
         {{ tp('Don\'t have an account?') }}
-        <RouterLink class="link" to="/register">{{ tp('Sign Up') }}</RouterLink>
+        <RouterLink class="textLink" to="/register">{{ tp('Sign Up') }}</RouterLink>
       </p>
 
     </div>
@@ -276,10 +276,14 @@ async function submit() {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 0 12px;
   background: #fff;
+}
+/* the field itself is the 44px tap target, not only its frame */
+.input input {
+  min-height: 46px;
 }
 .glyph {
   color: var(--muted);
@@ -314,7 +318,7 @@ input {
 .center {
   text-align: center;
 }
-.link {
+.textLink {
   font-weight: 700;
 }
 .error {

@@ -268,7 +268,7 @@ onUnmounted(() => {
 }
 .btnPrimary,
 .btnGhost {
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 10px 12px;
   font-weight: 700;
   cursor: pointer;
@@ -276,7 +276,7 @@ onUnmounted(() => {
 }
 .btnPrimary {
   border: 0;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: #fff;
 }
 .btnPrimary:disabled {
@@ -284,7 +284,7 @@ onUnmounted(() => {
   cursor: not-allowed;
 }
 .btnGhost {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: #fff;
   color: var(--text-h);
 }

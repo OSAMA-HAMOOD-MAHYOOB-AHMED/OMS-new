@@ -789,10 +789,10 @@ applyValidation()
 .btnPrimary {
   border: 0;
   cursor: pointer;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: #fff;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
@@ -804,11 +804,11 @@ applyValidation()
   display: inline-flex;
   justify-content: center;
   text-decoration: none;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: #fff;
   color: var(--text-h);
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 700;
 }
 .full {

@@ -6,33 +6,33 @@
     </header>
 
     <div class="grid">
-      <a v-if="whatsappLink" class="card link" :href="whatsappLink" target="_blank" rel="noopener">
+      <a v-if="whatsappLink" class="card cardLink" :href="whatsappLink" target="_blank" rel="noopener">
         <span class="icon wa"><AppIcon name="whatsapp" :size="26" /></span>
         <span class="title">WhatsApp</span>
         <span class="value" dir="ltr">+{{ settings.whatsapp }}</span>
       </a>
-      <a v-if="settings.phone" class="card link" :href="`tel:${settings.phone.replace(/\s+/g, '')}`">
+      <a v-if="settings.phone" class="card cardLink" :href="`tel:${settings.phone.replace(/\s+/g, '')}`">
         <span class="icon"><AppIcon name="phone" :size="24" /></span>
         <span class="title">{{ tp('Phone') }}</span>
         <span class="value" dir="ltr">{{ settings.phone }}</span>
       </a>
-      <a v-if="settings.email" class="card link" :href="`mailto:${settings.email}`">
+      <a v-if="settings.email" class="card cardLink" :href="`mailto:${settings.email}`">
         <span class="icon"><AppIcon name="mail" :size="24" /></span>
         <span class="title">{{ tp('Email') }}</span>
         <span class="value" dir="ltr">{{ settings.email }}</span>
       </a>
-      <div v-if="address" class="card">
+      <div v-if="address" class="card m-nolift">
         <span class="icon"><AppIcon name="pin" :size="24" /></span>
         <span class="title">{{ tp('Our store') }}</span>
         <span class="value">{{ address }}</span>
         <a v-if="settings.mapUrl" class="mapLink" :href="settings.mapUrl" target="_blank" rel="noopener">{{ tp('Open in Google Maps') }}</a>
       </div>
-      <div v-if="hours" class="card">
+      <div v-if="hours" class="card m-nolift">
         <span class="icon"><AppIcon name="clock" :size="24" /></span>
         <span class="title">{{ tp('Opening hours') }}</span>
         <span class="value">{{ hours }}</span>
       </div>
-      <div class="card">
+      <div class="card m-nolift">
         <span class="icon"><AppIcon name="chat" :size="24" /></span>
         <span class="title">{{ tp('Store Assistant') }}</span>
         <span class="value">{{ tp('Ask our assistant any time with the chat button at the bottom of the page.') }}</span>
@@ -90,7 +90,7 @@ onMounted(() => loadSettings(true))
   color: var(--ink);
   text-decoration: none;
 }
-.card.link:hover {
+.card.cardLink:hover {
   border-color: var(--gold);
   box-shadow: var(--shadow-sm);
 }

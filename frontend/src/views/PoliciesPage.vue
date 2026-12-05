@@ -6,7 +6,7 @@
       </RouterLink>
     </nav>
 
-    <article class="card">
+    <article class="card m-nolift">
       <h1 class="h1">{{ titleFor(kind) }}</h1>
       <div v-if="custom" class="custom" dir="auto">{{ custom }}</div>
       <template v-else>
@@ -108,23 +108,29 @@ const standard = computed(() => {
   width: 100%;
   margin: 0 auto;
 }
+/* The three policies as tabs: words on a line, the open one underlined in gold. */
 .tabs {
   display: flex;
-  gap: 8px;
+  gap: 4px 24px;
   flex-wrap: wrap;
 }
 .tab {
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: var(--sand-2);
-  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
   text-decoration: none;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab:hover {
+  color: var(--ink);
 }
 .tab.on {
-  background: var(--ink);
-  color: #fff;
+  color: var(--ink);
+  border-bottom-color: var(--gold);
 }
 .card {
   background: #fff;

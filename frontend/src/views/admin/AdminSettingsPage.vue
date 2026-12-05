@@ -5,7 +5,7 @@
       <p class="sub">{{ tp('These details appear on the website. Leave a field empty to hide it.') }}</p>
     </div>
 
-    <form class="card" novalidate @submit.prevent="save">
+    <form class="card m-nolift" novalidate @submit.prevent="save">
       <h2 class="h2">{{ tp('Promo strip') }}</h2>
       <div class="grid">
         <label class="field">

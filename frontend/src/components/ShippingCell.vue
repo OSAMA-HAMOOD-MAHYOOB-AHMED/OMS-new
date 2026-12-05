@@ -11,7 +11,7 @@
     <div v-if="order.shipMethod !== 'pickup'" class="track">
       <template v-if="!editing">
         <span v-if="order.trackingNumber" class="mono">{{ order.carrier }} {{ order.trackingNumber }}</span>
-        <button type="button" class="link" @click="editing = true">
+        <button type="button" class="textLink" @click="editing = true">
           {{ order.trackingNumber ? tp('Edit') : tp('Add tracking number') }}
         </button>
       </template>
@@ -21,7 +21,7 @@
         </select>
         <input v-model.trim="number" dir="ltr" maxlength="80" :placeholder="tp('Tracking number')" />
         <button type="submit" class="save" :disabled="saving">{{ tp('Save') }}</button>
-        <button type="button" class="link" @click="editing = false">{{ tp('Cancel') }}</button>
+        <button type="button" class="textLink" @click="editing = false">{{ tp('Cancel') }}</button>
       </form>
       <span v-if="error" class="err">{{ tp(error) }}</span>
     </div>
@@ -95,7 +95,7 @@ async function save() {
 .mono {
   font-family: ui-monospace, Consolas, monospace;
 }
-.link {
+.textLink {
   border: 0;
   background: none;
   padding: 0;

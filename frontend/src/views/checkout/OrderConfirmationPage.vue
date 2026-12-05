@@ -2,7 +2,7 @@
   <section class="page">
     <CheckoutSteps current="confirm" />
 
-    <div class="card">
+    <div class="card m-nolift">
       <div class="successIcon" aria-hidden="true"><AppIcon name="check" :size="30" :stroke="2.6" /></div>
       <h1 class="h1">{{ tp('Order placed successfully') }}</h1>
       <p class="sub">

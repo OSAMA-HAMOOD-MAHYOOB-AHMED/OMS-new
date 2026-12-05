@@ -2,7 +2,7 @@
   <section class="page">
     <CheckoutSteps :current="phase === 'verified' ? 'confirm' : 'verify'" />
 
-    <div class="card">
+    <div class="card m-nolift">
       <div class="iconWrap" aria-hidden="true">
         <div v-if="phase === 'verifying'" class="spinner" />
         <div v-else-if="phase === 'verified'" class="successIcon"><AppIcon name="check" :size="28" /></div>
@@ -319,7 +319,7 @@ onMounted(() => {
 }
 .btnPrimary,
 .btnGhost {
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 11px 14px;
   font-weight: 700;
   cursor: pointer;
@@ -327,11 +327,11 @@ onMounted(() => {
 }
 .btnPrimary {
   border: 0;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: #fff;
 }
 .btnGhost {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: #fff;
   color: var(--text-h);
 }

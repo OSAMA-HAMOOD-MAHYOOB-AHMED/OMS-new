@@ -11,9 +11,9 @@
     <div class="toolbar">
       <div class="search">
         <span class="searchIcon" aria-hidden="true">⌕</span>
-        <input v-model.trim="q" class="searchInput" type="search" :placeholder="tp('Search customers...')" />
+        <input v-model.trim="q" class="searchInput" type="search" aria-labelledby="custSearchBtn" :placeholder="tp('Search customers...')" />
       </div>
-      <button class="btnPrimary" type="button" :disabled="loading" @click="load">{{ tp('Search') }}</button>
+      <button id="custSearchBtn" class="btnPrimary" type="button" :disabled="loading" @click="load">{{ tp('Search') }}</button>
     </div>
 
     <div v-if="loading" class="muted">{{ tp('Loading...') }}</div>
@@ -227,18 +227,18 @@ tbody td {
 .btnPrimary {
   border: 0;
   cursor: pointer;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: white;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 .btnGhost {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: #fff;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 700;
   cursor: pointer;
   color: var(--text-h);

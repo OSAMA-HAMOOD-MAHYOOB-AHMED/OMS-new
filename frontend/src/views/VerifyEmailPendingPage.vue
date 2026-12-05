@@ -1,6 +1,6 @@
 <template>
   <div class="wrap">
-    <div class="card">
+    <div class="card m-nolift">
       <div class="icon" aria-hidden="true"><AppIcon name="mail" :size="28" /></div>
       <h2 class="h2">{{ tp('Check your email') }}</h2>
       <p class="sub">
@@ -208,7 +208,7 @@ onUnmounted(() => {
   cursor: not-allowed;
 }
 .btnGhost {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: #fff;
   color: var(--text-h);
 }

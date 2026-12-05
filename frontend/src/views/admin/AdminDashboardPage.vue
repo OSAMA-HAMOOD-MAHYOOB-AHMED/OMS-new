@@ -38,7 +38,7 @@
       </div>
 
       <div class="cols">
-        <div class="card">
+        <div class="card m-nolift">
           <div class="cardTitle">{{ tp('Recent Orders') }}</div>
           <div class="rows">
             <div v-for="o in recent" :key="o.orderID" class="row">
@@ -54,7 +54,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card m-nolift">
           <div class="cardTitle">{{ tp('Low Stock Alert') }}</div>
           <div class="rows">
             <div v-for="p in lowStock" :key="p.productID" class="row">
@@ -319,10 +319,10 @@ onMounted(load)
   flex-wrap: wrap;
 }
 .btnGhost {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: #fff;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   font-weight: 700;
   cursor: pointer;
   color: var(--text-h);

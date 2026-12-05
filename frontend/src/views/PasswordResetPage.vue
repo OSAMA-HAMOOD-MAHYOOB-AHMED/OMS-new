@@ -1,7 +1,7 @@
 <template>
   <!-- Two steps on one page: ask for the email, then (from the email link) choose a new password. -->
   <div class="wrap">
-    <div class="card">
+    <div class="card m-nolift">
       <img class="avatar" :src="siteLogoUrl" :alt="tp('Al-Wakeel Al-Shamel')" />
 
       <template v-if="!token">

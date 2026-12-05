@@ -4,7 +4,7 @@
     <div class="stage">
       <div ref="track" class="track" dir="ltr" @scroll.passive="onScroll">
         <div v-for="(src, i) in images" :key="src + i" class="slide" :aria-label="`${i + 1} / ${images.length}`" role="group">
-          <img :src="src" :alt="i === 0 ? alt : `${alt} (${i + 1})`" :loading="i === 0 ? 'eager' : 'lazy'" draggable="false" />
+          <img :src="src" :alt="i === 0 ? alt : `${alt} (${i + 1})`" :loading="i < 4 ? 'eager' : 'lazy'" draggable="false" />
         </div>
       </div>
       <slot />
@@ -155,7 +155,7 @@ watch(
   position: absolute;
   bottom: 14px;
   right: 16px;
-  background: rgba(20, 20, 20, 0.7);
+  background: var(--ink);
   color: #fff;
   font-size: 12px;
   font-weight: 600;

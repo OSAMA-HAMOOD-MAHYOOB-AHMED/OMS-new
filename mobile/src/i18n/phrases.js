@@ -222,6 +222,7 @@ export const arPhrases = {
   'Manage your product inventory': 'إدارة منتجات المتجر',
   '+ Add Product': '+ إضافة منتج',
   'Add a product': 'إضافة منتج',
+  'Edit product': 'تعديل المنتج',
   'Drop a photo here': 'اسحب الصورة هنا',
   'Upload photo': 'رفع صورة',
   Undo: 'تراجع',
