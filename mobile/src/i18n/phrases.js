@@ -161,6 +161,7 @@ export const arPhrases = {
   'Store Assistant': 'مساعد المتجر',
   'Ask about our products...': 'اسأل عن منتجاتنا...',
   'Chat with us': 'تحدّث معنا',
+  Assistant: 'المساعد',
 
   // Staff
   'Sales Dashboard': 'لوحة المبيعات',

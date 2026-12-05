@@ -104,6 +104,9 @@ async function toggle() {
   }
 }
 
+// The phone's bottom bar opens the chat (App.vue), so it needs these.
+defineExpose({ toggle, isOpen, unread })
+
 function scrollBottom() {
   if (messagesEl.value) messagesEl.value.scrollTop = messagesEl.value.scrollHeight
 }
@@ -426,8 +429,12 @@ async function send() {
   .chatRoot.raised {
     bottom: 82px;
   }
+  /* Above the phone's bottom bar the chat opens from the bar itself: no round button over the page's text. */
+  .chatRoot.raised .fab {
+    display: none;
+  }
   .chatRoot.raised .window {
-    height: min(560px, calc(100svh - 170px));
+    height: min(560px, calc(100svh - 110px));
   }
   .window {
     width: calc(100vw - 24px);

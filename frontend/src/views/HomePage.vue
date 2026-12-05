@@ -33,7 +33,7 @@
       <img
         :src="siteHeroUrl"
         :srcset="`${heroSmall} 800w, ${siteHeroUrl} 1600w`"
-        sizes="(max-width: 1279px) 100vw, 1280px"
+        sizes="(max-width: 1279px) 100vw, 1240px"
         :alt="tp('Phones on a blue table')"
         width="1600"
         height="1068"
@@ -61,7 +61,7 @@
       <ol class="mo-ph__list">
         <li v-for="c in chapters" :key="c.key" class="mo-ph__ch">
           <figure class="mo-ph__pic">
-            <img :src="c.photo" :srcset="c.srcset" sizes="(max-width: 1279px) 100vw, 1280px" :alt="c.pic.name" width="1600" height="1200" loading="lazy" />
+            <img :src="c.photo" :srcset="c.srcset" sizes="(max-width: 767px) 170vw, (max-width: 1279px) 100vw, 1240px" :alt="c.pic.name" width="1600" height="1200" loading="lazy" />
           </figure>
           <h3>{{ c.label }}</h3>
           <p>{{ c.line }}</p>
@@ -634,6 +634,12 @@ onUnmounted(() => {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--s-5);
 }
+/* the whole name shows here (four cards, room for it), so nothing is clipped under the stock line */
+.hm-grid :deep(.name) {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
 .hm-grid :deep(.add) {
   height: 48px;
 }
@@ -866,7 +872,7 @@ onUnmounted(() => {
   gap: var(--s-8);
 }
 .hm-logo {
-  grid-column: 11 / span 2;
+  grid-column: 10 / span 3;
   width: 100%;
   height: auto;
   border-radius: var(--r-lg);
@@ -900,7 +906,7 @@ onUnmounted(() => {
 }
 /* the Latin name is longer: about ten times its size */
 [dir='ltr'] .hm-word {
-  font-size: min(150px, calc((100vw - 40px) / 10.4));
+  font-size: min(136px, calc((100vw - 40px) / 10.4));
 }
 
 /* ----- Tablet ----- */
@@ -1013,12 +1019,13 @@ onUnmounted(() => {
 
 <style>
 /* The page around the home's sections: no padding of its own, so each section owns its screen. */
-main.content.wide:has(> .hm-hero) {
+main.content:has(> .hm-hero) {
   padding-top: 0;
   padding-bottom: 0;
 }
-/* The site's header is sticky in the flow (not laid over the page), so the range's pinned box starts under it. */
-main [data-moment='photo-chapters'][data-moment].is-live > .mo-ph {
+/* The site's header is sticky in the flow (not laid over the page), so the range's pinned box starts under it.
+   (html first: the moment's own sheet loads after this one with the same selector.) */
+html main [data-moment='photo-chapters'][data-moment].is-live > .mo-ph {
   top: var(--hdr, 0px);
   height: calc(100vh - var(--hdr, 0px));
   height: calc(100svh - var(--hdr, 0px));

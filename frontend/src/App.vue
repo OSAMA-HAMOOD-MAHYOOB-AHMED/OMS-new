@@ -73,17 +73,14 @@
         <div class="topRow">
           <RouterLink class="brand" :to="{ name: 'home' }">
             <img class="logo" :src="siteLogoUrl" :alt="t('shell.name')" />
-            <span class="brandText">
-              <span class="title">{{ t('shell.name') }}</span>
-              <span class="subtitle">{{ t('shell.tagline') }}</span>
-            </span>
+            <span class="title">{{ t('shell.name') }}</span>
           </RouterLink>
 
           <div v-if="showShopChrome && !authPage" class="searchWrap">
             <form class="search" role="search" @submit.prevent="submitSearch">
-              <label class="srOnly" for="siteSearch">{{ t('shell.searchLabel') }}</label>
               <input
                 id="siteSearch"
+                aria-labelledby="siteSearchBtn"
                 ref="searchInput"
                 v-model.trim="searchText"
                 type="search"
@@ -99,8 +96,9 @@
                 @blur="suggestOpen = false"
                 @keydown="onSearchKey"
               />
-              <button type="submit" class="searchBtn" :aria-label="t('shell.search')">
+              <button id="siteSearchBtn" type="submit" class="searchBtn">
                 <AppIcon name="search" />
+                <span class="searchBtnText">{{ t('shell.search') }}</span>
               </button>
             </form>
 
@@ -167,9 +165,9 @@
 
             <template v-if="!isAuthed && !authPage">
               <RouterLink class="ghostLink hideSm" to="/register">{{ t('shell.signup') }}</RouterLink>
-              <RouterLink class="darkBtn" to="/login">
+              <RouterLink class="ghostLink" to="/login" :aria-label="t('shell.login')">
                 <AppIcon name="user" />
-                {{ t('shell.login') }}
+                <span class="loginText">{{ t('shell.login') }}</span>
               </RouterLink>
             </template>
 
@@ -302,77 +300,80 @@
       </div>
     </template>
 
-    <main class="content" :class="{ wide: isAdminShell || route.name === 'home' }">
+    <main class="content" :class="{ wide: isAdminShell }">
       <RouterView />
     </main>
 
     <footer v-if="!isAdminShell" class="footer">
-      <div class="footerInner">
-        <div class="footerCol">
-          <img class="footerLogo" :src="siteLogoUrl" :alt="t('shell.name')" />
-          <p class="footerAbout">{{ t('shell.footerAbout') }}</p>
+      <div class="wrap">
+        <div class="footerInner">
+          <div class="footerCol">
+            <img class="footerLogo" :src="siteLogoUrl" :alt="t('shell.name')" />
+            <p class="footerAbout">{{ t('shell.footerAbout') }}</p>
+          </div>
+          <nav class="footerCol" :aria-label="t('shell.footerShop')">
+            <span class="footerHead">{{ t('shell.footerShop') }}</span>
+            <RouterLink v-for="c in shopCats" :key="c.name" :to="{ name: 'products', query: { cat: c.name } }">{{ categoryLabel(c.name) }}</RouterLink>
+          </nav>
+          <nav class="footerCol" :aria-label="t('shell.footerAccount')">
+            <span class="footerHead">{{ t('shell.footerAccount') }}</span>
+            <template v-if="isAuthed && role === 'Customer'">
+              <RouterLink to="/customer/orders">{{ t('shell.orders') }}</RouterLink>
+              <RouterLink to="/favourites">{{ tp('My favourites') }}</RouterLink>
+              <RouterLink to="/notifications">{{ tp('Notifications') }}</RouterLink>
+              <RouterLink to="/cart">{{ t('shell.cart') }}</RouterLink>
+              <RouterLink to="/profile">{{ t('shell.profile') }}</RouterLink>
+            </template>
+            <template v-else-if="!isAuthed">
+              <RouterLink to="/login">{{ t('shell.login') }}</RouterLink>
+              <RouterLink to="/register">{{ t('shell.signup') }}</RouterLink>
+            </template>
+            <RouterLink v-else to="/profile">{{ t('shell.profile') }}</RouterLink>
+          </nav>
+          <nav class="footerCol" :aria-label="tp('Help')">
+            <span class="footerHead">{{ tp('Help') }}</span>
+            <RouterLink :to="{ name: 'products', query: { offers: '1' } }">{{ tp('Offers') }}</RouterLink>
+            <RouterLink :to="{ name: 'vouchers' }">{{ tp('Vouchers') }}</RouterLink>
+            <RouterLink :to="{ name: 'contact' }">{{ tp('Contact us') }}</RouterLink>
+            <RouterLink :to="{ name: 'policy', params: { kind: 'returns' } }">{{ tp('Return and exchange policy') }}</RouterLink>
+            <RouterLink :to="{ name: 'policy', params: { kind: 'shipping' } }">{{ tp('Shipping policy') }}</RouterLink>
+            <RouterLink :to="{ name: 'policy', params: { kind: 'terms' } }">{{ tp('Terms and conditions') }}</RouterLink>
+            <RouterLink :to="{ name: 'privacy' }">{{ tp('Privacy policy') }}</RouterLink>
+            <a v-if="whatsappLink" :href="whatsappLink" target="_blank" rel="noopener">WhatsApp</a>
+          </nav>
         </div>
-        <nav class="footerCol" :aria-label="t('shell.footerShop')">
-          <span class="footerHead">{{ t('shell.footerShop') }}</span>
-          <RouterLink v-for="c in shopCats" :key="c.name" :to="{ name: 'products', query: { cat: c.name } }">{{ categoryLabel(c.name) }}</RouterLink>
-        </nav>
-        <nav class="footerCol" :aria-label="t('shell.footerAccount')">
-          <span class="footerHead">{{ t('shell.footerAccount') }}</span>
-          <template v-if="isAuthed && role === 'Customer'">
-            <RouterLink to="/customer/orders">{{ t('shell.orders') }}</RouterLink>
-            <RouterLink to="/favourites">{{ tp('My favourites') }}</RouterLink>
-            <RouterLink to="/notifications">{{ tp('Notifications') }}</RouterLink>
-            <RouterLink to="/cart">{{ t('shell.cart') }}</RouterLink>
-            <RouterLink to="/profile">{{ t('shell.profile') }}</RouterLink>
-          </template>
-          <template v-else-if="!isAuthed">
-            <RouterLink to="/login">{{ t('shell.login') }}</RouterLink>
-            <RouterLink to="/register">{{ t('shell.signup') }}</RouterLink>
-          </template>
-          <RouterLink v-else to="/profile">{{ t('shell.profile') }}</RouterLink>
-        </nav>
-        <nav class="footerCol" :aria-label="tp('Help')">
-          <span class="footerHead">{{ tp('Help') }}</span>
-          <RouterLink :to="{ name: 'products', query: { offers: '1' } }">{{ tp('Offers') }}</RouterLink>
-          <RouterLink :to="{ name: 'vouchers' }">{{ tp('Vouchers') }}</RouterLink>
-          <RouterLink :to="{ name: 'contact' }">{{ tp('Contact us') }}</RouterLink>
-          <RouterLink :to="{ name: 'policy', params: { kind: 'returns' } }">{{ tp('Return and exchange policy') }}</RouterLink>
-          <RouterLink :to="{ name: 'policy', params: { kind: 'shipping' } }">{{ tp('Shipping policy') }}</RouterLink>
-          <RouterLink :to="{ name: 'policy', params: { kind: 'terms' } }">{{ tp('Terms and conditions') }}</RouterLink>
-          <RouterLink :to="{ name: 'privacy' }">{{ tp('Privacy policy') }}</RouterLink>
-          <a v-if="whatsappLink" :href="whatsappLink" target="_blank" rel="noopener">WhatsApp</a>
-        </nav>
-      </div>
-      <!-- Legal details and social accounts (Store settings). -->
-      <div v-if="settings.crNumber || settings.businessCenterUrl || socialLinks.length" class="footerLegal">
-        <span v-if="settings.crNumber">{{ tp('Commercial registration') }}: <bdi dir="ltr">{{ settings.crNumber }}</bdi></span>
-        <a v-if="settings.businessCenterUrl" :href="settings.businessCenterUrl" target="_blank" rel="noopener" class="verified">
-          <AppIcon name="shield" :size="16" />{{ tp('Authenticated by the Saudi Business Center') }}
-        </a>
-        <span v-if="socialLinks.length" class="socials">
-          <a
-            v-for="s in socialLinks"
-            :key="s.name"
-            class="social"
-            :href="s.url"
-            target="_blank"
-            rel="noopener"
-            :aria-label="s.name"
-            :title="s.name"
-          >
-            <AppIcon :name="s.icon" :size="18" />
-            <span class="socialName">{{ s.name }}</span>
+        <!-- Legal details and social accounts (Store settings). -->
+        <div v-if="settings.crNumber || settings.businessCenterUrl || socialLinks.length" class="footerLegal">
+          <span v-if="settings.crNumber">{{ tp('Commercial registration') }}: <bdi dir="ltr">{{ settings.crNumber }}</bdi></span>
+          <a v-if="settings.businessCenterUrl" :href="settings.businessCenterUrl" target="_blank" rel="noopener" class="verified">
+            <AppIcon name="shield" :size="16" />{{ tp('Authenticated by the Saudi Business Center') }}
           </a>
-        </span>
-      </div>
-      <div class="footerBottom">
-        <span>{{ t('shell.rights', { year: new Date().getFullYear() }) }}</span>
-        <span>{{ t('shell.developedBy') }}</span>
+          <span v-if="socialLinks.length" class="socials">
+            <a
+              v-for="s in socialLinks"
+              :key="s.name"
+              class="social"
+              :href="s.url"
+              target="_blank"
+              rel="noopener"
+              :aria-label="s.name"
+              :title="s.name"
+            >
+              <AppIcon :name="s.icon" :size="18" />
+              <span class="socialName">{{ s.name }}</span>
+            </a>
+          </span>
+        </div>
+        <div class="footerBottom">
+          <span>{{ t('shell.rights', { year: new Date().getFullYear() }) }}</span>
+          <span>{{ t('shell.developedBy') }}</span>
+        </div>
       </div>
     </footer>
 
     <ChatBot
       v-if="!isAdminShell && !navOpen && route.name !== 'login' && route.name !== 'register'"
+      ref="chatBot"
       :raised="showBottomBar"
     />
 
@@ -408,6 +409,11 @@
       <RouterLink :to="isAuthed ? '/profile' : '/login'" :class="{ on: route.name === 'profile' || route.name === 'login' }">
         <AppIcon name="user" :size="22" /><span>{{ t('shell.account') }}</span>
       </RouterLink>
+      <!-- On phones the chat opens from the bar, so no round button floats over the page's text. -->
+      <button v-if="chatBot" type="button" :class="{ on: chatBot.isOpen }" :aria-expanded="chatBot.isOpen ? 'true' : 'false'" @click="chatBot.toggle()">
+        <span class="bbIcon"><AppIcon name="chat" :size="22" /><span v-if="chatBot.unread" class="bbBadge">{{ chatBot.unread }}</span></span>
+        <span>{{ tp('Assistant') }}</span>
+      </button>
     </nav>
   </div>
 </template>
@@ -476,6 +482,8 @@ const authPage = computed(() =>
 const showBottomBar = computed(
   () => showShopChrome.value && !isAdminShell.value && !['login', 'register', 'checkoutVerify'].includes(route.name),
 )
+
+const chatBot = ref(null)
 
 const cartCount = computed(() => cart.items.reduce((acc, i) => acc + (Number(i.quantity) || 0), 0))
 
@@ -678,20 +686,11 @@ async function logout() {
   background: #fff;
   border: 1px solid var(--border);
 }
-.brandText {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
 .title {
   font-family: var(--font-head);
   font-weight: 600;
   font-size: 19px;
   color: var(--ink);
-}
-.subtitle {
-  font-size: 12px;
-  color: var(--text);
 }
 
 .search {
@@ -715,14 +714,23 @@ async function logout() {
   color: var(--ink);
   outline: none;
 }
+/* A clear ring the moment the field takes focus (inset, as the box clips its children). */
+.search input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
 .searchBtn {
-  width: 50px;
   height: 46px;
+  padding: 0 16px;
   border: 0;
   background: var(--gold);
   color: var(--ink);
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -830,9 +838,12 @@ async function logout() {
   color: #cfc7b8;
   margin-top: 24px;
 }
-.footerInner {
+/* One container for the footer, on the same margins as the header and the page. */
+.footer .wrap {
   width: min(1240px, calc(100% - 32px));
   margin: 0 auto;
+}
+.footerInner {
   padding: 44px 0 28px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
@@ -869,10 +880,7 @@ async function logout() {
   font-size: 15px;
 }
 .footerLegal {
-  width: min(1240px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 14px 0;
-  border-top: 1px solid #2e2a24;
+  padding: 8px 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -913,37 +921,23 @@ async function logout() {
 .socials {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 20px;
 }
+/* Social accounts: plain links (icon and name), like the rest of the footer. */
 .social {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px 6px 10px;
-  border: 1px solid #3a342b;
-  border-radius: 999px;
-  transition: border-color 0.15s, background 0.15s;
+  gap: 8px;
+  min-height: 44px;
 }
-.social:hover {
-  border-color: #b8955a;
-  background: rgba(212, 178, 122, 0.1);
+.footerLegal a.social:hover {
+  color: var(--gold-light);
 }
-@media (max-width: 768px) {
-  .social {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    justify-content: center;
-  }
-  .socialName {
-    display: none;
-  }
+.footerLegal .verified {
+  min-height: 44px;
 }
 .footerBottom {
-  width: min(1240px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 16px 0 26px;
-  border-top: 1px solid #2e2a24;
+  padding: 16px 0 28px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -1451,13 +1445,18 @@ async function logout() {
     bottom: 0;
     z-index: 900;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     background: #fff;
     border-top: 1px solid var(--border);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     box-shadow: 0 -4px 18px rgba(20, 20, 20, 0.06);
   }
-  .bottomBar a {
+  .bottomBar a,
+  .bottomBar button {
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1468,10 +1467,11 @@ async function logout() {
     color: var(--muted);
     text-decoration: none;
   }
-  .bottomBar a.on {
+  .bottomBar a.on,
+  .bottomBar button.on {
     color: var(--ink);
   }
-  .bottomBar a.on :deep(.appIcon) {
+  .bottomBar .on :deep(.appIcon) {
     color: var(--gold-text);
   }
   .bbIcon {
@@ -1496,6 +1496,20 @@ async function logout() {
   .footer {
     padding-bottom: 72px;
   }
+  .footer .wrap {
+    width: calc(100% - 24px);
+  }
+  .footerCol {
+    gap: 0;
+  }
+  .footerHead {
+    margin-bottom: 4px;
+  }
+  .footerCol a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
   .waFab {
     width: 50px;
     height: 50px;
@@ -1519,9 +1533,6 @@ async function logout() {
 }
 .title {
   color: #fff;
-}
-.subtitle {
-  color: #b9ad94;
 }
 .logo {
   border-color: #2b261e;
@@ -1608,15 +1619,22 @@ async function logout() {
   .title {
     font-size: 16px;
   }
-  .subtitle {
-    display: none;
-  }
   .actions {
     gap: 4px;
   }
   .darkBtn {
     padding: 0 10px;
     gap: 6px;
+  }
+  /* the header sits on the same 12px margin as the page */
+  .topRow {
+    width: calc(100% - 24px);
+  }
+}
+/* The smallest phones: Sign in shows as its icon, so the logo, name, Sign in and menu stay on one row. */
+@media (max-width: 360px) {
+  .loginText {
+    display: none;
   }
 }
 @media (max-width: 768px) {
@@ -1634,13 +1652,15 @@ async function logout() {
     background: #0f0e0c;
     border-top-color: #262219;
   }
-  .bottomBar a {
+  .bottomBar a,
+  .bottomBar button {
     color: #a89d87;
   }
-  .bottomBar a.on {
+  .bottomBar a.on,
+  .bottomBar button.on {
     color: #fff;
   }
-  .bottomBar a.on :deep(.appIcon) {
+  .bottomBar .on :deep(.appIcon) {
     color: var(--gold-light);
   }
 }
