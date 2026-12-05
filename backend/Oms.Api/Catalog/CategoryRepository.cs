@@ -30,6 +30,17 @@ public sealed class CategoryRepository(IDbConnectionFactory db)
             SELECT DISTINCT category FROM product WHERE category IS NOT NULL AND category <> ''
             ON CONFLICT (name) DO NOTHING;
 
+            -- The first SQL seed used plural names (Chargers, Power Banks, Phone Cases) beside the
+            -- catalog's singular ones, so the store listed two of each. Where both exist, the plural's
+            -- products move to the singular and the plural is removed (runs once; nothing to do after).
+            UPDATE product p SET category = d.keep
+            FROM (VALUES ('Chargers', 'Charger'), ('Power Banks', 'Power Bank'), ('Phone Cases', 'Phone Case')) AS d(dup, keep)
+            WHERE p.category = d.dup AND EXISTS (SELECT 1 FROM category k WHERE k.name = d.keep);
+
+            DELETE FROM category c
+            USING (VALUES ('Chargers', 'Charger'), ('Power Banks', 'Power Bank'), ('Phone Cases', 'Phone Case')) AS d(dup, keep)
+            WHERE c.name = d.dup AND EXISTS (SELECT 1 FROM category k WHERE k.name = d.keep);
+
             -- Arabic names for the store's original categories (only where none is set yet).
             UPDATE category SET namear = CASE
                 WHEN lower(name) LIKE '%power%' THEN 'باور بانك'

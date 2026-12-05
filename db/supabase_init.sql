@@ -98,10 +98,10 @@ CREATE TABLE IF NOT EXISTS invoice (
 );
 
 INSERT INTO product (productid, name, category, price, stocklevel, description, imageurl) VALUES
-('P-CHARGER-01', 'Fast Charger 20W', 'Chargers', 9.99, 50, 'USB-C fast charger 20W', '/images/products/charger.jpg'),
+('P-CHARGER-01', 'Fast Charger 20W', 'Charger', 9.99, 50, 'USB-C fast charger 20W', '/images/products/charger.jpg'),
 ('P-EARPH-01', 'Wireless Earphones', 'Earphones', 19.99, 30, 'Bluetooth earphones', '/images/products/earphones.jpg'),
-('P-PBANK-01', 'Power Bank 10000mAh', 'Power Banks', 24.99, 20, 'Compact 10,000mAh power bank', '/images/products/powerbank.jpg'),
-('P-CASE-01', 'Phone Case (Clear)', 'Phone Cases', 7.49, 100, 'Clear protective phone case', '/images/products/case.jpg')
+('P-PBANK-01', 'Power Bank 10000mAh', 'Power Bank', 24.99, 20, 'Compact 10,000mAh power bank', '/images/products/powerbank.jpg'),
+('P-CASE-01', 'Phone Case (Clear)', 'Phone Case', 7.49, 100, 'Clear protective phone case', '/images/products/case.jpg')
 ON CONFLICT (productid) DO NOTHING;
 
 INSERT INTO inventory (inventoryid, productid, location, quantityavailable, quantityreserved, lastcheckupdate) VALUES
