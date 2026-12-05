@@ -16,7 +16,8 @@ import { tp } from '../../i18n'
 
 const METHODS = [
   { key: 'Cash', title: 'Cash on Delivery', subtitle: 'Pay when your order arrives', icon: 'cash-outline' },
-  { key: 'CreditCard', title: 'Credit / Debit Card', subtitle: 'Visa, Mastercard, Amex', icon: 'card-outline' },
+  // No payment gateway yet: the server only accepts published test cards.
+  { key: 'CreditCard', title: 'Credit / Debit Card', subtitle: 'Test mode, no money is charged', icon: 'card-outline' },
 ]
 
 export default function CheckoutScreen({ navigation }) {
@@ -189,6 +190,9 @@ export default function CheckoutScreen({ navigation }) {
 
         {method === 'CreditCard' ? (
           <Card style={{ marginTop: 4 }}>
+            <Text style={styles.testNote}>
+              {tp('Test mode: no money is taken from your card. Use a test card such as 4242 4242 4242 4242, or pay cash.')}
+            </Text>
             <Input
               label={tp('Cardholder name')}
               value={card.cardName}
@@ -295,6 +299,7 @@ export default function CheckoutScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  testNote: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 22, color: colors.text, backgroundColor: colors.sand, borderRadius: 10, padding: 12, marginBottom: 12 },
   strong: { fontFamily: fonts.bold, color: colors.text, fontSize: 15, textAlign: 'left' },
   soft: { fontFamily: fonts.regular, color: colors.textSoft, fontSize: 13, marginTop: 2, textAlign: 'left' },
   method: {

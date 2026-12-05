@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.RateLimiting;
+using Oms.Api.Security;
 using System.Security.Cryptography;
 using System.Text;
 using Dapper;
@@ -107,6 +109,7 @@ public sealed class PhoneCodeService(IDbConnectionFactory db, UserRepository use
 }
 
 [ApiController]
+[EnableRateLimiting(RateLimits.Auth)]
 [Route("api/auth/phone")]
 public sealed class PhoneCodeController(PhoneCodeService codes, TokenService tokens, UserRepository users) : ControllerBase
 {

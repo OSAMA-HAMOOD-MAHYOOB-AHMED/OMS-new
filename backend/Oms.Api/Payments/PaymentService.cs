@@ -9,6 +9,16 @@ public sealed class PaymentService
     private static readonly Regex Cvv = new(@"^\d{3,4}$", RegexOptions.Compiled);
     private static readonly Regex AccountNumber = new(@"^\d{8,20}$", RegexOptions.Compiled);
 
+    // TEST MODE: no payment gateway is connected yet, so no money is ever taken. Only the
+    // published test card numbers are accepted, so a customer who types a real card is refused
+    // instead of getting an order marked paid. Replace this with a real gateway before taking card payments.
+    public const string TestModeMessage =
+        "Card payment is in test mode and no money is charged. Use a test card such as 4242 4242 4242 4242, or choose cash.";
+    private static readonly HashSet<string> TestCards =
+    [
+        "4242424242424242", "4111111111111111", "5555555555554444", "5105105105105100", "4000000000000002",
+    ];
+
     public async Task<PaymentResult> ProcessAsync(string paymentMethod, PaymentDetails details, decimal amount)
     {
         await Task.Delay(300);
@@ -43,10 +53,13 @@ public sealed class PaymentService
         if (string.IsNullOrWhiteSpace(card.CardholderName))
             return new PaymentResult(false, null, "Cardholder name is required.");
 
+        if (!TestCards.Contains(number))
+            return new PaymentResult(false, null, TestModeMessage);
         if (number == "4000000000000002")
             return new PaymentResult(false, null, "Payment declined by the card issuer.");
 
-        var txn = $"CC-{Guid.NewGuid():N}"[..20].ToUpperInvariant();
+        // TEST- in the reference tells staff no money was actually received.
+        var txn = $"TEST-CC-{Guid.NewGuid():N}"[..22].ToUpperInvariant();
         return new PaymentResult(true, txn, null);
     }
 

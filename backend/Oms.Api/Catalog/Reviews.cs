@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.RateLimiting;
+using Oms.Api.Security;
 using System.Security.Claims;
 using Dapper;
 using Microsoft.AspNetCore.Authorization;
@@ -70,6 +72,7 @@ public sealed class ReviewsController(ReviewRepository reviews, ProductRepositor
         return Ok(await reviews.List(productId, CurrentEmail()));
     }
 
+    [EnableRateLimiting(RateLimits.Forms)]
     [HttpPost]
     [Authorize(Roles = UserRole.Customer)]
     public async Task<IActionResult> Write([FromRoute] string productId, [FromBody] ReviewRequest req)

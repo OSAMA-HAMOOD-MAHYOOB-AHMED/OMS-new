@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.RateLimiting;
+using Oms.Api.Security;
 using System.Globalization;
 using System.Net;
 using System.Text;
@@ -10,6 +12,7 @@ namespace Oms.Api.Chat;
 
 [ApiController]
 [Route("api/[controller]")]
+[EnableRateLimiting(RateLimits.Chat)]
 [AllowAnonymous]
 public sealed class ChatController(
     IHttpClientFactory http,

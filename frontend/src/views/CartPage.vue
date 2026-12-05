@@ -99,12 +99,14 @@
               :disabled="submitting"
               @change="onPaymentMethodChange"
             >
-              <option value="CreditCard">{{ tp('Credit Card') }}</option>
               <option value="Cash">{{ tp('Cash on Delivery') }}</option>
+              <option value="CreditCard">{{ tp('Credit Card (test mode)') }}</option>
             </select>
           </label>
 
           <div v-if="paymentMethod === 'CreditCard'" class="payForm">
+            <!-- No payment gateway yet: the server only accepts published test cards. -->
+            <p class="testNote" role="note">{{ tp('Test mode: no money is taken from your card. Use a test card such as 4242 4242 4242 4242, or pay cash.') }}</p>
             <label class="field" :class="{ invalid: showError('cardName') }">
               <span>{{ tp('Cardholder Name') }}</span>
               <input
@@ -236,7 +238,8 @@ const submitting = ref(false)
 const formError = ref(null)
 const submitted = ref(false)
 
-const paymentMethod = ref('CreditCard')
+// Cash first: card payment is in test mode until a real gateway is connected.
+const paymentMethod = ref('Cash')
 const cardName = ref('')
 const cardNumber = ref('')
 const cardExpiry = ref('')
@@ -639,6 +642,15 @@ applyValidation()
   color: var(--muted);
   font-weight: 650;
   line-height: 1.4;
+}
+.testNote {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #f6efe1;
+  font-size: 13px;
+  line-height: 1.6;
 }
 .cashBox {
   border: 1px dashed rgba(184, 145, 79, 0.35);

@@ -5,6 +5,7 @@ using Oms.Api.Auth;
 using Oms.Api.Data;
 using Oms.Api.Invoicing;
 using Oms.Api.Payments;
+using Oms.Api.Security;
 using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,15 +23,23 @@ builder.Services.AddOpenApi();
 
 builder.Services.Configure<Oms.Api.Auth.JwtOptions>(builder.Configuration.GetSection("Jwt"));
 
+// Only the store's own website may call the API from a browser. The list is in Cors:Origins
+// (add more with Cors__Origins__0, __1 ... on the server); App:FrontendUrl is always included.
+// The phone app doesn't send an Origin, so it isn't affected.
+var corsOrigins = (builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
+    .Append(builder.Configuration["App:FrontendUrl"] ?? "")
+    .Select(o => o.Trim().TrimEnd('/'))
+    .Where(o => o.StartsWith("https://") || o.StartsWith("http://localhost") || o.StartsWith("http://127.0.0.1"))
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("frontend", policy =>
     {
         policy
+            .WithOrigins(corsOrigins)
             .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials()
-            .SetIsOriginAllowed(_ => true);
+            .AllowAnyMethod();
     });
 });
 
@@ -100,6 +109,10 @@ builder.Services
         };
     });
 builder.Services.AddAuthorization();
+builder.Services.AddOmsRateLimits();
+
+// Don't announce the server software in every answer.
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 var app = builder.Build();
 
@@ -125,7 +138,9 @@ if (app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 
+app.UseOmsSecurityHeaders(app.Environment.IsProduction());
 app.UseCors("frontend");
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

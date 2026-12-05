@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.RateLimiting;
+using Oms.Api.Security;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -24,6 +26,7 @@ public sealed class OrdersController(
     DeliveryService delivery,
     ILogger<OrdersController> logger) : ControllerBase
 {
+    [EnableRateLimiting(RateLimits.Forms)]
     [HttpPost("checkout")]
     [Authorize(Roles = "Customer")]
     public async Task<ActionResult<CheckoutResponse>> Checkout([FromBody] CheckoutRequest req)

@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.RateLimiting;
+using Oms.Api.Security;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -55,6 +57,7 @@ public sealed class ProfileController(UserProfileRepository profiles) : Controll
         }
     }
 
+    [EnableRateLimiting(RateLimits.Forms)]
     [HttpPost("password")]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest req)
     {

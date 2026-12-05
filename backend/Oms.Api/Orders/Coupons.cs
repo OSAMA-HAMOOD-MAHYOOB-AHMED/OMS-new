@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.RateLimiting;
+using Oms.Api.Security;
 using System.Text.RegularExpressions;
 using Dapper;
 using Microsoft.AspNetCore.Authorization;
@@ -93,6 +95,7 @@ public sealed partial class CouponRepository(IDbConnectionFactory db)
 [Route("api/coupons")]
 public sealed class CouponsController(CouponRepository coupons) : ControllerBase
 {
+    [EnableRateLimiting(RateLimits.Forms)]
     [HttpPost("check")]
     [Authorize(Roles = UserRole.Customer)]
     public async Task<ActionResult<CouponCheckResponse>> Check([FromBody] CouponCheckRequest req)

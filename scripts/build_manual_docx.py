@@ -303,7 +303,7 @@ def build():
     add_bullet(doc, "On mobile, tap the ☰ menu icon in the top bar to open navigation links")
 
     add_heading(doc, "3.2 Demo Accounts (Testing)", 2)
-    add_body(doc, "The system includes pre-configured demo accounts. All use the password: DemoPass!123")
+    add_body(doc, "The system includes pre-configured demo accounts. All use the password: <the DemoSeed__Password you set>")
     add_simple_table(doc,
         ["Role", "Email", "Login Page"],
         [
@@ -466,7 +466,7 @@ def build():
     add_heading(doc, "5.1 Accessing the Admin Panel", 2)
     admin_steps = [
         "Go to https://alwakeel-alshamel.vercel.app/admin/login",
-        "Log in with an Admin account (e.g. admin@demo.local / DemoPass!123).",
+        "Log in with an Admin account (e.g. admin@demo.local / <the DemoSeed__Password you set>).",
         "You are taken to the Admin Dashboard.",
     ]
     for s in admin_steps:
@@ -626,7 +626,7 @@ def build():
             ["Page loads slowly on first visit", "API server waking from sleep (Render free tier)", "Wait 30–60 seconds and refresh"],
             ["'Failed to load profile' or blank data", "Stale login token", "Log out and log in again"],
             ["Cannot access Cart or Checkout", "Email not verified", "Click the link in your verification email, or resend it from Profile"],
-            ["Login fails for demo accounts", "Typo in email or password", "Use exact emails from Section 3.2 with password DemoPass!123"],
+            ["Login fails for demo accounts", "Typo in email or password", "Use exact emails from Section 3.2 with password <the DemoSeed__Password you set>"],
             ["Credit card payment rejected", "Invalid test card details", "Use 4111 1111 1111 1111 with a future expiry date and any 3-digit CVV"],
             ["No verification email received", "Email may be in spam folder", "Check spam/junk; contact the administrator if still missing"],
             ["Products show zero stock", "Inventory depleted", "Warehouse Manager receives new stock, or Admin increases the stock level"],

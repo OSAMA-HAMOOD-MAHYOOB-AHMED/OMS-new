@@ -21,12 +21,12 @@ Order Management System (OMS) implemented as:
 
 ## Demo logins (auto-seeded)
 
-On API startup, the backend seeds a few demo users **if they do not already exist** (disable with `DemoSeed__Enabled=false`).
+On API startup, the backend creates these demo users and sets their password to the secret `DemoSeed__Password` (at least 12 characters; set it as an environment variable, never in a file in the repo). Without that secret, or with `DemoSeed__Enabled=false`, the demo accounts are locked outside local development.
 
-- **Admin**: `admin@demo.local` / `DemoPass!123` (use `/admin/login` in the UI)
-- **Customer**: `customer@demo.local` / `DemoPass!123`
-- **Retail Salesperson**: `sales@demo.local` / `DemoPass!123`
-- **Warehouse Manager**: `warehouse@demo.local` / `DemoPass!123`
+- **Admin**: `admin@demo.local` / `<DemoSeed__Password>` (use `/admin/login` in the UI)
+- **Customer**: `customer@demo.local` / `<DemoSeed__Password>`
+- **Retail Salesperson**: `sales@demo.local` / `<DemoSeed__Password>`
+- **Warehouse Manager**: `warehouse@demo.local` / `<DemoSeed__Password>`
 
 ### Backend
 ```powershell

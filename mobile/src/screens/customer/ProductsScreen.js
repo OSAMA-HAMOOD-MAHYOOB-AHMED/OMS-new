@@ -116,7 +116,7 @@ export function ProductCard({ product: p, onOpen, onAdd, canBuy, style }) {
 // Same promises as the "why shop with us" strip on the website.
 const WHY = [
   ['cash-outline', 'Cash on delivery', 'Pay in cash when your order arrives.'],
-  ['shield-checkmark-outline', 'Secure card payment', 'Visa and Mastercard, fully encrypted.'],
+  ['card-outline', 'Card payment (test mode)', 'No money is charged by card yet. Pay cash on delivery.'],
   ['navigate-outline', 'Order tracking', 'Follow your order from placement to delivery.'],
   ['chatbubbles-outline', 'Instant assistant', 'Ask the smart assistant about any product.'],
 ]

@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.RateLimiting;
+using Oms.Api.Security;
 using BCrypt.Net;
 using Microsoft.AspNetCore.Mvc;
 using Oms.Api.Models;
@@ -5,8 +7,9 @@ using Oms.Api.Models;
 namespace Oms.Api.Auth;
 
 [ApiController]
+[EnableRateLimiting(RateLimits.Auth)]
 [Route("api/auth")]
-public sealed class AuthController(UserRepository users, TokenService tokens, EmailVerificationService verification, ILogger<AuthController> logger) : ControllerBase
+public sealed class AuthController(UserRepository users, TokenService tokens, EmailVerificationService verification, LoginThrottle throttle, ILogger<AuthController> logger) : ControllerBase
 {
     [HttpPost("register")]
     public async Task<ActionResult<RegisterResponse>> Register([FromBody] RegisterRequest req)
@@ -96,12 +99,20 @@ public sealed class AuthController(UserRepository users, TokenService tokens, Em
             if (emailError is not null) return BadRequest(emailError);
             user = await users.GetByEmail(login);
         }
-        if (user is null)
-            return Unauthorized();
-        var email = user.Email;
+        // Wrong attempts are counted per account (or per typed address when there is no such account,
+        // so the answer looks the same either way).
+        var account = user?.Email ?? login;
+        var ip = RateLimits.ClientIp(HttpContext);
+        if (throttle.IsLocked(account))
+            return StatusCode(StatusCodes.Status429TooManyRequests, LoginThrottle.LockedMessage);
 
-        if (!BCrypt.Net.BCrypt.Verify(password, user.Password))
+        if (user is null || !BCrypt.Net.BCrypt.Verify(password, user.Password))
+        {
+            throttle.Failed(account, ip);
             return Unauthorized();
+        }
+        throttle.Succeeded(account);
+        var email = user.Email;
 
         if (!user.EmailVerified && !AuthValidator.IsDemoEmail(email))
         {

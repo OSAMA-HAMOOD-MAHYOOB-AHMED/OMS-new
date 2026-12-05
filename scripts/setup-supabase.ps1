@@ -40,7 +40,7 @@ Write-Host ""
 
 Write-Host "STEP 5 — Test" -ForegroundColor Yellow
 Write-Host "  https://YOUR-API.onrender.com/health"
-Write-Host "  Login: customer@demo.local / DemoPass!123"
+Write-Host "  Login: customer@demo.local / <the DemoSeed__Password you set>"
 Write-Host ""
 
 Write-Host "Local dev (optional — uses Docker Postgres, same schema):" -ForegroundColor Green

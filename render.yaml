@@ -21,6 +21,10 @@ services:
         value: Production
       - key: DemoSeed__Enabled
         value: "true"
+      # Password of the @demo.local accounts. Set it yourself in the Render dashboard (12+ characters).
+      # Without it the demo accounts are locked.
+      - key: DemoSeed__Password
+        sync: false
       - key: App__FrontendUrl
         value: https://alwakeel-alshamel.vercel.app
       - key: Jwt__Issuer

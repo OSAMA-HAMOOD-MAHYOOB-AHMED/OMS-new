@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.RateLimiting;
+using Oms.Api.Security;
 using System.Security.Cryptography;
 using System.Text;
 using Dapper;
@@ -97,6 +99,7 @@ public sealed class PasswordResetService(IDbConnectionFactory db, UserRepository
 }
 
 [ApiController]
+[EnableRateLimiting(RateLimits.Auth)]
 [Route("api/auth")]
 public sealed class PasswordResetController(PasswordResetService resets) : ControllerBase
 {

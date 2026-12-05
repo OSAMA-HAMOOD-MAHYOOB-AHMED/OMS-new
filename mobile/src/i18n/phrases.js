@@ -456,6 +456,17 @@ export const arPhrases = {
   "Clear search": "مسح البحث",
   "Added to cart": "انضاف للسلة",
   "View cart": "عرض السلة",
+  "Credit Card (test mode)": "بطاقة ائتمانية (وضع تجريبي)",
+  "Too many attempts. Please wait a minute and try again.": "محاولات كثيرة. انتظر دقيقة وجرّب مرة ثانية.",
+  "Too many wrong attempts for this account. Please try again in 15 minutes or reset your password.":
+    "محاولات خاطئة كثيرة على هذا الحساب. جرّب بعد 15 دقيقة أو غيّر كلمة المرور.",
+  "Test mode: no money is taken from your card. Use a test card such as 4242 4242 4242 4242, or pay cash.":
+    "وضع تجريبي: ما ينخصم أي مبلغ من بطاقتك. استخدم بطاقة تجريبية مثل 4242 4242 4242 4242، أو ادفع نقدًا.",
+  "Card payment is in test mode and no money is charged. Use a test card such as 4242 4242 4242 4242, or choose cash.":
+    "الدفع بالبطاقة تجريبي وما ينخصم أي مبلغ. استخدم بطاقة تجريبية مثل 4242 4242 4242 4242، أو اختر الدفع نقدًا.",
+  "Test mode, no money is charged": "وضع تجريبي، ما ينخصم أي مبلغ",
+  "Card payment (test mode)": "الدفع بالبطاقة (وضع تجريبي)",
+  "No money is charged by card yet. Pay cash on delivery.": "البطاقة ما تنخصم حاليًا. ادفع نقدًا عند الاستلام.",
   "Reserving your items": "حجز المنتجات لطلبك",
   "We are preparing your order. You pay in cash when you receive it.": "نجهّز طلبك، وتدفع نقدًا عند الاستلام.",
   "View customer orders and their delivery details": "عرض طلبات العملاء وتفاصيل التوصيل",
