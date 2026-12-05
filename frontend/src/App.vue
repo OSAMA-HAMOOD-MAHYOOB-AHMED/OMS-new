@@ -66,7 +66,7 @@
     <template v-else>
       <!-- The promo strip and the header stay pinned together while the page scrolls.
            On a product page on phones the header is one slim row (logo, cart, menu) so the product has the screen. -->
-      <div class="stickyTop" :class="{ productPage: route.name === 'productDetails' }">
+      <div class="stickyTop nav" :class="{ productPage: route.name === 'productDetails' }">
       <div v-if="showShopChrome && !authPage" class="promo">{{ localized('promo') || t('shell.promo') }}</div>
 
       <header class="topbar">
@@ -212,7 +212,7 @@
         </div>
 
         <div v-if="navOpen && !authPage" class="drawerBackdrop" aria-hidden="true" @click="closeNav" />
-        <nav v-if="!authPage" id="siteDrawer" class="nav" :class="{ open: navOpen }" :aria-label="t('shell.menu')">
+        <nav v-if="!authPage" id="siteDrawer" class="siteNav" :class="{ open: navOpen }" :aria-label="t('shell.menu')">
           <div class="drawerHead">
             <img class="drawerLogo" :src="siteLogoUrl" alt="" />
             <span class="drawerTitle">{{ t('shell.name') }}</span>
@@ -781,7 +781,7 @@ async function logout() {
   place-items: center;
 }
 
-.nav {
+.siteNav {
   width: min(1240px, calc(100% - 32px));
   margin: 0 auto;
   padding: 0 0 12px;
@@ -1300,7 +1300,7 @@ async function logout() {
   }
   /* Phone menu: a narrow sidebar. The ☰ sits at the end of the header (left in Arabic, right in
      English), so the menu slides in from that same side. inset-inline-end follows the text direction. */
-  .nav,
+  .siteNav,
   .adminNav {
     position: fixed;
     top: 0;
@@ -1326,7 +1326,7 @@ async function logout() {
   .adminNav {
     background: var(--admin-bg);
   }
-  .nav.open,
+  .siteNav.open,
   .adminNav.open {
     inset-inline-end: 0;
     visibility: visible;
@@ -1564,7 +1564,7 @@ async function logout() {
   color: #fff;
 }
 @media (min-width: 769px) {
-  .nav {
+  .siteNav {
     padding: 0;
     gap: 2px;
   }

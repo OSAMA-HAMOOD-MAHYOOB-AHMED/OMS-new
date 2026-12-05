@@ -1,728 +1,1045 @@
 <template>
-  <div class="home">
-    <!-- Slider: the welcome slide plus offers / discount code / delivery slides. -->
-    <section
-      class="slider"
-      :aria-label="tp('Highlights')"
-      aria-roledescription="carousel"
-      @mouseenter="paused = true"
-      @mouseleave="paused = false"
-      @focusin="paused = true"
-      @focusout="paused = false"
-    >
-      <Transition name="slide" mode="out-in">
-        <div :key="current.key" class="hero" role="group" aria-roledescription="slide" :aria-label="`${slide + 1} / ${slides.length}`">
-          <div class="heroText">
-            <component :is="slide === 0 ? 'h1' : 'h2'" class="h1">
-              {{ current.title1 }}<br v-if="current.title2" />
-              <span v-if="current.title2" class="gold">{{ current.title2 }}</span>
-            </component>
-            <p class="sub">{{ current.sub }}</p>
-            <div class="cta">
-              <button v-if="current.key === 'welcome'" class="goldBtn" type="button" @click="goPrimary">
-                {{ isStaff ? t('home.staffCta') : t('home.shopNow') }}
-              </button>
-              <RouterLink v-else class="goldBtn" :to="current.to">{{ current.cta }}</RouterLink>
-              <RouterLink v-if="current.key === 'welcome' && !auth.token" class="outlineBtn" :to="{ name: 'register' }">
-                {{ t('home.createAccount') }}
-              </RouterLink>
-            </div>
-          </div>
-          <div class="heroMedia">
-            <img :src="current.image" alt="" />
-          </div>
-        </div>
-      </Transition>
+  <!--
+    Home page, built with tasteskill (design-taste-frontend). Kind: product (phone accessories shop).
+    Deal: hero product, moment photo-chapters, rhythm dark-band, close close-word, buttons arrow.
+    Palette and type: the client's own (black and gold logo; Cairo and IBM Plex Sans Arabic), in place of the dealt ones.
+    Every section is a direct child of <main> (the page renders several roots), one screen under the site's sticky header.
+  -->
 
-      <template v-if="slides.length > 1">
-        <button class="arrow prev" type="button" :aria-label="tp('Previous slide')" @click="go(slide - 1)">
-          <AppIcon name="chevron" :size="20" :style="isRtl ? '' : 'transform: scaleX(-1)'" />
-        </button>
-        <button class="arrow next" type="button" :aria-label="tp('Next slide')" @click="go(slide + 1)">
-          <AppIcon name="chevron" :size="20" :style="isRtl ? 'transform: scaleX(-1)' : ''" />
-        </button>
-        <div class="dots">
-          <button
-            v-for="(sl, i) in slides"
-            :key="sl.key"
-            type="button"
-            class="dotBtn"
-            :class="{ on: i === slide }"
-            :aria-label="`${tp('Slide')} ${i + 1}`"
-            :aria-current="i === slide ? 'true' : undefined"
-            @click="go(i)"
-          />
+  <!-- 1. Hero: the h1 and its side, then the store's own photograph down to the fold. -->
+  <section class="hero hm hm-hero" data-enter aria-labelledby="hmTitle">
+    <div class="wrap hm-col">
+    <div class="hero-text hm-heroIn">
+    <div class="hm-heroHead">
+      <h1 id="hmTitle" data-enter-whole>{{ tp('Chargers, cases and earbuds for your phone') }}</h1>
+      <div class="hm-heroSide">
+        <p class="hm-lead">{{ heroLead }}</p>
+        <div class="hm-actions">
+          <button v-if="isStaff" class="btn btn--primary hm-btn" type="button" @click="goPrimary">
+            {{ t('home.staffCta') }}
+          </button>
+          <RouterLink v-else class="btn btn--primary hm-btn" :to="{ name: 'products' }">{{ tp('Shop accessories') }}</RouterLink>
+          <RouterLink v-if="!isStaff" class="btn btn--secondary hm-arrow" :to="{ name: 'products', query: { offers: '1' } }">
+            {{ tp('See the offers') }}<AppIcon name="arrow" :size="16" class="hm-arrowIcon" />
+          </RouterLink>
         </div>
-      </template>
-    </section>
+        <p class="hm-facts">
+          <span>{{ tp('Returns within 7 days of delivery') }}</span>
+          <span>{{ tp('Same or next day delivery in {city}').replace('{city}', localCity) }}</span>
+        </p>
+      </div>
+    </div>
+    <figure class="hero__stage hm-heroPic">
+      <img
+        :src="siteHeroUrl"
+        :srcset="`${heroSmall} 800w, ${siteHeroUrl} 1600w`"
+        sizes="(max-width: 1279px) 100vw, 1280px"
+        :alt="tp('Phones on a blue table')"
+        width="1600"
+        height="1068"
+        fetchpriority="high"
+      />
+    </figure>
+    </div>
+    </div>
+  </section>
 
-    <section class="section" aria-labelledby="catsTitle">
-      <h2 id="catsTitle" class="sectionTitle">{{ t('home.browseCats') }}</h2>
-      <div class="cats">
-        <RouterLink v-for="c in shopCategories" :key="c.name" class="cat" :to="{ name: 'products', query: { cat: c.name } }">
-          <span class="catIcon"><AppIcon :name="categoryIcon(c.name)" :size="20" /></span>
-          <span class="catText">
-            <span class="catName">{{ categoryLabel(c.name) }}</span>
-            <span class="catCount">{{ countLabel(c.productCount) }}</span>
-          </span>
+  <!-- 2. The range: the photo-chapters moment, one chapter for each section of the shop. -->
+  <section
+    v-if="chapters.length >= 2"
+    :key="chapterKey"
+    ref="rangeEl"
+    class="hm hm-range"
+    data-moment="photo-chapters"
+    aria-labelledby="hmRange"
+  >
+    <div class="wrap mo-ph">
+      <div class="mo-ph__head">
+        <h2 id="hmRange">{{ tp('Four sections in the shop') }}</h2>
+        <p class="hm-lead">{{ tp('Every price is shown in riyals before you add it to the cart.') }}</p>
+      </div>
+      <ol class="mo-ph__list">
+        <li v-for="c in chapters" :key="c.key" class="mo-ph__ch">
+          <figure class="mo-ph__pic">
+            <img :src="c.photo" :srcset="c.srcset" sizes="(max-width: 1279px) 100vw, 1280px" :alt="c.pic.name" width="1600" height="1200" loading="lazy" />
+          </figure>
+          <h3>{{ c.label }}</h3>
+          <p>{{ c.line }}</p>
+          <RouterLink class="hm-arrow hm-arrow--plain" :to="{ name: 'products', query: { cat: c.key } }">
+            {{ tp('Shop {section}').replace('{section}', c.label) }}<AppIcon name="arrow" :size="16" class="hm-arrowIcon" />
+          </RouterLink>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3. The dark band: offers, else best sellers, else one product from each section. -->
+  <section v-if="band.items.length" class="hm hm-band" aria-labelledby="hmBand">
+    <div class="wrap hm-col">
+    <div class="hm-bandHead">
+      <div>
+        <h2 id="hmBand">{{ tp(band.title) }}</h2>
+        <p class="hm-lead">{{ tp(band.lead) }}</p>
+      </div>
+      <RouterLink class="hm-arrow hm-arrow--plain" :to="band.to">
+        {{ tp('See all products') }}<AppIcon name="arrow" :size="16" class="hm-arrowIcon" />
+      </RouterLink>
+    </div>
+    <div class="hm-grid">
+      <ProductCard v-for="p in band.items" :key="p.productID" :product="p" />
+    </div>
+    </div>
+  </section>
+
+  <!-- 4. Order tracking: the steps in words, and the order card as the account shows it. -->
+  <section class="hm hm-track" aria-labelledby="hmTrack">
+    <div class="wrap hm-split">
+      <div class="hm-trackText">
+        <h2 id="hmTrack">{{ tp('Follow your order from your account') }}</h2>
+        <p>{{ tp('Every order goes through four steps: placed, processing, shipped, delivered. We add the tracking number when the parcel goes to the courier.') }}</p>
+        <RouterLink class="btn btn--primary hm-btn" :to="ordersLink">{{ tp('Open my orders') }}</RouterLink>
+      </div>
+      <div class="hm-order" role="img" :aria-label="tp('An order in your account, at the shipped step')" data-ui>
+        <div class="hm-orderTop">
+          <span class="hm-orderTitle">{{ tp('Your order') }}</span>
+          <span class="hm-orderState">{{ statusLabel('Shipped') }}</span>
+        </div>
+        <div v-if="trackItem" class="hm-orderItem">
+          <img :src="sized(trackItem, 200)" alt="" width="96" height="96" loading="lazy" />
+          <span class="hm-orderName" dir="auto">{{ trackItem.name }}</span>
+          <span class="hm-orderPrice" dir="ltr">{{ format(trackItem.price) }}</span>
+        </div>
+        <dl v-if="trackItem" class="hm-orderRows">
+          <div><dt>{{ tp('Payment') }}</dt><dd>{{ tp('Cash on delivery') }}</dd></div>
+          <div><dt>{{ tp('Total') }}</dt><dd dir="ltr">{{ format(trackItem.price) }}</dd></div>
+        </dl>
+        <ol class="hm-steps">
+          <li v-for="(s, i) in steps" :key="s" :class="{ done: i <= 2, now: i === 2 }">
+            <span class="hm-stepDot"><AppIcon v-if="i < 2" name="check" :size="14" /></span>
+            <span>{{ statusLabel(s) }}</span>
+          </li>
+        </ol>
+        <p class="hm-orderNote">{{ tp('The tracking number shows here once the courier has the parcel.') }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Questions before ordering: plain answers, the one admission (card is test mode). -->
+  <section class="hm hm-faq" aria-labelledby="hmFaq">
+    <div class="wrap hm-faqGrid">
+      <div class="hm-faqHead">
+        <h2 id="hmFaq">{{ tp('Questions before you order') }}</h2>
+        <p class="hm-lead">{{ tp('The full terms are on the delivery and returns pages.') }}</p>
+        <RouterLink class="hm-arrow hm-arrow--plain" :to="{ name: 'policy', params: { kind: 'returns' } }">
+          {{ tp('Read the returns policy') }}<AppIcon name="arrow" :size="16" class="hm-arrowIcon" />
         </RouterLink>
       </div>
-    </section>
-
-    <section v-if="products.length" class="section" aria-labelledby="offersTitle">
-      <div class="sectionHead">
-        <h2 id="offersTitle" class="sectionTitle">{{ tp('Offers') }}</h2>
-        <RouterLink class="more" :to="{ name: 'products', query: { offers: '1' } }">{{ t('common.viewAll') }}</RouterLink>
-      </div>
-      <div v-if="offers.length" class="grid">
-        <ProductCard v-for="p in offers" :key="p.productID" :product="p" />
-      </div>
-      <div v-else class="noOffers">
-        <span class="noOffersIcon"><AppIcon name="percent" :size="20" /></span>
-        <div class="noOffersText">
-          <strong>{{ tp('No offers right now') }}</strong>
-          <span>{{ tp('New offers are added here. Meanwhile, check our discount codes.') }}</span>
+      <dl class="hm-faqList">
+        <div v-for="f in faq" :key="f.q" class="hm-q">
+          <dt><AppIcon :name="f.icon" :size="20" class="hm-qIcon" />{{ f.q }}</dt>
+          <dd>{{ f.a }}</dd>
         </div>
-        <RouterLink class="noOffersBtn" :to="{ name: 'vouchers' }">{{ tp('Vouchers') }}</RouterLink>
-      </div>
-    </section>
+      </dl>
+    </div>
+  </section>
 
-    <section v-if="featured.length" class="section" aria-labelledby="featuredTitle">
-      <div class="sectionHead">
-        <h2 id="featuredTitle" class="sectionTitle">{{ t('home.featured') }}</h2>
-        <RouterLink class="more" :to="{ name: 'products' }">{{ t('common.viewAll') }}</RouterLink>
+  <!-- 6. Close: one line, the main action, the shop's name set large. -->
+  <section class="hm hm-close" aria-labelledby="hmClose">
+    <div class="wrap hm-col">
+    <div class="hm-closeHead">
+      <div class="hm-closeText">
+      <h2 id="hmClose">{{ tp('Every accessory on one page') }}</h2>
+      <div class="hm-actions">
+        <RouterLink class="btn btn--primary hm-btn" :to="{ name: 'products' }">{{ tp('Shop accessories') }}</RouterLink>
+        <RouterLink v-if="!auth.token" class="btn btn--secondary hm-arrow" :to="{ name: 'register' }">
+          {{ tp('Create an account') }}<AppIcon name="arrow" :size="16" class="hm-arrowIcon" />
+        </RouterLink>
       </div>
-      <div class="grid">
-        <ProductCard v-for="p in featured" :key="p.productID" :product="p" />
       </div>
-    </section>
-
-    <section v-if="recentlyViewed.length" class="section" aria-labelledby="recentTitle">
-      <div class="sectionHead">
-        <h2 id="recentTitle" class="sectionTitle">{{ tp('Recently viewed') }}</h2>
-        <RouterLink v-if="auth.token && auth.role === 'Customer'" class="more" to="/favourites">{{ tp('My favourites') }}</RouterLink>
-      </div>
-      <div class="grid">
-        <ProductCard v-for="p in recentlyViewed" :key="p.productID" :product="p" />
-      </div>
-    </section>
-
-    <section v-for="row in categoryRows" :key="row.name" class="section" :aria-label="categoryLabel(row.name)">
-      <div class="sectionHead">
-        <h2 class="sectionTitle">{{ categoryLabel(row.name) }}</h2>
-        <RouterLink class="more" :to="{ name: 'products', query: { cat: row.name } }">{{ t('common.viewAll') }}</RouterLink>
-      </div>
-      <div class="grid">
-        <ProductCard v-for="p in row.items" :key="p.productID" :product="p" />
-      </div>
-    </section>
-
-    <section class="why">
-      <div v-for="w in why" :key="w.title" class="whyItem">
-        <span class="whyIcon"><AppIcon :name="w.icon" :size="20" /></span>
-        <span class="whyText">
-          <span class="whyTitle">{{ t(w.title) }}</span>
-          <span class="whyBody">{{ t(w.body) }}</span>
-        </span>
-      </div>
-    </section>
-
-    <section v-if="!auth.token" class="ctaBand">
-      <div>
-        <h2 class="ctaTitle">{{ t('home.ctaTitle') }}</h2>
-        <p class="ctaSub">{{ t('home.ctaSub') }}</p>
-      </div>
-      <RouterLink class="goldBtn" :to="{ name: 'register' }">{{ t('home.createAccount') }}</RouterLink>
-    </section>
-  </div>
+      <img class="hm-logo" :src="siteLogoUrl" :alt="tp('Al-Wakeel Al-Shamel')" width="724" height="595" loading="lazy" />
+    </div>
+    <p class="hm-word" aria-hidden="true">{{ tp('Al-Wakeel Al-Shamel') }}</p>
+    </div>
+  </section>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { api } from '../api/client'
 import { useAuthStore } from '../stores/auth'
-import { productImageUrl, siteHeroUrl } from '../utils/images'
+import { productImageUrl, siteHeroUrl, siteLogoUrl } from '../utils/images'
 import { discountPercent, isOnSale } from '../utils/pricing'
-import { loadSettings, localized } from '../stores/settings'
+import { loadSettings } from '../stores/settings'
+import { delivery, loadDelivery } from '../stores/delivery'
 import { useI18n } from '../i18n'
+import { formatSar as format } from '../composables/useCurrency'
 import AppIcon from '../components/AppIcon.vue'
 import ProductCard from '../components/ProductCard.vue'
-import { recentIds } from '../utils/recent'
 import { groupVariants } from '../utils/variants'
-import { loadCategories, shopCategories } from '../stores/categories'
+import { loadCategories } from '../stores/categories'
 
-const { t, tp, isRtl, locale, categoryLabel, categoryIcon } = useI18n()
-
-// "1 منتجات" reads wrong in Arabic: use the singular, the dual and the plural forms.
-function countLabel(n) {
-  const c = Number(n) || 0
-  if (locale.value !== 'ar') return c === 1 ? '1 product' : `${c} products`
-  if (c === 1) return 'منتج واحد'
-  if (c === 2) return 'منتجان'
-  if (c >= 3 && c <= 10) return `${c} منتجات`
-  return `${c} منتجًا`
-}
+const { t, tp, locale, statusLabel, categoryGroup } = useI18n()
 const router = useRouter()
 const auth = useAuthStore()
 auth.hydrate()
 
+// The motion layer and the moments are the kit's own files, served as they are from public/assets.
+const KIT = '/assets/'
+
 const products = ref([])
-
-const why = [
-  { icon: 'cash', title: 'home.whyCod', body: 'home.whyCodText' },
-  { icon: 'shield', title: 'home.whyCard', body: 'home.whyCardText' },
-  { icon: 'truck', title: 'home.whyTrack', body: 'home.whyTrackText' },
-  { icon: 'chat', title: 'home.whyHelp', body: 'home.whyHelpText' },
-]
-
 const isStaff = computed(() => !!auth.token && auth.role !== 'Customer')
+const inStock = (p) => Number(p.stockLevel) > 0
+const hasPhoto = (p) => /^(https?:|\/api\/)/.test(String(p.imageUrl || ''))
 
-// One in-stock product from each category first, then fill up to 8.
-const featured = computed(() => {
-  const inStock = products.value.filter((p) => Number(p.stockLevel) > 0)
-  const picked = []
-  for (const c of shopCategories.value) {
-    const p = inStock.find((x) => x.category === c.name && !picked.includes(x))
-    if (p && picked.length < 8) picked.push(p)
-  }
-  for (const p of inStock) {
-    if (picked.length >= 8) break
-    if (!picked.includes(p)) picked.push(p)
-  }
-  return picked
+const localCity = computed(() => {
+  const d = delivery.value
+  if (locale.value === 'ar') return d?.localCityAr || 'جدة'
+  return d?.localCity || 'Jeddah'
 })
 
-// ----- Offers and category rows -----
-// Products this visitor opened lately (stored in the browser).
-const recentlyViewed = computed(() => {
-  const byId = new Map(products.value.map((p) => [p.productID, p]))
-  return recentIds.value.map((id) => byId.get(id)).filter(Boolean).slice(0, 4)
-})
-
-const offers = computed(() =>
-  products.value
-    .filter((p) => isOnSale(p) && Number(p.stockLevel) > 0)
-    .sort((a, b) => discountPercent(b) - discountPercent(a))
-    .slice(0, 4),
-)
-const categoryRows = computed(() =>
-  shopCategories.value
-    .map((c) => ({ name: c.name, items: products.value.filter((p) => p.category === c.name && Number(p.stockLevel) > 0).slice(0, 4) }))
-    .filter((row) => row.items.length >= 2),
-)
-
-// ----- Slider -----
-const slide = ref(0)
-const paused = ref(false)
-const slides = computed(() => {
-  const list = [
-    { key: 'welcome', title1: t('home.title1'), title2: t('home.title2'), sub: t('home.sub'), image: siteHeroUrl },
-  ]
-  const best = offers.value[0]
-  if (best) {
-    list.push({
-      key: 'offers',
-      title1: tp('Deals up to'),
-      title2: `${discountPercent(best)}% ${tp('off')}`,
-      sub: tp('Limited-time prices on selected accessories'),
-      cta: tp('Shop offers'),
-      to: { name: 'products', query: { offers: '1' } },
-      image: productImageUrl(best),
-    })
-  }
-  const promo = localized('promo')
-  if (promo) {
-    list.push({
-      key: 'promo',
-      title1: promo,
-      title2: '',
-      sub: tp('Enter the code in your cart before you check out'),
-      cta: t('home.shopNow'),
-      to: { name: 'products' },
-      image: productImageUrl(products.value.find((p) => Number(p.stockLevel) > 0) || {}),
-    })
-  }
-  list.push({
-    key: 'delivery',
-    title1: tp('Pay on delivery,'),
-    title2: tp('delivered to your door'),
-    sub: tp('Order today and track every step from your account'),
-    cta: t('home.shopNow'),
-    to: { name: 'products' },
-    image: productImageUrl(products.value.find((p) => p.category && /charg/i.test(p.category)) || products.value[0] || {}),
-  })
-  return list
-})
-const current = computed(() => slides.value[Math.min(slide.value, slides.value.length - 1)])
-function go(i) {
-  const n = slides.value.length
-  slide.value = ((i % n) + n) % n
+// Brands named in the lead are read from the catalogue, never typed in.
+const GENERIC = new Set(['Fast', 'Wireless', 'Phone', 'Power', 'QA', 'USB', 'USB-C', 'Clear', 'Magnetic', 'Case', 'Charger', 'Cable'])
+function brandOf(p) {
+  const w = String(p.name || '').trim().split(/\s+/)[0] || ''
+  return /^[A-Z][A-Za-z0-9-]+$/.test(w) && !GENERIC.has(w) ? w : ''
 }
-let timer = null
-onMounted(() => {
-  timer = setInterval(() => {
-    // Respect people who prefer less motion, and stop while hovered or focused.
-    if (!paused.value && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) go(slide.value + 1)
-  }, 6000)
+function brandsOf(list, n) {
+  const seen = []
+  for (const p of list) {
+    const b = brandOf(p)
+    if (b && !seen.includes(b)) seen.push(b)
+    if (seen.length >= n) break
+  }
+  return seen
+}
+function joinList(items) {
+  if (locale.value === 'ar') return items.length > 1 ? `${items.slice(0, -1).join(' و')} و${items[items.length - 1]}` : items[0] || ''
+  return items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : items[0] || ''
+}
+
+const heroLead = computed(() => {
+  const brands = brandsOf(products.value, 3)
+  const pay = tp('Pay cash on delivery and follow your order from your account.')
+  return brands.length >= 2 ? `${tp('Brands like {brands}.').replace('{brands}', joinList(brands))} ${pay}` : pay
 })
-onUnmounted(() => clearInterval(timer))
+
+// A large frame wants a larger copy of the same catalogue photograph (the photo service resizes by its w=).
+const heroSmall = '/images/hero-800.jpg'
+const sized = (p, w) => productImageUrl(p).replace(/([?&])w=\d+/, `$1w=${w}`)
+const big = (p) => sized(p, 1600)
+const srcsetOf = (p) => (/[?&]w=\d+/.test(productImageUrl(p)) ? [600, 1000, 1600].map((w) => `${sized(p, w)} ${w}w`).join(', ') : undefined)
+
+// ----- The range: one chapter for each section of the shop -----
+const GROUPS = ['chargers', 'earphones', 'cases', 'powerbanks']
+function countLine(n) {
+  if (locale.value !== 'ar') return n === 1 ? '1 product' : `${n} products`
+  if (n === 1) return 'منتج واحد'
+  if (n === 2) return 'منتجان'
+  if (n <= 10) return `${n} منتجات`
+  return `${n} منتجًا`
+}
+const chapters = computed(() =>
+  GROUPS.map((g) => {
+    const items = products.value.filter((p) => categoryGroup(p.category) === g)
+    if (!items.length) return null
+    const pic = items.find((p) => inStock(p) && hasPhoto(p)) || items.find(hasPhoto) || items[0]
+    const from = Math.min(...items.map((p) => Number(p.price) || Infinity))
+    const brands = brandsOf(items, 3)
+    const parts = [`${countLine(items.length)}، ${tp('from')} ${format(from)}.`]
+    if (locale.value !== 'ar') parts[0] = `${countLine(items.length)}, ${tp('from')} ${format(from)}.`
+    if (brands.length) parts.push(`${tp('Brands')}: ${joinList(brands)}.`)
+    return { key: g, label: t(`cats.${g}`), pic, photo: big(pic), srcset: srcsetOf(pic), line: parts.join(' ') }
+  }).filter(Boolean),
+)
+const chapterKey = computed(() => `${locale.value}:${chapters.value.map((c) => c.pic.productID).join(',')}`)
+const used = computed(() => new Set(chapters.value.map((c) => c.pic.productID)))
+
+// ----- The band: offers, else best sellers, else one product from each section -----
+const band = computed(() => {
+  const free = products.value.filter((p) => inStock(p) && !used.value.has(p.productID))
+  const offers = free.filter(isOnSale).sort((a, b) => discountPercent(b) - discountPercent(a))
+  if (offers.length >= 2)
+    return { title: 'Offers on now', lead: 'The old price is crossed out next to the new one.', items: offers.slice(0, 4), to: { name: 'products', query: { offers: '1' } } }
+  const sold = free.filter((p) => Number(p.soldCount) > 0).sort((a, b) => Number(b.soldCount) - Number(a.soldCount))
+  if (sold.length >= 4)
+    return { title: 'Most ordered', lead: 'Counted from the orders placed on this site.', items: sold.slice(0, 4), to: { name: 'products' } }
+  const picks = []
+  for (const g of GROUPS) {
+    const p = free.find((x) => categoryGroup(x.category) === g && hasPhoto(x))
+    if (p) picks.push(p)
+  }
+  return { title: 'One from each section', lead: 'All four are in stock and ready to order.', items: picks, to: { name: 'products' } }
+})
+
+// ----- Tracking -----
+const steps = ['Placed', 'Processing', 'Shipped', 'Delivered']
+const trackItem = computed(() => {
+  const taken = new Set([...used.value, ...band.value.items.map((p) => p.productID)])
+  return products.value.find((p) => hasPhoto(p) && !taken.has(p.productID)) || null
+})
+const ordersLink = computed(() => (auth.token ? { name: 'customerOrders' } : { name: 'login', query: { next: '/customer/orders' } }))
+
+// ----- Questions -----
+const faq = computed(() => [
+  { icon: 'cash', q: tp('How do I pay?'), a: tp('Cash on delivery. The card form on the site is in test mode for now and takes no real payment.') },
+  {
+    icon: 'truck',
+    q: tp('When does my order arrive?'),
+    a: tp('In {city}: the same or the next day. Other cities in Saudi Arabia: 2 to 5 business days.').replace('{city}', localCity.value),
+  },
+  { icon: 'refresh', q: tp('Can I return a product?'), a: tp('Yes, within 7 days of receiving it. Request the return from My orders and choose a reason.') },
+  { icon: 'user', q: tp('Do I need an account to order?'), a: tp('Yes. Sign up with your email, and confirm it from the link we send before your first order.') },
+])
+
+function goPrimary() {
+  if (auth.role === 'Warehouse Manager') return router.push({ name: 'warehouseDashboard' })
+  if (auth.role === 'Retail Salesperson') return router.push({ name: 'salesDashboard' })
+  if (auth.role === 'Admin') return router.push({ name: 'adminDashboard' })
+  return router.push({ name: 'products' })
+}
 
 async function loadProducts() {
   try {
     const res = await api.get('/api/products')
     if (Array.isArray(res.data)) products.value = groupVariants(res.data)
   } catch {
-    // The home page still works without the product strip.
+    // The hero, tracking and questions still stand without the catalogue.
   }
 }
 
-function goPrimary() {
-  if (!auth.token || auth.role === 'Customer') return router.push({ name: 'products' })
-  if (auth.role === 'Warehouse Manager') return router.push({ name: 'warehouseDashboard' })
-  if (auth.role === 'Retail Salesperson') return router.push({ name: 'salesDashboard' })
-  if (auth.role === 'Admin') return router.push({ name: 'adminDashboard' })
-  return router.push({ name: 'home' })
+// ----- Screens: one section per screen under the site's sticky header -----
+const html = document.documentElement
+let ro = null
+function measure() {
+  const top = document.querySelector('.stickyTop')
+  const bar = document.querySelector('.bottomBar')
+  const h = top ? Math.round(top.getBoundingClientRect().height) : 0
+  const b = bar && getComputedStyle(bar).display !== 'none' ? Math.round(bar.getBoundingClientRect().height) : 0
+  html.style.setProperty('--hdr', `${h}px`)
+  html.style.setProperty('--hm-bar', `${b}px`)
 }
 
-onMounted(() => {
-  loadProducts()
+// ----- The kit: motion layer and the photo-chapters moment -----
+function linkCss(href) {
+  if (document.querySelector(`link[href="${href}"]`)) return
+  const l = document.createElement('link')
+  l.rel = 'stylesheet'
+  l.href = href
+  document.head.appendChild(l)
+}
+const rangeEl = ref(null)
+let moments = null
+async function mountRange() {
+  await nextTick()
+  const el = rangeEl.value
+  if (!el || el.__momentP) return
+  try {
+    window.__momentsManual = true
+    moments ||= await import(/* @vite-ignore */ `${KIT}moments/moments.js`)
+    await moments.mount(el)
+  } catch (e) {
+    console.warn('home: the range stays still', e)
+  }
+}
+function destroyRange() {
+  try {
+    rangeEl.value?.__moment?.destroy?.()
+  } catch {
+    /* the section is being replaced anyway */
+  }
+}
+watch(chapterKey, () => {
+  destroyRange()
+  mountRange()
+}, { flush: 'pre' })
+
+onMounted(async () => {
+  measure()
+  const top = document.querySelector('.stickyTop')
+  if (top && 'ResizeObserver' in window) {
+    ro = new ResizeObserver(measure)
+    ro.observe(top)
+  }
+  window.addEventListener('resize', measure)
+  linkCss(`${KIT}motion/motion.css`)
+  import(/* @vite-ignore */ `${KIT}motion/motion.js`)
+    .then((m) => m.init())
+    .catch(() => {})
   loadCategories()
   loadSettings()
+  loadDelivery()
+  await loadProducts()
+  mountRange()
+})
+onUnmounted(() => {
+  destroyRange()
+  ro?.disconnect()
+  window.removeEventListener('resize', measure)
 })
 </script>
 
 <style scoped>
 /*
- * Home page, polished with unslop by Damir Sokolovsky (@heydamir, CC BY 4.0).
- * Direction: a well-kept shop counter. Black shelves and brass for the hero and the closing band,
- * quiet light surfaces everywhere else, gold only on the main action and the headline.
- * Spacing on a 4px grid; radii: controls 10, cards 16, large panels 20.
+ * One system for the page: the kit's spacing and type tokens, set on every section from the brand's own
+ * values (black and gold, Cairo and IBM Plex Sans Arabic). Headings at 500, no letter spacing on Arabic.
+ * One screen is the viewport under the site's sticky header (--hdr, measured on mount).
  */
-.home {
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
-}
-
-/* ----- Hero slider ----- */
-.slider {
-  position: relative;
-}
-.hero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.slider .hero {
-  min-height: 420px;
-}
-.heroText {
-  flex: 1 1 460px;
-  min-width: 0;
-  min-height: 380px;
-  padding: 48px;
-  border-radius: 20px;
-  background: #0f0e0c;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #fff;
+.hm {
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --font-text: var(--font-body);
+  --font-display: var(--font-head);
+  --display-weight: 500;
+  --display-tracking: 0;
+  --t-small: 14px;
+  --t-lead: 19px;
+  --t-h3: 26px;
+  --nav: var(--hdr, 0px);
+  --bar: var(--hm-bar, 0px);
+  --action: var(--ink);
+  --action-ink: #fff;
+  --card: #fff;
+  --line-strong: var(--border-strong);
+  --screen: calc(100vh - var(--hdr, 0px));
+  --screen: calc(100svh - var(--hdr, 0px));
+  --hm-text: #4d473e; /* body text at 8:1 on the ground */
+  box-sizing: border-box;
+  min-height: var(--screen);
+  padding-block: var(--s-8);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 16px;
+  gap: var(--s-6);
+  color: var(--hm-text);
 }
-.h1 {
+/* a focus ring in ink: the gold one is too faint on the light ground */
+.hm a:focus-visible,
+.hm button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.wrap {
+  width: 100%;
+}
+.hm-col {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: inherit;
+}
+.hm h1,
+.hm h2 {
   margin: 0;
-  color: #f3eee4;
-  font-weight: 600;
-  font-size: clamp(30px, 3.6vw, 44px);
-  line-height: 1.35;
+  font-family: var(--font-head);
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0;
 }
-.gold {
-  color: var(--gold-light);
+.hm h2 {
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.3;
+  max-width: 22ch;
 }
-.sub {
+.hm-lead {
   margin: 0;
-  color: #b9ad94;
-  font-size: 18px;
+  font-size: var(--t-lead);
   line-height: 1.7;
-  max-width: 34rem;
+  color: var(--hm-text);
+  max-width: 40ch;
 }
-.cta {
+
+/* ----- Buttons: one solid action, the second as a text link with an arrow ----- */
+.hm-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 8px;
+  align-items: center;
+  gap: var(--s-5);
 }
-.goldBtn {
-  height: 48px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--gold);
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 600;
+.btn {
+  font: inherit;
+  cursor: pointer;
   text-decoration: none;
+}
+.hm-btn {
+  height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--action);
+  color: var(--action-ink);
+  font-size: 16px;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.goldBtn:hover {
-  background: var(--gold-light);
-}
-.goldBtn:active {
-  transform: scale(0.98);
-}
-.outlineBtn {
-  height: 48px;
-  padding: 0 20px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #f3eee4;
+.hm-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--ink);
   font-size: 16px;
   font-weight: 500;
   text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  transition: border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  background: none;
+  border: 0;
+  padding: 0;
+  height: auto;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  text-decoration-color: transparent;
+  position: relative;
+  transition: text-decoration-color 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.outlineBtn:hover {
-  border-color: rgba(255, 255, 255, 0.32);
-  background: rgba(255, 255, 255, 0.04);
+.hm-arrow::before {
+  content: '';
+  position: absolute;
+  inset: -10px -4px;
 }
-.heroMedia {
-  flex: 1 1 460px;
-  min-width: 0;
-  min-height: 380px;
-  border-radius: 20px;
+.hm-arrow:hover,
+.hm-arrow:focus-visible {
+  text-decoration-color: currentColor;
+}
+.hm-arrowIcon {
+  flex: none;
+  transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* the arrow points the way the line reads: left in Arabic */
+[dir='rtl'] .hm-arrowIcon {
+  transform: scaleX(-1);
+}
+.hm-arrow:hover .hm-arrowIcon {
+  transform: translateX(3px);
+}
+[dir='rtl'] .hm-arrow:hover .hm-arrowIcon {
+  transform: scaleX(-1) translateX(3px);
+}
+
+/* ----- 1. Hero ----- */
+.hm-hero {
+  justify-content: flex-start;
+}
+.hm-hero .hm-col {
+  justify-content: flex-start;
+}
+.hm-heroIn {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+.hm-hero {
+  padding-block: var(--s-7) calc(var(--s-5) + var(--bar));
+  gap: var(--s-6);
+}
+.hm-heroHead {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--s-5);
+  row-gap: var(--s-5);
+  align-items: start;
+}
+.hm-hero h1 {
+  grid-column: 1 / span 6;
+  font-size: clamp(36px, 4.2vw, 60px);
+  line-height: 1.25;
+}
+.hm-heroSide {
+  grid-column: 7 / span 6;
+  display: grid;
+  gap: var(--s-5);
+}
+.hm-heroSide .hm-lead {
+  font-size: 17px;
+}
+.hm-facts {
+  margin: 0;
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--t-small);
+  color: var(--hm-text);
+}
+.hm-heroPic {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: min(220px, 24vh);
+  margin: 0;
+  border-radius: var(--r-lg);
   overflow: hidden;
-  background: #dce9ec;
+  background: #cfe3e6;
 }
-.heroMedia img {
+.hm-heroPic img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 380px;
+  object-fit: cover;
+  object-position: 50% 60%;
+  display: block;
+}
+
+/* ----- 2. Range (the moment's own CSS lays it out; this only sets the brand's type) ----- */
+.hm-range .hm-lead {
+  font-size: 17px;
+}
+
+/* ----- 3. Dark band: the ground runs edge to edge behind the wrap ----- */
+.hm-band {
+  position: relative;
+  isolation: isolate;
+  gap: var(--s-6);
+}
+.hm-band::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  background: #0f0e0c;
+  z-index: -1;
+}
+.hm-band h2 {
+  color: #f3eee4;
+}
+.hm-band .hm-lead {
+  color: #b9ad94;
+  font-size: 17px;
+}
+.hm-band .hm-arrow {
+  color: #f3eee4;
+}
+.hm-bandHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-5);
+  flex-wrap: wrap;
+}
+.hm-bandHead > div {
+  display: grid;
+  gap: var(--s-3);
+}
+.hm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-5);
+}
+.hm-grid :deep(.add) {
+  height: 48px;
+}
+.hm-grid :deep(.sold) {
+  color: var(--text);
+}
+
+/* ----- 4. Tracking: the words and the order card side by side ----- */
+.hm-split {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--s-5);
+  row-gap: var(--s-7);
+  align-items: start;
+}
+.hm-trackText {
+  grid-column: 1 / span 5;
+  display: grid;
+  gap: var(--s-5);
+  justify-items: start;
+}
+.hm-trackText p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.8;
+  max-width: 40ch;
+}
+.hm-order {
+  grid-column: 7 / span 6;
+  display: grid;
+  gap: var(--s-5);
+  padding: 40px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 48px -32px rgba(20, 20, 20, 0.28);
+}
+.hm-orderTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+}
+.hm-orderTitle {
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: 20px;
+  color: var(--ink);
+}
+.hm-orderState {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gold-text);
+}
+.hm-orderState::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.hm-orderRows {
+  margin: 0;
+  display: grid;
+  gap: var(--s-2);
+  font-size: 15px;
+}
+.hm-orderRows div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.hm-orderRows dt {
+  color: var(--text);
+}
+.hm-orderRows dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.hm-orderItem {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+.hm-orderItem img {
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
   object-fit: cover;
   display: block;
 }
-.arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(15, 14, 12, 0.6);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  z-index: 2;
-  transition: background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.arrow:hover {
-  background: rgba(15, 14, 12, 0.8);
-}
-.arrow.prev {
-  inset-inline-start: 12px;
-}
-.arrow.next {
-  inset-inline-end: 12px;
-}
-.dots {
-  position: absolute;
-  bottom: 16px;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-  z-index: 2;
-}
-[dir='rtl'] .dots {
-  transform: translateX(50%);
-}
-/* The current slide is a longer bar; it switches without animating its width. */
-.dotBtn {
-  width: 8px;
-  height: 8px;
-  border-radius: 4px;
-  border: 0;
-  padding: 0;
-  background: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
-  transition: background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.dotBtn.on {
-  width: 24px;
-  background: var(--gold);
-}
-.slide-enter-active,
-.slide-leave-active {
-  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.slide-enter-from,
-.slide-leave-to {
-  opacity: 0;
-}
-
-/* ----- Sections ----- */
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  scroll-margin-top: 150px; /* clear the sticky header when jumped to */
-}
-.sectionHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.sectionTitle {
-  margin: 0;
+.hm-orderName {
   color: var(--ink);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-.more {
-  color: var(--text);
-  font-size: 15px;
   font-weight: 500;
-  text-decoration: none;
-  transition: color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.more:hover {
+.hm-orderPrice {
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
 }
-
-/* Categories: quiet light cards, the icon in the text colour. */
-.cats {
+.hm-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  position: relative;
 }
-.cat {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  text-decoration: none;
-  color: var(--ink);
-  transition: border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+/* the line between the dots: drawn as far as the current step */
+.hm-steps::before,
+.hm-steps::after {
+  content: '';
+  position: absolute;
+  top: 11px;
+  inset-inline-start: 12.5%;
+  height: 2px;
+  background: var(--border);
+  width: 75%;
 }
-.cat:hover {
-  border-color: var(--border-strong);
-  background: #fdfbf7;
+.hm-steps::after {
+  background: var(--ink);
+  width: 50%;
 }
-.catIcon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--ink);
+.hm-steps li {
+  position: relative;
+  z-index: 1;
   display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-.catText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.catName {
-  font-weight: 600;
-  font-size: 16px;
-  color: var(--ink);
-}
-.catCount {
+  justify-items: center;
+  gap: var(--s-2);
   font-size: 13px;
   color: var(--muted);
+  text-align: center;
 }
-
-/* No offers yet: a quiet note, not another black block. */
-.noOffers {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 20px 24px;
-  border-radius: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-.noOffersIcon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+.hm-steps li.done {
   color: var(--ink);
+}
+.hm-stepDot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
   display: grid;
   place-items: center;
-  flex-shrink: 0;
+  box-sizing: border-box;
 }
-.noOffersText {
-  display: grid;
-  gap: 4px;
-  flex: 1;
-  min-width: 200px;
-}
-.noOffersText strong {
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 600;
-}
-.noOffersText span {
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.6;
-}
-.noOffersBtn {
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 500;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  transition: border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.noOffersBtn:hover {
+.hm-steps li.done .hm-stepDot {
+  background: var(--ink);
   border-color: var(--ink);
+  color: #fff;
 }
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
-  gap: 20px;
-}
-
-/* Why shop here: one quiet row, titles readable on the light cards. */
-.why {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: 12px;
-}
-.whyItem {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 20px;
-  border-radius: 16px;
+.hm-steps li.now .hm-stepDot {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 6px solid var(--ink);
 }
-.whyIcon {
-  color: var(--ink);
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-.whyText {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.whyTitle {
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 16px;
-}
-.whyBody {
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-/* Closing band: the second and last dark moment on the page. */
-.ctaBand {
-  background: #0f0e0c;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  padding: 32px 40px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-.ctaTitle {
+.hm-orderNote {
   margin: 0;
-  color: #f3eee4;
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-.ctaSub {
-  margin: 8px 0 0;
-  color: #b9ad94;
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 13px;
+  color: var(--text);
 }
 
-@media (max-width: 700px) {
-  .arrow {
+/* ----- 5. Questions ----- */
+.hm-faqGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--s-5);
+  row-gap: var(--s-6);
+  align-items: start;
+}
+.hm-faqHead {
+  grid-column: 1 / span 5;
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+}
+.hm-faqHead .hm-lead {
+  font-size: 17px;
+}
+.hm-faqList {
+  grid-column: 7 / span 6;
+  margin: 0;
+  border-top: 1px solid var(--border-strong);
+}
+.hm-q {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-5) 0;
+  border-bottom: 1px solid var(--border-strong);
+}
+.hm-q dt {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.hm-qIcon {
+  flex: none;
+  color: var(--gold-text);
+}
+.hm-q dd {
+  margin: 0;
+  padding-inline-start: 32px;
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 56ch;
+}
+
+/* ----- 6. Close: the shop's name set as large as the wrap allows ----- */
+.hm-close {
+  padding-block: var(--s-8) var(--s-6);
+}
+.hm-close .hm-col {
+  justify-content: center;
+  gap: var(--s-8);
+}
+.hm-logo {
+  grid-column: 11 / span 2;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-lg);
+  display: block;
+}
+.hm-closeHead {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--s-5);
+  align-items: center;
+}
+.hm-closeText h2 {
+  max-width: none;
+}
+.hm-closeText {
+  grid-column: 1 / span 8;
+  display: grid;
+  gap: var(--s-5);
+  justify-items: start;
+}
+.hm-word {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 500;
+  /* the name fills the wrap and never past it (its width is about 6.4 times its size) */
+  font-size: min(196px, calc((100vw - 40px) / 6.6));
+  line-height: 1.05;
+  color: var(--ink);
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+/* the Latin name is longer: about ten times its size */
+[dir='ltr'] .hm-word {
+  font-size: min(150px, calc((100vw - 40px) / 10.4));
+}
+
+/* ----- Tablet ----- */
+@media (max-width: 1023px) {
+  .hm-hero h1 {
+    grid-column: 1 / -1;
+  }
+  .hm-heroSide {
+    grid-column: 1 / -1;
+  }
+  .hm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hm-trackText,
+  .hm-order {
+    grid-column: 1 / -1;
+  }
+  .hm-faqHead,
+  .hm-faqList {
+    grid-column: 1 / -1;
+  }
+  /* a tall screen: the name on two lines, one word each, as large as the width allows */
+  .hm-word {
+    white-space: normal;
+    font-size: min(260px, calc((100vw - 32px) / 3.5));
+    line-height: 1.15;
+  }
+  [dir='ltr'] .hm-word {
+    font-size: min(200px, calc((100vw - 32px) / 5.4));
+  }
+  .hm-closeText {
+    grid-column: 1 / span 8;
+  }
+  .hm-logo {
+    grid-column: 10 / span 3;
+  }
+}
+
+/* ----- Small phones: one product card, its name has room ----- */
+@media (max-width: 360px) {
+  .hm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hm-grid > :nth-child(n + 2) {
     display: none;
   }
-  .slider .hero {
-    min-height: 0;
-  }
 }
-@media (max-width: 560px) {
-  .home {
-    gap: 32px;
+
+/* ----- Phone ----- */
+@media (max-width: 639px) {
+  .hm {
+    padding-block: var(--s-7);
+    gap: var(--s-5);
   }
-  .heroText {
-    min-height: 0;
-    padding: 28px 20px 32px;
-    gap: 12px;
+  .hm-hero {
+    padding-block: var(--s-5) calc(var(--s-4) + var(--bar));
+    gap: var(--s-5);
   }
-  .h1 {
-    font-size: 28px;
+  .hm-hero h1 {
+    font-size: 32px;
   }
-  .sub {
+  .hm-heroSide {
+    grid-column: 1 / -1;
+    gap: var(--s-4);
+  }
+  .hm-heroSide .hm-lead,
+  .hm-lead {
     font-size: 16px;
   }
-  .heroMedia,
-  .heroMedia img {
+  .hm-heroPic {
     min-height: 200px;
   }
-  .sectionTitle {
-    font-size: 20px;
+  .hm h2 {
+    font-size: 26px;
   }
-  .cats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+  .hm-order {
+    padding: var(--s-5);
   }
-  .cat {
-    padding: 12px;
-    gap: 8px;
+  .hm-orderItem {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
   }
-  .catIcon {
-    width: 36px;
-    height: 36px;
+  .hm-orderItem img {
+    width: 56px;
+    height: 56px;
   }
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+  .hm-q dt {
+    font-size: 17px;
   }
-  .ctaBand {
-    padding: 24px 20px;
+  .hm-q {
+    padding: var(--s-4) 0;
+  }
+  /* one row of two on a phone, so the band stays one screen; the link opens the rest */
+  .hm-grid > :nth-child(n + 3) {
+    display: none;
+  }
+  .hm-q dd {
+    padding-inline-start: 0;
+  }
+  .hm-close {
+    padding-block: var(--s-7) calc(var(--s-5) + var(--bar));
+  }
+  .hm-logo {
+    grid-column: 10 / span 3;
+  }
+  .hm-band {
+    padding-bottom: calc(var(--s-7) + var(--bar));
+  }
+}
+</style>
+
+<style>
+/* The page around the home's sections: no padding of its own, so each section owns its screen. */
+main.content.wide:has(> .hm-hero) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+/* The site's header is sticky in the flow (not laid over the page), so the range's pinned box starts under it. */
+main [data-moment='photo-chapters'][data-moment].is-live > .mo-ph {
+  top: var(--hdr, 0px);
+  height: calc(100vh - var(--hdr, 0px));
+  height: calc(100svh - var(--hdr, 0px));
+  padding-top: var(--s-6);
+}
+/* The moment's panel sits at the start corner of the photograph, so in Arabic on its right. */
+[dir='rtl'] [data-moment='photo-chapters'].is-live .mo-ph__panel {
+  left: auto;
+  right: var(--s-5);
+}
+[data-moment='photo-chapters'] .mo-ph__ch h3 {
+  letter-spacing: 0;
+}
+[data-moment='photo-chapters'] .mo-ph__words .hm-arrow {
+  justify-self: start;
+  margin-top: var(--s-2);
+}
+@media (max-width: 639px) {
+  [dir='rtl'] [data-moment='photo-chapters'].is-live .mo-ph__panel {
+    left: var(--s-3);
+    right: var(--s-3);
   }
 }
 </style>

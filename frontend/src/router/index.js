@@ -148,5 +148,11 @@ router.beforeEach((to) => {
   }
 })
 
+// The kit's motion layer (hover steps, the hero's entrance) runs on the home page only.
+router.afterEach((to) => {
+  if (to.name === 'home') delete document.documentElement.dataset.motion
+  else document.documentElement.dataset.motion = 'off'
+})
+
 export default router
 
