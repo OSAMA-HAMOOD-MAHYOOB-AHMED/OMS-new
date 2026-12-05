@@ -76,12 +76,12 @@ export default function AdminReportsScreen() {
       </View>
 
       <View style={styles.statRow}>
-        <StatCard icon="cash-outline" label={tp('Gross revenue')} value={format(totals.revenue)} tint={colors.goldText} />
-        <StatCard icon="receipt-outline" label={tp('Total orders')} value={String(totals.orders)} tint={colors.ink} />
+        <StatCard label={tp('Gross revenue')} value={format(totals.revenue)} />
+        <StatCard label={tp('Total orders')} value={String(totals.orders)} />
       </View>
       <View style={styles.statRow}>
-        <StatCard icon="trending-up-outline" label={tp('Avg order value')} value={format(totals.avg)} tint={colors.goldText} />
-        <StatCard icon="checkmark-circle-outline" label={tp('Delivered revenue')} value={format(delivered)} tint={colors.success} />
+        <StatCard label={tp('Avg order value')} value={format(totals.avg)} />
+        <StatCard label={tp('Delivered revenue')} value={format(delivered)} />
       </View>
 
       <SectionTitle>{tp('Order Status Breakdown')}</SectionTitle>

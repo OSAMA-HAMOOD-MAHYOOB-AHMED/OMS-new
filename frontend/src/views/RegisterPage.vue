@@ -9,7 +9,7 @@
         <label class="field" :class="{ invalid: showError('name') }">
           <span class="lbl">{{ tp('Full Name') }}</span>
           <div class="input">
-            <span class="glyph" aria-hidden="true">👤</span>
+            <span class="glyph" aria-hidden="true"><AppIcon name="user" :size="18" /></span>
             <input
               v-model.trim="name"
               :placeholder="tp('Ahmed Ali')"
@@ -24,7 +24,7 @@
         <label class="field" :class="{ invalid: showError('phone') }">
           <span class="lbl">{{ tp('Phone') }}</span>
           <div class="input">
-            <span class="glyph" aria-hidden="true">📞</span>
+            <span class="glyph" aria-hidden="true"><AppIcon name="phone" :size="18" /></span>
             <input
               v-model.trim="phone"
               placeholder="+966 50 123 4567"
@@ -39,7 +39,7 @@
         <label class="field" :class="{ invalid: showError('email') }">
           <span class="lbl">{{ tp('Email Address') }}</span>
           <div class="input">
-            <span class="glyph" aria-hidden="true">✉</span>
+            <span class="glyph" aria-hidden="true"><AppIcon name="mail" :size="18" /></span>
             <input
               v-model.trim="email"
               type="email"
@@ -55,7 +55,7 @@
         <label class="field" :class="{ invalid: showError('address') }">
           <span class="lbl">{{ tp('Address') }}</span>
           <div class="input">
-            <span class="glyph" aria-hidden="true">📍</span>
+            <span class="glyph" aria-hidden="true"><AppIcon name="pin" :size="18" /></span>
             <input
               v-model.trim="address"
               :placeholder="tp('Riyadh, Saudi Arabia')"
@@ -70,7 +70,7 @@
         <label class="field" :class="{ invalid: showError('password') }">
           <span class="lbl">{{ tp('Password') }}</span>
           <div class="input">
-            <span class="glyph" aria-hidden="true">🔒</span>
+            <span class="glyph" aria-hidden="true"><AppIcon name="lock" :size="18" /></span>
             <input
               v-model="password"
               type="password"
@@ -101,6 +101,7 @@
 </template>
 
 <script setup>
+import AppIcon from '../components/AppIcon.vue'
 import { useI18n } from '../i18n'
 import { computed, reactive, ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
@@ -216,14 +217,13 @@ applyValidation()
 .h2 {
   margin: 0;
   font-size: 28px;
-  font-weight: 950;
-  letter-spacing: -0.6px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .sub {
   margin: 8px 0 0;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.45;
 }
 .form {
@@ -242,17 +242,17 @@ applyValidation()
 }
 .fieldError {
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 600;
   color: #b42318;
 }
 .hint {
   font-size: 11px;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 600;
 }
 .lbl {
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: #3A352D;
 }
 .input {
@@ -276,7 +276,7 @@ input {
   outline: none;
   background: transparent;
   color: var(--text-h);
-  font-weight: 650;
+  font-weight: 600;
 }
 .btn {
   border: 0;
@@ -285,7 +285,7 @@ input {
   color: white;
   padding: 12px 14px;
   border-radius: 12px;
-  font-weight: 950;
+  font-weight: 700;
   margin-top: 4px;
   box-shadow: var(--shadow-sm);
 }
@@ -302,7 +302,7 @@ input {
   text-align: center;
 }
 .link {
-  font-weight: 900;
+  font-weight: 700;
 }
 .error {
   margin-top: 10px;
@@ -323,7 +323,7 @@ input {
   color: #3A352D;
   text-decoration: none;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .adminLink:hover {
   color: var(--brand-blue);

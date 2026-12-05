@@ -1,7 +1,7 @@
 <template>
   <div class="wrap">
     <div class="card">
-      <div class="icon" aria-hidden="true">✉</div>
+      <div class="icon" aria-hidden="true"><AppIcon name="mail" :size="28" /></div>
       <h2 class="h2">{{ tp('Check your email') }}</h2>
       <p class="sub">
         {{ tp('We sent a verification link to') }}
@@ -33,6 +33,7 @@
 </template>
 
 <script setup>
+import AppIcon from '../components/AppIcon.vue'
 import { useI18n } from '../i18n'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -130,13 +131,13 @@ onUnmounted(() => {
 .h2 {
   margin: 0;
   font-size: 28px;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .sub {
   margin: 10px 0 0;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.55;
 }
 .steps {
@@ -144,7 +145,7 @@ onUnmounted(() => {
   padding-inline-start: 20px;
   text-align: start;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.55;
   font-size: 14px;
 }
@@ -160,7 +161,7 @@ onUnmounted(() => {
 }
 .devInbox a {
   color: #85652A;
-  font-weight: 900;
+  font-weight: 700;
 }
 .success {
   margin: 12px 0 0;
@@ -193,7 +194,7 @@ onUnmounted(() => {
   align-items: center;
   padding: 12px 14px;
   border-radius: 12px;
-  font-weight: 950;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 }

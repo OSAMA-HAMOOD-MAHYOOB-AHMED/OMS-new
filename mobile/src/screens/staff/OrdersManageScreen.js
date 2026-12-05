@@ -6,7 +6,7 @@ import { useApi } from '../../api/useApi'
 import { Card, Chip, Empty, ErrorBox, InfoBox, Loading, StatusBadge } from '../../components/ui'
 import { ROLES, useAuth } from '../../context/AuthContext'
 import { useCurrency } from '../../context/CurrencyContext'
-import { colors, radius } from '../../theme'
+import { colors, radius, fonts } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
 import { formatDate, isPickupOrder, ORDER_STATUSES, paymentMethodLabel, shippingServiceName } from '../../utils/format'
 
@@ -229,9 +229,9 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, minHeight: 44, marginStart: 8, fontSize: 15, color: colors.text },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  id: { fontWeight: '800', color: colors.text, fontSize: 15, flex: 1, marginEnd: 8 },
+  id: { fontFamily: fonts.semibold, color: colors.text, fontSize: 15, flex: 1, marginEnd: 8 },
   soft: { color: colors.textSoft, marginTop: 4 },
-  total: { fontWeight: '800', color: colors.text },
+  total: { fontFamily: fonts.semibold, color: colors.text },
   shipBox: { backgroundColor: colors.sand2, borderRadius: 10, padding: 10, marginBottom: 12 },
   shipTitle: { fontWeight: '700', color: colors.text },
   trackRow: { flexDirection: 'row', gap: 8, marginTop: 8 },

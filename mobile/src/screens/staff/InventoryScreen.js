@@ -4,7 +4,7 @@ import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet,
 import { api } from '../../api/client'
 import { useApi } from '../../api/useApi'
 import { Button, Card, Empty, ErrorBox, InfoBox, Input, Loading } from '../../components/ui'
-import { colors, radius } from '../../theme'
+import { colors, radius, fonts } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
 import { formatDate } from '../../utils/format'
 import { tp } from '../../i18n'
@@ -175,13 +175,13 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   searchInput: { flex: 1, minHeight: 44, marginStart: 8, fontSize: 15, color: colors.text },
-  name: { fontWeight: '800', color: colors.text, fontSize: 15 },
+  name: { fontFamily: fonts.semibold, color: colors.text, fontSize: 15 },
   soft: { color: colors.textSoft, marginTop: 2, fontSize: 13 },
   statsRow: { flexDirection: 'row', marginTop: 12, backgroundColor: colors.bg, borderRadius: radius.sm, padding: 10 },
   stat: { flex: 1, alignItems: 'center' },
-  statValue: { fontSize: 18, fontWeight: '800', color: colors.text },
+  statValue: { fontSize: 18, fontFamily: fonts.semibold, color: colors.text },
   statLabel: { fontSize: 11, color: colors.textSoft, marginTop: 2 },
   backdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, paddingBottom: 32 },
-  sheetTitle: { fontSize: 18, fontWeight: '800', color: colors.text },
+  sheetTitle: { fontSize: 18, fontFamily: fonts.semibold, color: colors.text },
 })

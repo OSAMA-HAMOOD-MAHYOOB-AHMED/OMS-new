@@ -201,9 +201,10 @@ export function StatusBadge({ status, pickup = false }) {
   )
 }
 
-export function Chip({ label, active, onPress }) {
+export function Chip({ label, active, onPress, icon }) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]}>
+    <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive, icon && styles.chipWithIcon]}>
+      {icon ? <Ionicons name={icon} size={16} color={active ? '#fff' : colors.textSoft} /> : null}
       {/* One line: Android sometimes measures Arabic a little short and would wrap the last word away. */}
       <Text style={[styles.chipText, active && { color: '#fff' }]} numberOfLines={1}>
         {tp(label)}
@@ -212,12 +213,10 @@ export function Chip({ label, active, onPress }) {
   )
 }
 
-export function StatCard({ icon, label, value, tint = colors.primary }) {
+/** A number and its label. No icon or colour: the figure is the point. */
+export function StatCard({ label, value }) {
   return (
     <View style={[styles.card, styles.stat]}>
-      <View style={[styles.statIcon, { backgroundColor: tint + '1a' }]}>
-        <Ionicons name={icon} size={20} color={tint} />
-      </View>
       <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
@@ -312,7 +311,7 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipText: { fontSize: 13, fontFamily: fonts.medium, color: colors.text },
   stat: { flex: 1, marginHorizontal: 4, padding: spacing.md },
-  statIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  chipWithIcon: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statValue: { fontSize: 20, fontFamily: fonts.headingHeavy, color: colors.text },
   statLabel: { fontSize: 12, fontFamily: fonts.regular, color: colors.textSoft, marginTop: 2 },
   kvRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },

@@ -135,7 +135,7 @@ const standard = computed(() => {
 .h1 {
   margin: 0 0 12px;
   font-size: 28px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .h2 {
   margin: 18px 0 6px;

@@ -36,8 +36,8 @@
               <div class="custId" dir="auto">{{ c.address }}</div>
             </td>
             <td>
-              <div class="line"><span class="g" aria-hidden="true">✉</span> {{ c.email }}</div>
-              <div class="line"><span class="g" aria-hidden="true">📞</span> {{ c.phoneNumber }}</div>
+              <div class="line"><span class="g" aria-hidden="true"><AppIcon name="mail" :size="16" /></span> {{ c.email }}</div>
+              <div class="line"><span class="g" aria-hidden="true"><AppIcon name="phone" :size="16" /></span> {{ c.phoneNumber }}</div>
             </td>
             <td class="mutedTd">{{ day(c.createdAt) }}</td>
             <td class="right">
@@ -53,6 +53,7 @@
 </template>
 
 <script setup>
+import AppIcon from '../../components/AppIcon.vue'
 import { useI18n } from '../../i18n'
 import { onMounted, ref } from 'vue'
 import { api } from '../../api/client'
@@ -110,14 +111,13 @@ onMounted(load)
 .h1 {
   margin: 0;
   font-size: 30px;
-  font-weight: 950;
-  letter-spacing: -0.8px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .sub {
   margin: 6px 0 0;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .toolbar {
@@ -143,13 +143,13 @@ onMounted(load)
 }
 .searchIcon {
   color: var(--muted);
-  font-weight: 900;
+  font-weight: 700;
 }
 .searchInput {
   border: 0;
   outline: none;
   width: 100%;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--text-h);
   background: transparent;
 }
@@ -169,10 +169,8 @@ onMounted(load)
 thead th {
   text-align: start;
   font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--muted);
-  font-weight: 950;
+  font-weight: 700;
   padding: 12px 14px;
   background: #FAF8F4;
   border-bottom: 1px solid var(--border);
@@ -186,21 +184,21 @@ tbody td {
   text-align: end;
 }
 .strong {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .custId {
   margin-top: 4px;
   font-size: 12px;
   color: var(--muted);
-  font-weight: 750;
+  font-weight: 600;
 }
 .line {
   display: flex;
   gap: 8px;
   align-items: center;
   color: var(--text-h);
-  font-weight: 650;
+  font-weight: 600;
 }
 .g {
   width: 18px;
@@ -210,14 +208,14 @@ tbody td {
 }
 .mutedTd {
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .pill {
   display: inline-flex;
   padding: 6px 10px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   background: rgba(184, 145, 79, 0.12);
   color: #85652A;
   border: 1px solid rgba(184, 145, 79, 0.22);
@@ -233,7 +231,7 @@ tbody td {
   color: white;
   padding: 10px 12px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 .btnGhost {
@@ -241,7 +239,7 @@ tbody td {
   background: #fff;
   padding: 10px 12px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
   color: var(--text-h);
 }

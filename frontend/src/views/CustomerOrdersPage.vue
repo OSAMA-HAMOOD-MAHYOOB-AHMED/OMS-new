@@ -607,8 +607,7 @@ onMounted(load)
 .h1 {
   margin: 0;
   font-size: 34px;
-  font-weight: 950;
-  letter-spacing: -0.9px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .filters {
@@ -622,7 +621,7 @@ onMounted(load)
   border-radius: 14px;
   border: 1px solid var(--border);
   background: #fff;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--text-h);
 }
 .btnGhost {
@@ -630,7 +629,7 @@ onMounted(load)
   background: #fff;
   padding: 10px 12px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
   color: var(--text-h);
 }
@@ -656,14 +655,13 @@ onMounted(load)
   align-items: start;
 }
 .id {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
-  letter-spacing: -0.2px;
 }
 .when {
   margin-top: 6px;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .rightTop {
   display: grid;
@@ -671,7 +669,7 @@ onMounted(load)
   gap: 8px;
 }
 .total {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 
@@ -681,7 +679,7 @@ onMounted(load)
   padding: 6px 10px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   border: 1px solid transparent;
 }
 .bGreen {
@@ -725,25 +723,25 @@ onMounted(load)
   justify-content: space-between;
   gap: 12px;
   color: var(--text-h);
-  font-weight: 650;
+  font-weight: 600;
 }
 .lineRight {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 
 .metaRow {
   margin-top: 12px;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .strong {
   color: var(--text-h);
-  font-weight: 900;
+  font-weight: 700;
 }
 .mutedInline {
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 600;
 }
 .tracking {
   margin-top: 4px;
@@ -765,7 +763,7 @@ onMounted(load)
   color: white;
   padding: 10px 12px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 .small {

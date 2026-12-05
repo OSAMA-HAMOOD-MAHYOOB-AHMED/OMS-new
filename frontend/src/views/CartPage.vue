@@ -21,7 +21,7 @@
           </div>
 
           <div class="right">
-            <button class="trash" type="button" :title="tp('Remove')" @click="cart.remove(it.productID)">🗑</button>
+            <button class="trash" type="button" :title="tp('Remove')" @click="cart.remove(it.productID)"><AppIcon name="trash" :size="18" /></button>
 
             <div class="stepper" role="group" :aria-label="tp('Quantity')">
               <button class="step" type="button" @click="bump(it.productID, -1)">−</button>
@@ -176,7 +176,7 @@
             </div>
 
             <p class="hint secure">
-              <span class="lock" aria-hidden="true">🔒</span>
+              <span class="lock" aria-hidden="true"><AppIcon name="lock" :size="16" /></span>
               {{ tp('Card details are validated locally and never stored. Use test card') }} <code>4111 1111 1111 1111</code>.
             </p>
           </div>
@@ -465,8 +465,7 @@ applyValidation()
 .h1 {
   margin: 0;
   font-size: 34px;
-  font-weight: 950;
-  letter-spacing: -0.9px;
+  font-weight: 700;
   color: var(--text-h);
 }
 
@@ -480,7 +479,7 @@ applyValidation()
   justify-items: start;
 }
 .emptyTitle {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 
@@ -525,19 +524,18 @@ applyValidation()
   min-width: 0;
 }
 .name {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
-  letter-spacing: -0.2px;
 }
 .meta {
   margin-top: 4px;
   font-size: 12px;
   color: var(--muted);
-  font-weight: 800;
+  font-weight: 600;
 }
 .unit {
   margin-top: 8px;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 
@@ -566,13 +564,13 @@ applyValidation()
   border: 0;
   background: #FAF8F4;
   cursor: pointer;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .qty {
   display: grid;
   place-items: center;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
   border-left: 1px solid var(--border);
   border-right: 1px solid var(--border);
@@ -589,7 +587,7 @@ applyValidation()
   gap: 10px;
 }
 .sumTitle {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .row {
@@ -600,10 +598,10 @@ applyValidation()
 }
 .k {
   color: var(--text);
-  font-weight: 750;
+  font-weight: 600;
 }
 .v {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .muted {
@@ -614,7 +612,7 @@ applyValidation()
 }
 .shipVal {
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
   text-align: end;
   max-width: 160px;
 }
@@ -633,14 +631,14 @@ applyValidation()
   flex-wrap: wrap;
 }
 .shipService {
-  font-weight: 900;
+  font-weight: 700;
   color: var(--text-h);
   font-size: 13px;
 }
 .shipMeta {
   font-size: 11px;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.4;
 }
 .testNote {
@@ -659,7 +657,7 @@ applyValidation()
   background: rgba(184, 145, 79, 0.04);
 }
 .cashTitle {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
   margin-bottom: 6px;
 }
@@ -669,7 +667,6 @@ applyValidation()
 }
 .total .big {
   font-size: 22px;
-  letter-spacing: -0.4px;
 }
 
 .checkoutForm {
@@ -684,7 +681,7 @@ applyValidation()
 }
 .payLabel span {
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: #3A352D;
 }
 .select {
@@ -693,7 +690,7 @@ applyValidation()
   border-radius: 14px;
   border: 1px solid var(--border);
   background: #fff;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--text-h);
 }
 .select.inner {
@@ -710,7 +707,7 @@ applyValidation()
 }
 .field span {
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   color: #475569;
 }
 .labelRow {
@@ -721,7 +718,7 @@ applyValidation()
 }
 .cardBrand {
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--brand-blue);
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -755,7 +752,7 @@ applyValidation()
 }
 .fieldError {
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 600;
   color: #b42318;
   line-height: 1.35;
 }
@@ -768,7 +765,7 @@ applyValidation()
   margin: 0;
   font-size: 11px;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.4;
 }
 .hint.secure {
@@ -782,7 +779,7 @@ applyValidation()
 }
 .hint code {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 600;
   color: #3A352D;
 }
 .lock {
@@ -796,7 +793,7 @@ applyValidation()
   color: #fff;
   padding: 12px 14px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 .btnPrimary:disabled {
@@ -812,7 +809,7 @@ applyValidation()
   color: var(--text-h);
   padding: 12px 14px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
 }
 .full {
   width: 100%;
@@ -827,7 +824,7 @@ applyValidation()
   padding: 8px 10px;
   border-radius: 12px;
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 600;
 }
 
 @media (max-width: 520px) {

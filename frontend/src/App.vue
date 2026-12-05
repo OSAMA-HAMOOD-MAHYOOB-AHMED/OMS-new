@@ -685,7 +685,7 @@ async function logout() {
 }
 .title {
   font-family: var(--font-head);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 19px;
   color: var(--ink);
 }
@@ -986,7 +986,7 @@ async function logout() {
 }
 .adminBrandTitle {
   font-family: var(--font-head);
-  font-weight: 800;
+  font-weight: 600;
   color: #fff;
 }
 .adminBrandSub {
@@ -1356,7 +1356,7 @@ async function logout() {
   .drawerTitle {
     flex: 1;
     font-family: var(--font-head);
-    font-weight: 800;
+    font-weight: 600;
     font-size: 17px;
     color: var(--ink);
   }
@@ -1511,7 +1511,6 @@ async function logout() {
   background: var(--gold);
   color: var(--ink);
   font-weight: 600;
-  letter-spacing: 0.2px;
 }
 .topbar {
   background: #0f0e0c;

@@ -5,7 +5,7 @@
     <div class="card">
       <div class="iconWrap" aria-hidden="true">
         <div v-if="phase === 'verifying'" class="spinner" />
-        <div v-else-if="phase === 'verified'" class="successIcon">✓</div>
+        <div v-else-if="phase === 'verified'" class="successIcon"><AppIcon name="check" :size="28" /></div>
       </div>
 
       <h1 class="h1">{{ tp(headline) }}</h1>
@@ -45,6 +45,7 @@
 </template>
 
 <script setup>
+import AppIcon from '../../components/AppIcon.vue'
 import { useI18n } from '../../i18n'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
@@ -242,20 +243,19 @@ onMounted(() => {
   background: rgba(5, 96, 58, 0.12);
   color: #05603a;
   font-size: 26px;
-  font-weight: 950;
+  font-weight: 700;
   border: 2px solid rgba(5, 96, 58, 0.25);
 }
 .h1 {
   margin: 0;
   font-size: 28px;
-  font-weight: 950;
-  letter-spacing: -0.6px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .sub {
   margin: 0;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.5;
   max-width: 460px;
 }
@@ -276,7 +276,7 @@ onMounted(() => {
   border: 1px solid var(--border);
   background: #FAF8F4;
   color: var(--muted);
-  font-weight: 750;
+  font-weight: 600;
   font-size: 13px;
 }
 .progressItem.active {
@@ -293,13 +293,12 @@ onMounted(() => {
   width: 18px;
   flex-shrink: 0;
   text-align: center;
-  font-weight: 950;
+  font-weight: 700;
 }
 .amount {
   font-size: 30px;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
-  letter-spacing: -0.5px;
 }
 .error {
   margin: 0;
@@ -310,7 +309,7 @@ onMounted(() => {
   padding: 10px 12px;
   border-radius: 12px;
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 600;
 }
 .actions {
   display: flex;
@@ -322,7 +321,7 @@ onMounted(() => {
 .btnGhost {
   border-radius: 14px;
   padding: 11px 14px;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
   text-decoration: none;
 }

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Text, View } from 'react-native'
 import { useApi } from '../../api/useApi'
 import { Button, Card, Empty, ErrorBox, Loading, Screen, SectionTitle, StatCard } from '../../components/ui'
-import { colors } from '../../theme'
+import { colors, fonts } from '../../theme'
 import { formatDate } from '../../utils/format'
 import { tp } from '../../i18n'
 
@@ -34,7 +34,7 @@ export function ActivityItem({ a }) {
         <Text style={{ color: colors.muted, fontSize: 11 }}>{formatDate(a.createdAt, true)}</Text>
       </View>
       {a.deltaQuantity ? (
-        <Text style={{ fontWeight: '800', color: positive ? colors.success : colors.danger }}>
+        <Text style={{ fontFamily: fonts.semibold, color: positive ? colors.success : colors.danger }}>
           {positive ? '+' : ''}
           {a.deltaQuantity}
         </Text>
@@ -57,8 +57,8 @@ export default function WarehouseDashboardScreen({ navigation }) {
       {data ? (
         <>
           <View style={{ flexDirection: 'row', marginHorizontal: -4 }}>
-            <StatCard icon="alert-circle-outline" label={tp('Low stock items')} value={String(low.length)} tint={low.length ? colors.warning : colors.success} />
-            <StatCard icon="swap-vertical-outline" label={tp('Recent movements')} value={String(activity.length)} />
+            <StatCard label={tp('Low stock items')} value={String(low.length)} />
+            <StatCard label={tp('Recent movements')} value={String(activity.length)} />
           </View>
 
           <SectionTitle right={<Button title={tp('Inventory')} small variant="ghost" onPress={() => navigation.navigate('Inventory')} />}>
@@ -78,8 +78,8 @@ export default function WarehouseDashboardScreen({ navigation }) {
                   </Text>
                   <Text style={{ color: colors.textSoft, fontSize: 12 }}>{p.productID}</Text>
                 </View>
-                <Text style={{ fontWeight: '800', color: p.stockLevel === 0 ? colors.danger : colors.warning }}>
-                  {p.stockLevel} left
+                <Text style={{ fontFamily: fonts.semibold, color: p.stockLevel === 0 ? colors.danger : colors.warning }}>
+                  {tp('{n} left').replace('{n}', p.stockLevel)}
                 </Text>
               </Card>
             ))

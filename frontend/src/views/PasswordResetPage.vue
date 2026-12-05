@@ -130,7 +130,7 @@ async function resetPassword() {
 .h2 {
   margin: 0;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .sub {
   margin: 0;

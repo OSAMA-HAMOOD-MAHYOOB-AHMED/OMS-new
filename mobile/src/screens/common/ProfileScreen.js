@@ -181,7 +181,7 @@ export default function ProfileScreen() {
             <Image source={{ uri: profile.avatarUrl }} style={styles.avatar} />
           ) : (
             <View style={[styles.avatar, styles.avatarFallback]}>
-              <Text style={{ fontSize: 30, fontWeight: '800', color: colors.primary }}>{initials}</Text>
+              <Text style={{ fontSize: 30, fontFamily: fonts.semibold, color: colors.primary }}>{initials}</Text>
             </View>
           )}
           <View style={styles.camera}>
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#fff',
   },
-  name: { fontSize: 20, fontWeight: '800', color: colors.text, marginTop: 10 },
+  name: { fontSize: 20, fontFamily: fonts.semibold, color: colors.text, marginTop: 10 },
   roleBadge: { backgroundColor: colors.primarySoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, marginTop: 8 },
   link: { color: colors.primary, fontWeight: '700' },
   danger: { color: colors.danger, textAlign: 'center', fontWeight: '600' },

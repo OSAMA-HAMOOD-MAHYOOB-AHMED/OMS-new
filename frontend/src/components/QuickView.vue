@@ -195,7 +195,7 @@ onUnmounted(() => {
 }
 .price {
   font-family: var(--font-head);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 26px;
 }
 .was {

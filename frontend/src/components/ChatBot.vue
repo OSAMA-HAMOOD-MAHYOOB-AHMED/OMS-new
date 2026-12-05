@@ -17,7 +17,7 @@
 
         <div ref="messagesEl" class="messages" aria-live="polite">
           <div class="msg assistant">
-            <div class="bubble" dir="auto">{{ tp('Hi! I am your shopping assistant. Ask me about our chargers, power banks, earphones or phone cases, or how to order.') }}</div>
+            <div class="bubble" dir="auto">{{ tp('Hi, I am your shopping assistant. Ask me about our chargers, power banks, earphones or phone cases, or how to order.') }}</div>
           </div>
 
           <div v-if="!messages.length" class="suggestions">
@@ -240,7 +240,7 @@ async function send() {
 }
 .headerTitle {
   font-family: var(--font-head);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 16px;
 }
 .headerSub {

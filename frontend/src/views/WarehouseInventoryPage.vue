@@ -206,7 +206,7 @@ th {
   color: var(--text);
 }
 .pname {
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-h);
 }
 .pid {

@@ -270,7 +270,7 @@ function add() {
 }
 .price {
   font-family: var(--font-head);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 21px;
   color: var(--ink);
 }
@@ -333,8 +333,6 @@ function add() {
   border-bottom-color: #ebe4d6;
 }
 .cat {
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
   font-size: 12px;
   font-weight: 600;
 }

@@ -40,7 +40,6 @@
   --font-head: 'Cairo', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
 
   font: 16px/160% var(--font-body);
-  letter-spacing: 0.1px;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -60,7 +59,6 @@ h2,
 h3 {
   color: var(--text-h);
   font-family: var(--font-head);
-  letter-spacing: 0;
 }
 
 button,

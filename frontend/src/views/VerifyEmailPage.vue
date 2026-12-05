@@ -2,8 +2,8 @@
   <div class="wrap">
     <div class="card">
       <div v-if="loading" class="icon">⏳</div>
-      <div v-else-if="success" class="icon ok">✓</div>
-      <div v-else class="icon err">✕</div>
+      <div v-else-if="success" class="icon ok"><AppIcon name="check" :size="28" /></div>
+      <div v-else class="icon err"><AppIcon name="close" :size="28" /></div>
 
       <h2 class="h2">{{ title }}</h2>
       <p class="sub">{{ tp(message) }}</p>
@@ -15,6 +15,7 @@
 </template>
 
 <script setup>
+import AppIcon from '../components/AppIcon.vue'
 import { useI18n } from '../i18n'
 import { ref, onMounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
@@ -104,13 +105,13 @@ onMounted(async () => {
 .h2 {
   margin: 0;
   font-size: 24px;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .sub {
   margin: 10px 0 20px;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.5;
 }
 .btn {
@@ -120,6 +121,6 @@ onMounted(async () => {
   color: #fff;
   padding: 12px 20px;
   border-radius: 12px;
-  font-weight: 950;
+  font-weight: 700;
 }
 </style>

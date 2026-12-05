@@ -2,7 +2,7 @@ import { Text, View } from 'react-native'
 import { useApi } from '../../api/useApi'
 import { Button, Card, Empty, ErrorBox, Loading, Screen, SectionTitle, StatCard, StatusBadge } from '../../components/ui'
 import { useCurrency } from '../../context/CurrencyContext'
-import { colors } from '../../theme'
+import { colors, fonts } from '../../theme'
 import { formatDate, isPickupOrder, paymentMethodLabel } from '../../utils/format'
 import { tp } from '../../i18n'
 
@@ -12,7 +12,7 @@ export function RecentOrdersList({ orders, format, onPressOrder }) {
   return orders.map((o) => (
     <Card key={o.orderID} onPress={onPressOrder ? () => onPressOrder(o) : undefined} style={{ padding: 14 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text style={{ fontWeight: '800', color: colors.text, flex: 1, marginEnd: 8 }} numberOfLines={1} ellipsizeMode="middle">
+        <Text style={{ fontFamily: fonts.semibold, color: colors.text, flex: 1, marginEnd: 8 }} numberOfLines={1} ellipsizeMode="middle">
           #{o.orderID}
         </Text>
         <StatusBadge status={o.orderStatus} pickup={isPickupOrder(o)} />
@@ -24,7 +24,7 @@ export function RecentOrdersList({ orders, format, onPressOrder }) {
         <Text style={{ color: colors.textSoft, fontSize: 12 }}>
           {formatDate(o.orderDate, true)} · {tp(paymentMethodLabel(o.paymentMethod))}
         </Text>
-        <Text style={{ fontWeight: '800', color: colors.text }}>{format(o.totalPrice)}</Text>
+        <Text style={{ fontFamily: fonts.semibold, color: colors.text }}>{format(o.totalPrice)}</Text>
       </View>
     </Card>
   ))
@@ -42,11 +42,11 @@ export default function SalesDashboardScreen({ navigation }) {
       {data ? (
         <>
           <View style={{ flexDirection: 'row', marginHorizontal: -4 }}>
-            <StatCard icon="receipt-outline" label={tp('Total orders')} value={String(data.totalOrders)} />
-            <StatCard icon="cash-outline" label={tp('Cash orders')} value={String(data.cashOrders)} tint={colors.teal} />
+            <StatCard label={tp('Total orders')} value={String(data.totalOrders)} />
+            <StatCard label={tp('Cash orders')} value={String(data.cashOrders)} />
           </View>
           <View style={{ flexDirection: 'row', marginHorizontal: -4 }}>
-            <StatCard icon="wallet-outline" label={tp('Cash revenue')} value={format(data.cashRevenue)} tint={colors.success} />
+            <StatCard label={tp('Cash revenue')} value={format(data.cashRevenue)} />
           </View>
           <SectionTitle right={<Button title={tp('All orders')} small variant="ghost" onPress={() => navigation.navigate('SalesOrders')} />}>
             {tp('Recent Orders')}

@@ -27,7 +27,7 @@ export default function OrderConfirmationScreen({ navigation, route }) {
         >
           <Ionicons name="checkmark" size={52} color={colors.success} />
         </View>
-        <Title style={{ marginTop: 16, textAlign: 'center' }}>{tp('Thank you for your order!')}</Title>
+        <Title style={{ marginTop: 16, textAlign: 'center' }}>{tp('Thank you for your order')}</Title>
         <Subtitle style={{ textAlign: 'center', marginTop: 6 }}>
           {invoiceNow
             ? tp('A confirmation email with your invoice is on its way.')

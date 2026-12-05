@@ -237,14 +237,13 @@ onUnmounted(() => {
 .h1 {
   margin: 0;
   font-size: 32px;
-  font-weight: 950;
-  letter-spacing: -0.7px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .sub {
   margin: 6px 0 0;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
   /* Long order numbers wrap instead of running off the screen. */
   overflow-wrap: anywhere;
 }
@@ -271,7 +270,7 @@ onUnmounted(() => {
 .btnGhost {
   border-radius: 14px;
   padding: 10px 12px;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
   text-decoration: none;
 }
@@ -291,7 +290,7 @@ onUnmounted(() => {
 }
 .muted {
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .error {
   color: #b42318;
@@ -319,7 +318,6 @@ onUnmounted(() => {
   border: 1px solid rgba(31, 122, 77, 0.25);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.3px;
 }
 .stamp.due {
   background: var(--sand);
@@ -327,7 +325,7 @@ onUnmounted(() => {
   border-color: rgba(184, 145, 79, 0.35);
 }
 .sumTitle {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
   font-size: 16px;
   /* Long order numbers wrap instead of running off the screen. */
@@ -340,10 +338,8 @@ onUnmounted(() => {
 }
 .blockTitle {
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--brand-blue);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .detail {
   display: flex;
@@ -358,7 +354,7 @@ onUnmounted(() => {
 }
 .detail strong {
   color: var(--text-h);
-  font-weight: 900;
+  font-weight: 700;
   text-align: end;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -379,16 +375,16 @@ onUnmounted(() => {
   gap: 4px;
 }
 .itemName {
-  font-weight: 900;
+  font-weight: 700;
   color: var(--text-h);
 }
 .itemMeta {
   font-size: 12px;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 600;
 }
 .itemTotal {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .totalRow {
@@ -401,7 +397,7 @@ onUnmounted(() => {
 }
 .totalRow strong {
   color: var(--brand-blue);
-  font-weight: 950;
+  font-weight: 700;
 }
 .previewCard {
   border: 1px solid var(--border);
@@ -422,7 +418,7 @@ onUnmounted(() => {
   background: #FAF8F4;
 }
 .previewTitle {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .pdfFrame {
@@ -454,7 +450,7 @@ onUnmounted(() => {
 .mobilePdfMsg {
   margin: 0;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.5;
 }
 .mobilePdfBtn {

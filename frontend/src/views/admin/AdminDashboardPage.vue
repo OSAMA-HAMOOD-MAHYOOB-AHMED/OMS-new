@@ -3,7 +3,7 @@
     <div class="head">
       <div>
         <h1 class="h1">{{ tp('Dashboard Overview') }}</h1>
-        <p class="sub">{{ tp('Welcome to the admin panel') }}</p>
+        <p class="sub">{{ tp('Orders, products, customers and stock') }}</p>
       </div>
       <div class="headActions">
         <button class="btnGhost" type="button" :disabled="loading" @click="load">{{ tp('Refresh') }}</button>
@@ -16,38 +16,22 @@
     <div v-else class="stack">
       <div class="kpis">
         <div class="kpi">
-          <div class="kTop">
-            <div class="icon blue">📦</div>
-            <div class="trend" aria-hidden="true">↗</div>
-          </div>
           <div class="value">{{ data.totalOrders }}</div>
           <div class="label">{{ tp('Total Orders') }}</div>
-          <div v-if="pendingOrders > 0" class="subnote">> {{ pendingOrders }} pending</div>
+          <div v-if="pendingOrders > 0" class="subnote">{{ tp('{n} need action').replace('{n}', pendingOrders) }}</div>
         </div>
 
         <div class="kpi">
-          <div class="kTop">
-            <div class="icon green">🛍</div>
-            <div class="trend" aria-hidden="true">↗</div>
-          </div>
           <div class="value">{{ productCount }}</div>
           <div class="label">{{ tp('Products') }}</div>
         </div>
 
         <div class="kpi">
-          <div class="kTop">
-            <div class="icon purple">👥</div>
-            <div class="trend" aria-hidden="true">↗</div>
-          </div>
           <div class="value">{{ customerCount }}</div>
           <div class="label">{{ tp('Customers') }}</div>
         </div>
 
         <div class="kpi">
-          <div class="kTop">
-            <div class="icon orange">$</div>
-            <div class="trend" aria-hidden="true">↗</div>
-          </div>
           <div class="value">{{ format(data.cashRevenue) }}</div>
           <div class="label">{{ tp('Cash Revenue') }}</div>
         </div>
@@ -79,7 +63,7 @@
                 <div class="muted">{{ p.category }}</div>
               </div>
               <div class="right">
-                <span class="pill">{{ p.stockLevel }} left</span>
+                <span class="pill">{{ tp('{n} left').replace('{n}', p.stockLevel) }}</span>
               </div>
             </div>
           </div>
@@ -175,14 +159,13 @@ onMounted(load)
 .h1 {
   margin: 0;
   font-size: 30px;
-  font-weight: 950;
-  letter-spacing: -0.8px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .sub {
   margin: 6px 0 0;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .headActions {
   display: flex;
@@ -213,53 +196,22 @@ onMounted(load)
   background: #fff;
   box-shadow: var(--shadow-sm);
 }
-.kTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  background: #FAF8F4;
-}
-.icon.blue {
-  background: rgba(184, 145, 79, 0.10);
-}
-.icon.green {
-  background: rgba(16, 185, 129, 0.10);
-}
-.icon.purple {
-  background: rgba(139, 92, 246, 0.10);
-}
-.icon.orange {
-  background: rgba(245, 158, 11, 0.14);
-}
-.trend {
-  color: #047857;
-  font-weight: 950;
-}
 .value {
-  margin-top: 10px;
+  margin-top: 0;
   font-size: 30px;
-  font-weight: 950;
-  letter-spacing: -0.8px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .label {
   margin-top: 6px;
   color: var(--muted);
-  font-weight: 850;
+  font-weight: 600;
   font-size: 12px;
 }
 .subnote {
   margin-top: 8px;
   color: #b45309;
-  font-weight: 900;
+  font-weight: 700;
   font-size: 12px;
 }
 
@@ -282,7 +234,7 @@ onMounted(load)
 }
 .cardTitle {
   padding: 14px 14px 10px;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .rows {
@@ -302,14 +254,14 @@ onMounted(load)
   gap: 8px;
 }
 .strong {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .muted {
   margin-top: 4px;
   color: var(--text);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
@@ -321,7 +273,7 @@ onMounted(load)
   padding: 6px 10px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   border: 1px solid transparent;
 }
 .bGreen {
@@ -355,10 +307,10 @@ onMounted(load)
   padding: 6px 10px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 950;
-  background: rgba(245, 158, 11, 0.14);
-  color: #b45309;
-  border: 1px solid rgba(245, 158, 11, 0.22);
+  font-weight: 600;
+  background: var(--sand);
+  color: #8a5a12;
+  border: 1px solid var(--border-strong);
 }
 
 .quick {
@@ -371,7 +323,7 @@ onMounted(load)
   background: #fff;
   padding: 10px 12px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
   color: var(--text-h);
 }

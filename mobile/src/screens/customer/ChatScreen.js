@@ -22,7 +22,7 @@ import { colors, fonts, radius } from '../../theme'
 const MAX_LENGTH = 1000
 const SUGGESTIONS = ['Which power banks are in stock?', 'How do I track my order?', 'Can I pay cash on delivery?']
 const WELCOME =
-  'Hi! I am your shopping assistant. Ask me about our chargers, power banks, earphones or phone cases, or how to order.'
+  'Hi, I am your shopping assistant. Ask me about our chargers, power banks, earphones or phone cases, or how to order.'
 
 // The conversation survives leaving and reopening the screen, but not a different sign-in.
 const store = { owner: null, messages: [], history: [] }

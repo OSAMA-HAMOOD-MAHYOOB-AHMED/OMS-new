@@ -104,9 +104,8 @@ onMounted(load)
 .value {
   margin-top: 6px;
   font-size: 28px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--text-h);
-  letter-spacing: -0.8px;
 }
 .h3 {
   margin: 18px 0 10px;

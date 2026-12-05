@@ -421,7 +421,7 @@ export default function ProductsScreen({ navigation, route }) {
         <Chip label={t('home.inStockOnly')} active={inStockOnly} onPress={() => setInStockOnly((v) => !v)} />
         <Chip label={`\u200E★ 4+`} active={minRating === 4} onPress={() => setMinRating((r) => (r === 4 ? 0 : 4))} />
         {phoneModels.length ? (
-          <Chip label={myPhone ? `📱 ${myPhone}` : `📱 ${tp('My phone')}`} active={!!myPhone} onPress={() => setPhoneOpen(true)} />
+          <Chip icon="phone-portrait-outline" label={myPhone || tp('My phone')} active={!!myPhone} onPress={() => setPhoneOpen(true)} />
         ) : null}
         {SORTS.map((s) => (
           <Chip key={s} label={sortLabel(s, t)} active={sort === s} onPress={() => setSort(s)} />

@@ -173,7 +173,7 @@
             </button>
             <button class="btnGhost small" type="button" @click="deleting = null">{{ tp('Cancel') }}</button>
           </template>
-          <button v-else class="iconBtn danger" type="button" :title="tp('Delete')" :aria-label="`${tp('Delete')}: ${c.name}`" @click="startDeleteCategory(c)">🗑</button>
+          <button v-else class="iconBtn danger" type="button" :title="tp('Delete')" :aria-label="`${tp('Delete')}: ${c.name}`" @click="startDeleteCategory(c)"><AppIcon name="trash" :size="16" /></button>
         </li>
       </ul>
 
@@ -221,8 +221,8 @@
               <span class="stock" :class="stockClass(p.stockLevel)">{{ p.stockLevel }}</span>
             </td>
             <td class="actions right">
-              <button class="iconBtn" type="button" :title="tp('Edit')" @click="edit(p)">✎</button>
-              <button class="iconBtn danger" type="button" :title="tp('Delete')" @click="del(p)">🗑</button>
+              <button class="iconBtn" type="button" :title="tp('Edit')" @click="edit(p)"><AppIcon name="pencil" :size="16" /></button>
+              <button class="iconBtn danger" type="button" :title="tp('Delete')" @click="del(p)"><AppIcon name="trash" :size="16" /></button>
             </td>
           </tr>
         </tbody>
@@ -595,14 +595,13 @@ onBeforeUnmount(clearPick)
 .h1 {
   margin: 0;
   font-size: 30px;
-  font-weight: 950;
-  letter-spacing: -0.8px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .sub {
   margin: 6px 0 0;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .headActions {
   display: flex;
@@ -621,7 +620,7 @@ onBeforeUnmount(clearPick)
 .h3 {
   margin: 0 0 10px;
   color: var(--text-h);
-  font-weight: 950;
+  font-weight: 700;
 }
 .editor {
   display: flex;
@@ -856,13 +855,13 @@ textarea {
 }
 .searchIcon {
   color: var(--muted);
-  font-weight: 900;
+  font-weight: 700;
 }
 .searchInput {
   border: 0;
   outline: none;
   width: 100%;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--text-h);
   background: transparent;
 }
@@ -882,10 +881,8 @@ textarea {
 thead th {
   text-align: start;
   font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--muted);
-  font-weight: 950;
+  font-weight: 700;
   padding: 12px 14px;
   background: #FAF8F4;
   border-bottom: 1px solid var(--border);
@@ -914,17 +911,17 @@ tbody td {
   flex: 0 0 auto;
 }
 .pName {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .pId {
   margin-top: 4px;
   font-size: 12px;
   color: var(--muted);
-  font-weight: 750;
+  font-weight: 600;
 }
 .strong {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .stock {
@@ -932,7 +929,7 @@ tbody td {
   padding: 6px 10px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   border: 1px solid transparent;
 }
 .stock.ok {
@@ -961,7 +958,7 @@ tbody td {
   border: 1px solid rgba(184, 145, 79, 0.22);
   background: rgba(184, 145, 79, 0.08);
   color: #85652A;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
 }
 .iconBtn.danger {
@@ -980,7 +977,7 @@ tbody td {
   color: white;
   padding: 12px 14px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 .btnGhost {
@@ -988,7 +985,7 @@ tbody td {
   background: #fff;
   padding: 10px 12px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
   color: var(--text-h);
 }

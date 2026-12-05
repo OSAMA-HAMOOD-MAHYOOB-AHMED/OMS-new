@@ -6,7 +6,7 @@ import { useApi } from '../../api/useApi'
 import { Card, Empty, ErrorBox, InfoBox, Loading } from '../../components/ui'
 import { useCurrency } from '../../context/CurrencyContext'
 import { MenuButton } from '../../context/MenuContext'
-import { colors, radius } from '../../theme'
+import { colors, radius, fonts } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
 import { productImageSource } from '../../utils/images'
 import { tp } from '../../i18n'
@@ -95,7 +95,7 @@ export default function AdminProductsScreen({ navigation }) {
               {p.category} · {p.productID}
             </Text>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-              <Text style={{ fontWeight: '800', color: colors.text }}>{format(p.price)}</Text>
+              <Text style={{ fontFamily: fonts.semibold, color: colors.text }}>{format(p.price)}</Text>
               <Text style={{ fontWeight: '700', color: p.stockLevel <= 10 ? colors.warning : colors.success }}>{tp('Stock')} {p.stockLevel}</Text>
             </View>
           </View>

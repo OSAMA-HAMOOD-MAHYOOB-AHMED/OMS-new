@@ -187,7 +187,7 @@ onMounted(load)
 .h1 {
   margin: 0;
   font-size: 30px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .h2 {
   margin: 0 0 12px;

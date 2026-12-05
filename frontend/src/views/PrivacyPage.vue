@@ -116,7 +116,7 @@ const copy = computed(() => (locale.value === 'ar' ? ar : en))
 .h1 {
   margin: 0 0 8px;
   font-size: 32px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .lead {
   color: var(--text);

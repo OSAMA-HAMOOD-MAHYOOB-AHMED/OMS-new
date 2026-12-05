@@ -190,9 +190,9 @@ const styles = StyleSheet.create({
   forgot: { alignSelf: 'flex-end', color: colors.goldText, fontFamily: fonts.semibold, fontSize: 13, marginTop: -4, marginBottom: 12 },
   header: { alignItems: 'center', marginBottom: 24 },
   logo: { width: 96, height: 96, borderRadius: 20, marginBottom: 12, backgroundColor: '#fff' },
-  brand: { fontSize: 24, fontWeight: '800', color: colors.text },
+  brand: { fontSize: 24, fontFamily: fonts.semibold, color: colors.text },
   tagline: { color: colors.textSoft, marginTop: 4 },
-  cardTitle: { fontSize: 20, fontWeight: '800', color: colors.text, marginBottom: 16 },
+  cardTitle: { fontSize: 20, fontFamily: fonts.semibold, color: colors.text, marginBottom: 16 },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 8 },
   link: { color: colors.primary, fontWeight: '700' },
 })

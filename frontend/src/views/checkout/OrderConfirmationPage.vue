@@ -162,20 +162,19 @@ onMounted(() => {
   background: rgba(5, 96, 58, 0.12);
   color: #05603a;
   font-size: 30px;
-  font-weight: 950;
+  font-weight: 700;
   border: 2px solid rgba(5, 96, 58, 0.25);
 }
 .h1 {
   margin: 0;
   font-size: 28px;
-  font-weight: 950;
-  letter-spacing: -0.6px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .sub {
   margin: 0;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.5;
   max-width: 480px;
 }
@@ -198,12 +197,12 @@ onMounted(() => {
 }
 .k {
   color: var(--muted);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 12px;
 }
 .v {
   color: var(--text-h);
-  font-weight: 950;
+  font-weight: 700;
   text-align: end;
   /* Long order numbers wrap instead of running off a phone screen. */
   min-width: 0;
@@ -220,7 +219,7 @@ onMounted(() => {
   margin: 0;
   font-size: 13px;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.45;
   max-width: 460px;
 }

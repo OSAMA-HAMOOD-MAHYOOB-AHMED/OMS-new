@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { FlatList, Linking, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useApi } from '../../api/useApi'
 import { Card, Empty, ErrorBox, Loading } from '../../components/ui'
-import { colors, radius } from '../../theme'
+import { colors, radius, fonts } from '../../theme'
 import { tp } from '../../i18n'
 import { useCurrency } from '../../context/CurrencyContext'
 import { formatDate } from '../../utils/format'
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   searchInput: { flex: 1, minHeight: 44, marginStart: 8, fontSize: 15, color: colors.text },
-  name: { fontWeight: '800', color: colors.text, fontSize: 15, flex: 1, marginEnd: 8 },
+  name: { fontFamily: fonts.semibold, color: colors.text, fontSize: 15, flex: 1, marginEnd: 8 },
   role: { backgroundColor: colors.primarySoft, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
   link: { color: colors.primary, marginTop: 4 },
   soft: { color: colors.textSoft, marginTop: 4, fontSize: 13 },

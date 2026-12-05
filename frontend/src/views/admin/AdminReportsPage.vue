@@ -35,24 +35,20 @@
     <template v-else>
       <div class="kpis">
         <div class="kpi">
-          <span class="kpiIcon"><AppIcon name="receipt" :size="22" /></span>
           <div class="kpiLabel">{{ tp('Total orders') }}</div>
           <div class="kpiValue">{{ totals.orders }}</div>
         </div>
         <div class="kpi">
-          <span class="kpiIcon"><AppIcon name="cash" :size="22" /></span>
           <div class="kpiLabel">{{ tp('Gross revenue') }}</div>
-          <div class="kpiValue" dir="ltr">{{ format(totals.revenue) }}</div>
+          <div class="kpiValue">{{ format(totals.revenue) }}</div>
         </div>
         <div class="kpi">
-          <span class="kpiIcon"><AppIcon name="dashboard" :size="22" /></span>
           <div class="kpiLabel">{{ tp('Avg order value') }}</div>
-          <div class="kpiValue" dir="ltr">{{ format(totals.avg) }}</div>
+          <div class="kpiValue">{{ format(totals.avg) }}</div>
         </div>
         <div class="kpi">
-          <span class="kpiIcon good"><AppIcon name="check" :size="22" /></span>
           <div class="kpiLabel">{{ tp('Delivered revenue') }}</div>
-          <div class="kpiValue" dir="ltr">{{ format(deliveredRevenue) }}</div>
+          <div class="kpiValue">{{ format(deliveredRevenue) }}</div>
         </div>
       </div>
 
@@ -377,7 +373,7 @@ onMounted(load)
 .h1 {
   margin: 0;
   font-size: 30px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .sub {
   margin: 6px 0 0;
@@ -450,19 +446,6 @@ onMounted(load)
   gap: 6px;
   min-width: 0;
 }
-.kpiIcon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: var(--sand);
-  color: var(--gold-text);
-  display: grid;
-  place-items: center;
-}
-.kpiIcon.good {
-  background: #e6f2ec;
-  color: var(--success);
-}
 .kpiLabel {
   font-size: 13px;
   color: var(--text);
@@ -470,7 +453,7 @@ onMounted(load)
 .kpiValue {
   font-family: var(--font-head);
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--ink);
   overflow-wrap: anywhere;
 }

@@ -68,7 +68,7 @@ onMounted(() => loadSettings(true))
 .h1 {
   margin: 0;
   font-size: 34px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .sub {
   margin: 6px 0 0;

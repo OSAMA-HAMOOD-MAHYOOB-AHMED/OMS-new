@@ -43,7 +43,7 @@ export const fonts = {
   semibold: 'IBMPlexSansArabic_600SemiBold',
   bold: 'IBMPlexSansArabic_700Bold',
   heading: 'Cairo_700Bold',
-  headingHeavy: 'Cairo_800ExtraBold',
+  headingHeavy: 'Cairo_700Bold', // was 800; headings stay at 700 at most
 }
 
 export const radius = { sm: 12, md: 16, lg: 22, pill: 999 }

@@ -123,12 +123,12 @@ onMounted(load)
   background: rgba(255, 255, 255, 0.6);
 }
 .name {
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-h);
 }
 .pill {
   font-family: ui-monospace, Consolas, monospace;
-  font-weight: 900;
+  font-weight: 700;
   padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid rgba(180, 35, 24, 0.18);
@@ -160,11 +160,11 @@ th {
 }
 .pos {
   color: #05603a;
-  font-weight: 900;
+  font-weight: 700;
 }
 .neg {
   color: #b42318;
-  font-weight: 900;
+  font-weight: 700;
 }
 .error {
   margin-top: 12px;

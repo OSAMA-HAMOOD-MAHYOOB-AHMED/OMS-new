@@ -11,7 +11,7 @@
       }"
     >
       <div class="dot" aria-hidden="true">
-        <span v-if="index < currentIndex">✓</span>
+        <AppIcon v-if="index < currentIndex" name="check" :size="16" :stroke="2.2" />
         <span v-else>{{ index + 1 }}</span>
       </div>
       <div class="label">{{ tp(step.label) }}</div>
@@ -21,6 +21,7 @@
 </template>
 
 <script setup>
+import AppIcon from '../components/AppIcon.vue'
 import { useI18n } from '../i18n'
 import { computed } from 'vue'
 
@@ -69,7 +70,7 @@ const currentIndex = computed(() => {
   display: grid;
   place-items: center;
   font-size: 13px;
-  font-weight: 950;
+  font-weight: 700;
   border: 2px solid var(--border);
   background: #fff;
   color: var(--muted);
@@ -86,7 +87,7 @@ const currentIndex = computed(() => {
 }
 .label {
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
   color: var(--muted);
   line-height: 1.25;
   max-width: 88px;

@@ -105,21 +105,20 @@ onMounted(load)
 .h1 {
   margin: 0;
   font-size: 30px;
-  font-weight: 950;
-  letter-spacing: -0.8px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .sub {
   margin: 6px 0 0;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 .btnGhost {
   border: 1px solid var(--border);
   background: #fff;
   padding: 10px 12px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
   color: var(--text-h);
 }
@@ -143,10 +142,8 @@ onMounted(load)
 thead th {
   text-align: start;
   font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--muted);
-  font-weight: 950;
+  font-weight: 700;
   padding: 12px 14px;
   background: #FAF8F4;
   border-bottom: 1px solid var(--border);
@@ -160,39 +157,39 @@ tbody td {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 }
 .strong {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .custName {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .custId {
   margin-top: 4px;
   font-size: 12px;
   color: var(--muted);
-  font-weight: 800;
+  font-weight: 600;
 }
 .mutedTd {
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .shipLine {
-  font-weight: 850;
+  font-weight: 600;
   color: var(--text-h);
 }
 .track {
   margin-top: 4px;
   font-size: 12px;
   color: #85652A;
-  font-weight: 800;
+  font-weight: 600;
 }
 .shipEta {
   margin-top: 4px;
   font-size: 12px;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .error {

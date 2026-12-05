@@ -103,9 +103,9 @@
         <div class="share">
           <span class="shareLabel"><AppIcon name="share" :size="18" />{{ tp('Share') }}</span>
           <a :href="shareLinks.whatsapp" target="_blank" rel="noopener" class="shareBtn" aria-label="WhatsApp"><AppIcon name="whatsapp" :size="18" /></a>
-          <a :href="shareLinks.x" target="_blank" rel="noopener" class="shareBtn" aria-label="X">𝕏</a>
-          <a :href="shareLinks.facebook" target="_blank" rel="noopener" class="shareBtn" aria-label="Facebook">f</a>
-          <a :href="shareLinks.telegram" target="_blank" rel="noopener" class="shareBtn" aria-label="Telegram">✈</a>
+          <a :href="shareLinks.x" target="_blank" rel="noopener" class="shareBtn" aria-label="X"><AppIcon name="x" :size="18" /></a>
+          <a :href="shareLinks.facebook" target="_blank" rel="noopener" class="shareBtn" aria-label="Facebook"><AppIcon name="facebook" :size="18" /></a>
+          <a :href="shareLinks.telegram" target="_blank" rel="noopener" class="shareBtn" aria-label="Telegram"><AppIcon name="send" :size="18" /></a>
           <button type="button" class="shareBtn" :aria-label="tp('Copy link')" @click="copyLink">
             <AppIcon :name="copied ? 'check' : 'link'" :size="18" />
           </button>
@@ -511,7 +511,7 @@ onMounted(load)
 }
 .title {
   margin: 0;
-  font-weight: 800;
+  font-weight: 600;
   font-size: clamp(26px, 3vw, 36px);
   line-height: 1.3;
 }
@@ -523,7 +523,7 @@ onMounted(load)
 }
 .price {
   font-family: var(--font-head);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 38px;
   color: var(--ink);
 }

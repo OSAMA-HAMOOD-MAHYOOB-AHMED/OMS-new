@@ -4,7 +4,7 @@ import { Text, View } from 'react-native'
 import { api } from '../../api/client'
 import { Button, Card, ErrorBox, Loading, Screen, SectionTitle, StatCard } from '../../components/ui'
 import { useCurrency } from '../../context/CurrencyContext'
-import { colors } from '../../theme'
+import { colors, fonts } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
 import { RecentOrdersList } from '../staff/SalesDashboardScreen'
 import { tp } from '../../i18n'
@@ -44,12 +44,12 @@ export default function AdminDashboardScreen({ navigation }) {
       {dash ? (
         <>
           <View style={{ flexDirection: 'row', marginHorizontal: -4 }}>
-            <StatCard icon="receipt-outline" label={tp('Orders')} value={String(dash.totalOrders)} />
-            <StatCard icon="people-outline" label={tp('Customers')} value={String(customers)} tint={colors.teal} />
+            <StatCard label={tp('Orders')} value={String(dash.totalOrders)} />
+            <StatCard label={tp('Customers')} value={String(customers)} />
           </View>
           <View style={{ flexDirection: 'row', marginHorizontal: -4 }}>
-            <StatCard icon="pricetags-outline" label={tp('Products')} value={String(products.length)} tint="#7c3aed" />
-            <StatCard icon="wallet-outline" label={tp('Cash revenue')} value={format(dash.cashRevenue)} tint={colors.success} />
+            <StatCard label={tp('Products')} value={String(products.length)} />
+            <StatCard label={tp('Cash revenue')} value={format(dash.cashRevenue)} />
           </View>
 
           <Button title={tp('Sales reports')} icon="bar-chart-outline" variant="secondary" onPress={() => navigation.navigate('AdminReports')} style={{ marginBottom: 8 }} />
@@ -65,7 +65,7 @@ export default function AdminDashboardScreen({ navigation }) {
                     <Text style={{ color: colors.text, flex: 1, marginEnd: 8 }} numberOfLines={1}>
                       {p.name}
                     </Text>
-                    <Text style={{ fontWeight: '800', color: p.stockLevel === 0 ? colors.danger : colors.warning }}>{p.stockLevel}</Text>
+                    <Text style={{ fontFamily: fonts.semibold, color: p.stockLevel === 0 ? colors.danger : colors.warning }}>{p.stockLevel}</Text>
                   </View>
                 ))}
               </Card>

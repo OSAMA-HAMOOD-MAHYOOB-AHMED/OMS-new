@@ -2,8 +2,8 @@
   <div class="wrap">
     <div class="card">
       <img class="avatar" :src="siteLogoUrl" :alt="tp('Al-Wakeel Al-Shamel')" />
-      <h2 class="h2">{{ tp('Welcome Back') }}</h2>
-      <p class="sub">{{ tp('Sign in to your account') }}</p>
+      <h2 class="h2">{{ tp('Sign In') }}</h2>
+      <p class="sub">{{ tp('With your email or phone number') }}</p>
 
       <div class="modes" role="tablist">
         <button type="button" role="tab" :class="{ on: mode === 'password' }" :aria-selected="mode === 'password' ? 'true' : 'false'" @click="mode = 'password'">
@@ -18,7 +18,7 @@
         <label class="field">
           <span class="lbl">{{ tp('Mobile number') }}</span>
           <div class="input">
-            <span class="glyph" aria-hidden="true">📱</span>
+            <span class="glyph" aria-hidden="true"><AppIcon name="phone" :size="18" /></span>
             <input v-model.trim="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05XXXXXXXX" autocomplete="tel" :disabled="codeSent" />
           </div>
         </label>
@@ -42,7 +42,7 @@
         <label class="field">
           <span class="lbl">{{ tp('Email or phone number') }}</span>
           <div class="input">
-            <span class="glyph" aria-hidden="true">✉</span>
+            <span class="glyph" aria-hidden="true"><AppIcon name="mail" :size="18" /></span>
             <input
               v-model.trim="email"
               type="text"
@@ -58,7 +58,7 @@
         <label class="field">
           <span class="lbl">{{ tp('Password') }}</span>
           <div class="input">
-            <span class="glyph" aria-hidden="true">🔒</span>
+            <span class="glyph" aria-hidden="true"><AppIcon name="lock" :size="18" /></span>
             <input
               v-model="password"
               type="password"
@@ -97,6 +97,7 @@
 </template>
 
 <script setup>
+import AppIcon from '../components/AppIcon.vue'
 import { useI18n } from '../i18n'
 import { computed, ref } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
@@ -248,14 +249,13 @@ async function submit() {
 .h2 {
   margin: 0;
   font-size: 28px;
-  font-weight: 950;
-  letter-spacing: -0.6px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .sub {
   margin: 8px 0 0;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 600;
 }
 .form {
   display: grid;
@@ -269,7 +269,7 @@ async function submit() {
 }
 .lbl {
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: #3A352D;
 }
 .input {
@@ -293,7 +293,7 @@ input {
   outline: none;
   background: transparent;
   color: var(--text-h);
-  font-weight: 650;
+  font-weight: 600;
 }
 .btn {
   border: 0;
@@ -302,7 +302,7 @@ input {
   color: white;
   padding: 12px 14px;
   border-radius: 12px;
-  font-weight: 950;
+  font-weight: 700;
   margin-top: 4px;
   box-shadow: var(--shadow-sm);
 }
@@ -315,7 +315,7 @@ input {
   text-align: center;
 }
 .link {
-  font-weight: 900;
+  font-weight: 700;
 }
 .error {
   margin-top: 10px;
@@ -346,7 +346,7 @@ input {
   color: #3A352D;
   text-decoration: none;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .adminLink:hover {
   color: var(--brand-blue);

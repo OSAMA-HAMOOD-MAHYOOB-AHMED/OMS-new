@@ -105,7 +105,7 @@ const progressOffset = computed(() => {
   display: grid;
   place-items: center;
   font-size: 22px;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
 }
 .message {
@@ -119,7 +119,7 @@ const progressOffset = computed(() => {
   margin: 0;
   font-size: 11px;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 600;
 }
 .returnBtn {
   width: 100%;
@@ -128,7 +128,7 @@ const progressOffset = computed(() => {
   padding: 13px 16px;
   background: var(--brand-blue);
   color: #fff;
-  font-weight: 950;
+  font-weight: 700;
   font-size: 14px;
   cursor: pointer;
   box-shadow: var(--shadow-sm);

@@ -30,41 +30,41 @@
             <img v-if="avatarUrl" :src="avatarUrl" class="avatarImg" :alt="tp('Profile photo')" />
             <div v-else class="avatar" aria-hidden="true">{{ initials }}</div>
             <button class="avatarEditBtn" type="button" :disabled="uploadingAvatar" :title="tp('Change photo')" @click="avatarFileInput.click()">
-              {{ tp(uploadingAvatar ? '…' : '📷') }}
+              <span v-if="uploadingAvatar">…</span><AppIcon v-else name="camera" :size="16" />
             </button>
-            <button v-if="avatarUrl" class="avatarDelBtn" type="button" :title="tp('Remove photo')" @click="removeAvatar">✕</button>
+            <button v-if="avatarUrl" class="avatarDelBtn" type="button" :title="tp('Remove photo')" @click="removeAvatar"><AppIcon name="close" :size="14" /></button>
           </div>
           <input ref="avatarFileInput" type="file" accept="image/*" class="hiddenInput" @change="onAvatarFile" />
           <div>
             <div class="name">{{ form.name || 'Customer' }}</div>
-            <div class="roleLine">{{ roleLabel }}</div>
+            <div class="roleLine">{{ tp(roleLabel) }}</div>
           </div>
         </div>
 
         <div class="gridInfo">
           <div class="info">
-            <div class="icon blue" aria-hidden="true">✉</div>
+            <div class="icon" aria-hidden="true"><AppIcon name="mail" :size="18" /></div>
             <div>
               <div class="lbl">{{ tp('Email') }}</div>
               <div class="val mono">{{ email }}</div>
             </div>
           </div>
           <div class="info">
-            <div class="icon green" aria-hidden="true">📞</div>
+            <div class="icon" aria-hidden="true"><AppIcon name="phone" :size="18" /></div>
             <div>
               <div class="lbl">{{ tp('Phone') }}</div>
-              <div class="val">{{ form.phoneNumber || '—' }}</div>
+              <div class="val"><bdi dir="ltr">{{ form.phoneNumber || '—' }}</bdi></div>
             </div>
           </div>
           <div class="info">
-            <div class="icon purple" aria-hidden="true">📍</div>
+            <div class="icon" aria-hidden="true"><AppIcon name="pin" :size="18" /></div>
             <div>
               <div class="lbl">{{ tp('Address') }}</div>
               <div class="val">{{ form.address || '—' }}</div>
             </div>
           </div>
           <div class="info">
-            <div class="icon orange" aria-hidden="true">▦</div>
+            <div class="icon" aria-hidden="true"><AppIcon name="clock" :size="18" /></div>
             <div>
               <div class="lbl">{{ tp('Member Since') }}</div>
               <div class="val">{{ memberSince }}</div>
@@ -176,6 +176,7 @@
 </template>
 
 <script setup>
+import AppIcon from '../components/AppIcon.vue'
 import { useI18n } from '../i18n'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -187,7 +188,7 @@ import { siteLogoUrl } from '../utils/images'
 import { useCurrency } from '../composables/useCurrency'
 import AddressBook from '../components/AddressBook.vue'
 
-const { tp } = useI18n()
+const { tp, locale } = useI18n()
 
 const auth = useAuthStore()
 const cart = useCartStore()
@@ -238,7 +239,12 @@ const initials = computed(() => {
   return n.slice(0, 1).toUpperCase() || 'C'
 })
 
-const memberSince = ref('')
+const memberSinceDate = ref(null)
+const memberSince = computed(() =>
+  memberSinceDate.value
+    ? memberSinceDate.value.toLocaleDateString(locale.value === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    : '',
+)
 
 const stats = reactive({ totalOrders: 0, totalSpent: 0, completed: 0, pending: 0 })
 
@@ -282,7 +288,7 @@ async function load() {
     avatarUrl.value = res.data.avatarUrl || null
     if (res.data.createdAt) {
       const d = new Date(res.data.createdAt)
-      memberSince.value = `${d.getDate()} ${d.toLocaleString('en-US', { month: 'long' })} ${d.getFullYear()}`
+      memberSinceDate.value = d
     }
     if (res.data.emailVerified) auth.markEmailVerified()
     await loadStats()
@@ -457,21 +463,19 @@ onMounted(load)
   object-fit: cover;
 }
 .storeName {
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
-  letter-spacing: -0.2px;
 }
 .storeTag {
   margin-top: 2px;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .h1 {
   margin: 0;
   font-size: 34px;
-  font-weight: 950;
-  letter-spacing: -0.9px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .stack {
@@ -536,7 +540,7 @@ onMounted(load)
   background: #b42318;
   color: #fff;
   font-size: 9px;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -552,21 +556,20 @@ onMounted(load)
   display: grid;
   place-items: center;
   color: #fff;
-  font-weight: 950;
-  letter-spacing: 0.4px;
-  background: linear-gradient(135deg, var(--brand-teal), var(--brand-blue));
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--gold-light);
   box-shadow: var(--shadow-sm);
 }
 .name {
   font-size: 20px;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--text-h);
-  letter-spacing: -0.3px;
 }
 .roleLine {
   margin-top: 4px;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .gridInfo {
@@ -589,39 +592,24 @@ onMounted(load)
   background: #fff;
 }
 .icon {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 12px;
   display: grid;
   place-items: center;
   border: 1px solid var(--border);
   flex: 0 0 auto;
-  font-weight: 950;
-}
-.icon.blue {
-  color: var(--brand-blue);
-  background: rgba(184, 145, 79, 0.08);
-}
-.icon.green {
-  color: #047857;
-  background: rgba(16, 185, 129, 0.10);
-}
-.icon.purple {
-  color: #6d28d9;
-  background: rgba(139, 92, 246, 0.10);
-}
-.icon.orange {
-  color: #b45309;
-  background: rgba(245, 158, 11, 0.14);
+  color: var(--muted);
+  background: var(--bg);
 }
 .lbl {
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--muted);
 }
 .val {
   margin-top: 4px;
-  font-weight: 850;
+  font-weight: 600;
   color: var(--text-h);
 }
 .mono {
@@ -657,8 +645,7 @@ onMounted(load)
 }
 .sNum {
   font-size: 22px;
-  font-weight: 950;
-  letter-spacing: -0.5px;
+  font-weight: 700;
   color: var(--text-h);
 }
 .stat.a .sNum {
@@ -676,7 +663,7 @@ onMounted(load)
 .sLbl {
   margin-top: 6px;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: #3A352D;
 }
 
@@ -694,7 +681,7 @@ onMounted(load)
   color: var(--brand-blue);
   padding: 6px 14px;
   border-radius: 10px;
-  font-weight: 900;
+  font-weight: 700;
   font-size: 13px;
 }
 .infoList {
@@ -713,11 +700,11 @@ onMounted(load)
 }
 .infoLbl {
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--muted);
 }
 .infoVal {
-  font-weight: 750;
+  font-weight: 600;
   color: var(--text-h);
 }
 .btnRow {
@@ -741,8 +728,7 @@ onMounted(load)
 .h3 {
   margin: 0;
   color: var(--text-h);
-  font-weight: 950;
-  letter-spacing: -0.2px;
+  font-weight: 700;
 }
 .form {
   margin-top: 12px;
@@ -755,7 +741,7 @@ onMounted(load)
 }
 .lbl {
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: #3A352D;
 }
 input {
@@ -765,7 +751,7 @@ input {
   border: 1px solid var(--border);
   background: #fff;
   box-sizing: border-box;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--text-h);
 }
 .btnPrimary {
@@ -775,7 +761,7 @@ input {
   color: white;
   padding: 12px 14px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 .btnGhost {
@@ -785,7 +771,7 @@ input {
   color: var(--text-h);
   padding: 12px 14px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
 }
 .error {
   margin-top: 12px;
@@ -812,12 +798,12 @@ input {
 .devInbox {
   margin: 0;
   color: #3A352D !important;
-  font-weight: 650 !important;
+  font-weight: 600 !important;
   font-size: 13px !important;
 }
 .devInbox a {
   color: #85652A;
-  font-weight: 900;
+  font-weight: 700;
 }
 .btnVerify {
   border: 0;
@@ -826,7 +812,7 @@ input {
   color: #fff;
   padding: 10px 12px;
   border-radius: 12px;
-  font-weight: 900;
+  font-weight: 700;
   justify-self: start;
 }
 .success {
@@ -851,7 +837,7 @@ input {
   color: #fff;
   padding: 12px 14px;
   border-radius: 14px;
-  font-weight: 950;
+  font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 .btnDanger:disabled {
