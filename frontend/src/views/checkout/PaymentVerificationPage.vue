@@ -22,7 +22,8 @@
           }"
         >
           <span class="bullet">
-            {{ phase === 'verified' || index < stepIndex ? '✓' : index === stepIndex ? '…' : '○' }}
+            <AppIcon v-if="phase === 'verified' || index < stepIndex" name="check" :size="16" />
+            <template v-else>{{ index + 1 }}</template>
           </span>
           <span>{{ tp(step) }}</span>
         </div>
@@ -231,7 +232,7 @@ onMounted(() => {
   height: 44px;
   border-radius: 50%;
   border: 4px solid #E4DCCB;
-  border-top-color: var(--brand-blue);
+  border-top-color: var(--ink);
   animation: spin 0.85s linear infinite;
 }
 .successIcon {
@@ -292,8 +293,10 @@ onMounted(() => {
 .bullet {
   width: 18px;
   flex-shrink: 0;
-  text-align: center;
-  font-weight: 700;
+  display: inline-flex;
+  justify-content: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .amount {
   font-size: 30px;

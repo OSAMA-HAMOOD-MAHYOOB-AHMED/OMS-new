@@ -521,7 +521,7 @@ onMounted(load)
   height: 26px;
   border-radius: 999px;
   border: 2px solid #fff;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: #fff;
   font-size: 11px;
   cursor: pointer;
@@ -626,45 +626,24 @@ onMounted(load)
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* four plain figures: one ground, ink numbers; the label says what each counts */
 .stat {
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 12px;
   border: 1px solid var(--border);
-}
-.stat.a {
-  background: rgba(184, 145, 79, 0.08);
-}
-.stat.b {
-  background: rgba(16, 185, 129, 0.10);
-}
-.stat.c {
-  background: rgba(139, 92, 246, 0.10);
-}
-.stat.d {
-  background: rgba(245, 158, 11, 0.14);
+  background: var(--sand-2);
 }
 .sNum {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-h);
-}
-.stat.a .sNum {
-  color: #85652A;
-}
-.stat.b .sNum {
-  color: #047857;
-}
-.stat.c .sNum {
-  color: #6d28d9;
-}
-.stat.d .sNum {
-  color: #b45309;
+  font-variant-numeric: tabular-nums;
 }
 .sLbl {
-  margin-top: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #3A352D;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .cardHeader {
@@ -812,7 +791,7 @@ input {
 .btnVerify {
   border: 0;
   cursor: pointer;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: #fff;
   padding: 10px 12px;
   border-radius: 12px;

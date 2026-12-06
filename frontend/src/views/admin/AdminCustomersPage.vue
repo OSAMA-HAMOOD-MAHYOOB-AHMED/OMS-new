@@ -3,14 +3,14 @@
     <div class="head">
       <div>
         <h1 class="h1">{{ tp('Customer Management') }}</h1>
-        <p class="sub">{{ tp('View registered customers') }}</p>
+        <p class="sub">{{ tp('Find a customer by name, email or phone. Newest sign-ups first.') }}</p>
       </div>
       <button class="btnGhost" type="button" :disabled="loading" @click="load">{{ tp('Refresh') }}</button>
     </div>
 
     <div class="toolbar">
       <div class="search">
-        <span class="searchIcon" aria-hidden="true">⌕</span>
+        <span class="searchIcon" aria-hidden="true"><AppIcon name="search" :size="18" /></span>
         <input v-model.trim="q" class="searchInput" type="search" aria-labelledby="custSearchBtn" :placeholder="tp('Search customers...')" />
       </div>
       <button id="custSearchBtn" class="btnPrimary" type="button" :disabled="loading" @click="load">{{ tp('Search') }}</button>
@@ -142,8 +142,8 @@ onMounted(load)
   background: #fff;
 }
 .searchIcon {
+  display: inline-flex;
   color: var(--muted);
-  font-weight: 700;
 }
 .searchInput {
   border: 0;

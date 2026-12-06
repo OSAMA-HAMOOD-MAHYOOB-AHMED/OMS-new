@@ -3,7 +3,7 @@
     <div class="head">
       <div>
         <h1 class="h1">{{ tp('Sales Report') }}</h1>
-        <p class="sub">{{ tp('Overview of sales and revenue') }}</p>
+        <p class="sub">{{ tp('Revenue and orders for the last 7, 30 or 60 days.') }}</p>
       </div>
       <div class="headActions">
         <div class="ranges" role="group" :aria-label="tp('Period')">

@@ -3,7 +3,7 @@
     <div class="head">
       <div>
         <h1 class="h1">{{ tp('Product Management') }}</h1>
-        <p class="sub">{{ tp('Manage your product inventory') }}</p>
+        <p class="sub">{{ tp('Add products with their prices, stock and photos, and sort them into categories.') }}</p>
       </div>
       <div class="headActions">
         <button class="btnGhost" type="button" :disabled="loading" @click="load">{{ tp('Refresh') }}</button>
@@ -47,9 +47,9 @@
                 <div v-for="(g, i) in gallery" :key="g.id" class="galleryItem">
                   <img :src="g.src" alt="" />
                   <div class="galleryTools">
-                    <button type="button" :disabled="i === 0 || galleryBusy" :aria-label="tp('Move left')" @click="moveGallery(i, -1)">‹</button>
-                    <button type="button" class="del" :disabled="galleryBusy" :aria-label="tp('Delete')" @click="removeGallery(g)">✕</button>
-                    <button type="button" :disabled="i === gallery.length - 1 || galleryBusy" :aria-label="tp('Move right')" @click="moveGallery(i, 1)">›</button>
+                    <button type="button" :disabled="i === 0 || galleryBusy" :aria-label="tp('Move left')" @click="moveGallery(i, -1)"><AppIcon name="chevron" :size="16" style="transform: scaleX(-1)" /></button>
+                    <button type="button" class="del" :disabled="galleryBusy" :aria-label="tp('Delete')" @click="removeGallery(g)"><AppIcon name="close" :size="16" /></button>
+                    <button type="button" :disabled="i === gallery.length - 1 || galleryBusy" :aria-label="tp('Move right')" @click="moveGallery(i, 1)"><AppIcon name="chevron" :size="16" /></button>
                   </div>
                 </div>
               </div>
@@ -1083,6 +1083,8 @@ tbody td {
 }
 .galleryTools button {
   flex: 1;
+  display: inline-flex;
+  justify-content: center;
   border: 0;
   background: none;
   color: #fff;

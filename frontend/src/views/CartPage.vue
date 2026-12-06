@@ -719,7 +719,7 @@ applyValidation()
 .cardBrand {
   font-size: 10px;
   font-weight: 700;
-  color: var(--brand-blue);
+  color: var(--ink);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
@@ -738,7 +738,7 @@ applyValidation()
 .field input:focus,
 .field select:focus {
   outline: none;
-  border-color: var(--brand-blue);
+  border-color: var(--ink);
   box-shadow: 0 0 0 3px rgba(184, 145, 79, 0.12);
 }
 .field.invalid input,

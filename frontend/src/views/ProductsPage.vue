@@ -84,7 +84,7 @@
               :aria-pressed="minRating === r ? 'true' : 'false'"
               @click="minRating = minRating === r ? 0 : r"
             >
-              <span class="ratingStar" dir="ltr">{{ r }}★</span>{{ tp('& up') }}
+              <span class="ratingStar" dir="ltr">{{ r }}<AppIcon name="star" :size="14" /></span>{{ tp('& up') }}
             </button>
           </div>
         </div>
@@ -370,8 +370,11 @@ onMounted(load)
   font-weight: 600;
 }
 .ratingStar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   color: var(--gold-text);
-  font-weight: 700;
+  font-weight: 600;
 }
 .page {
   display: flex;

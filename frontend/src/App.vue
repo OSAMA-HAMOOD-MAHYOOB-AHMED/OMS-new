@@ -443,7 +443,8 @@ import { formatSar } from './composables/useCurrency'
 import { catalog, loadCatalog } from './stores/catalog'
 import { favouriteIds, startShopper, stopShopper, unreadCount } from './stores/shopper'
 import { addSearch, clearSearches, recentSearches } from './utils/recent'
-import { useI18n } from './i18n'
+import { locale, useI18n } from './i18n'
+import { applyPageMeta, pageTitle } from './utils/pageMeta'
 import { loadCategories, shopCategories } from './stores/categories'
 import { loadSettings, localized, settings, whatsappLink } from './stores/settings'
 import ChatBot from './components/ChatBot.vue'
@@ -636,12 +637,16 @@ watch(
 
 watch(
   () => route.fullPath,
-  () => {
+  (now, before) => {
     closeNav()
     searchOpen.value = false
+    if (route.path !== String(before || '').split(/[?#]/)[0]) pageTitle.value = ''
     if (route.name === 'products') searchText.value = String(route.query.q || '')
   },
 )
+
+// The tab title and meta description follow the page and the language (utils/pageMeta.js).
+watch([() => route.name, () => route.params.kind, locale, pageTitle], () => applyPageMeta(route), { immediate: true })
 
 watch(
   () => auth.token,

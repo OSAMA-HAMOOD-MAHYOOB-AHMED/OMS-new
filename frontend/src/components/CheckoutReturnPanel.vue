@@ -93,7 +93,7 @@ const progressOffset = computed(() => {
 }
 .progress {
   fill: none;
-  stroke: var(--brand-blue);
+  stroke: var(--ink);
   stroke-width: 5;
   stroke-linecap: round;
   stroke-dasharray: 188.5;
@@ -126,7 +126,7 @@ const progressOffset = computed(() => {
   border: 0;
   border-radius: 14px;
   padding: 13px 16px;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: #fff;
   font-weight: 700;
   font-size: 14px;

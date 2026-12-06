@@ -125,7 +125,7 @@ onUnmounted(() => {
   display: grid;
   place-items: center;
   background: rgba(184, 145, 79, 0.1);
-  color: var(--brand-blue);
+  color: var(--ink);
   font-size: 28px;
 }
 .h2 {
@@ -200,7 +200,7 @@ onUnmounted(() => {
 }
 .btn {
   border: 0;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: #fff;
 }
 .btn:disabled {

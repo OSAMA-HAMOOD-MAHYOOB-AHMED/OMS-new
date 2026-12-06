@@ -7,11 +7,6 @@
   --sand: #f6efe1;
   --sand-2: #f4f0e8;
 
-  /* Legacy names kept so every page picks up the new palette. */
-  --brand-blue: #141414; /* primary actions are black */
-  --brand-blue-2: #85652a; /* active / hover text */
-  --brand-teal: #b8914f;
-
   /* Body text 8:1 and muted lines 5.5:1 on the cream ground (body copy needs 7:1, small grey text 4.5:1). */
   --text: #4d473e;
   --text-h: #141414;

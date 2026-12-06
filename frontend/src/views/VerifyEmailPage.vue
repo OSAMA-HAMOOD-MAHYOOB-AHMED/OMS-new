@@ -1,11 +1,11 @@
 <template>
   <div class="wrap">
     <div class="card m-nolift">
-      <div v-if="loading" class="icon">⏳</div>
+      <div v-if="loading" class="icon"><AppIcon name="clock" :size="28" /></div>
       <div v-else-if="success" class="icon ok"><AppIcon name="check" :size="28" /></div>
       <div v-else class="icon err"><AppIcon name="close" :size="28" /></div>
 
-      <h2 class="h2">{{ title }}</h2>
+      <h2 class="h2">{{ tp(title) }}</h2>
       <p class="sub">{{ tp(message) }}</p>
 
       <RouterLink v-if="!loading && success" class="btn" to="/login">{{ tp('Sign in to your account') }}</RouterLink>
@@ -54,7 +54,7 @@ onMounted(async () => {
   try {
     const res = await api.get('/api/auth/verify-email', { params: { token } })
     success.value = res.data.success ?? true
-    title.value = success.value ? 'Email verified!' : 'Verification failed'
+    title.value = success.value ? 'Email verified' : 'Verification failed'
     message.value = readApiMessage(res.data) || 'Email verified successfully. You can now place orders.'
     if (success.value) auth.markEmailVerified()
   } catch (e) {
@@ -93,8 +93,10 @@ onMounted(async () => {
   text-align: center;
 }
 .icon {
-  font-size: 40px;
+  display: flex;
+  justify-content: center;
   margin-bottom: 12px;
+  color: var(--muted);
 }
 .icon.ok {
   color: #05603a;
@@ -117,7 +119,7 @@ onMounted(async () => {
 .btn {
   display: inline-block;
   text-decoration: none;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: #fff;
   padding: 12px 20px;
   border-radius: 12px;

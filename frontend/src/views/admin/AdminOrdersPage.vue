@@ -3,7 +3,7 @@
     <div class="head">
       <div>
         <h1 class="h1">{{ tp('Order Management') }}</h1>
-        <p class="sub">{{ tp('View and manage customer orders') }}</p>
+        <p class="sub">{{ tp('Find an order by its number or customer, and change its status.') }}</p>
       </div>
       <button class="btnGhost" type="button" :disabled="loading" @click="load">{{ tp('Refresh') }}</button>
     </div>
@@ -286,7 +286,7 @@ tbody td {
 }
 .statusPlaced    { color: #85652A; background: #F6EFE1; border-color: #E4D3AE; }
 .statusProcessing{ color: #92400e; background: #fffbeb; border-color: #fde68a; }
-.statusShipped   { color: #5b21b6; background: #f5f3ff; border-color: #ddd6fe; }
+.statusShipped   { color: var(--ink); background: var(--sand-2); border-color: var(--border-strong); }
 .statusDelivered { color: #065f46; background: #ecfdf5; border-color: #a7f3d0; }
 .statusCancelled { color: #991b1b; background: #fef2f2; border-color: #fecaca; }
 .statusReturn    { color: #9a3412; background: #fff7ed; border-color: #fed7aa; }

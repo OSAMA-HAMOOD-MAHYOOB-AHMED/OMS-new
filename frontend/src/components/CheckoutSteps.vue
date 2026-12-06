@@ -78,8 +78,8 @@ const currentIndex = computed(() => {
 }
 .step.done .dot,
 .step.active .dot {
-  border-color: var(--brand-blue);
-  background: var(--brand-blue);
+  border-color: var(--ink);
+  background: var(--ink);
   color: #fff;
 }
 .step.upcoming .dot {
@@ -105,7 +105,7 @@ const currentIndex = computed(() => {
   background: var(--border);
 }
 .step.done .line {
-  background: var(--brand-blue);
+  background: var(--ink);
 }
 .step:last-child .line {
   display: none;

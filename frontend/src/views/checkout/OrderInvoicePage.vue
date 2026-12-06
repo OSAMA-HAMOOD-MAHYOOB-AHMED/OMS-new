@@ -339,7 +339,7 @@ onUnmounted(() => {
 .blockTitle {
   font-size: 11px;
   font-weight: 700;
-  color: var(--brand-blue);
+  color: var(--ink);
 }
 .detail {
   display: flex;
@@ -396,7 +396,7 @@ onUnmounted(() => {
   font-size: 16px;
 }
 .totalRow strong {
-  color: var(--brand-blue);
+  color: var(--ink);
   font-weight: 700;
 }
 .previewCard {

@@ -155,7 +155,7 @@
           </div>
           <div class="bars">
             <div v-for="n in [5, 4, 3, 2, 1]" :key="n" class="barRow">
-              <span dir="ltr">{{ n }}★</span>
+              <span class="barStar" dir="ltr">{{ n }}<AppIcon name="star" :size="13" /></span>
               <span class="bar"><span :style="{ width: barWidth(n) }" /></span>
               <span class="barCount">{{ starCount(n) }}</span>
             </div>
@@ -219,6 +219,7 @@ import StarRating from '../components/StarRating.vue'
 import ProductGallery from '../components/ProductGallery.vue'
 import FavButton from '../components/FavButton.vue'
 import { addRecent } from '../utils/recent'
+import { pageTitle } from '../utils/pageMeta'
 import { compatibleList, groupVariants, siblings } from '../utils/variants'
 import { alertIds, toggleAlert } from '../stores/shopper'
 import { discountPercent, isOnSale } from '../utils/pricing'
@@ -445,6 +446,8 @@ function addToCart(goToCart) {
 }
 
 watch(id, load)
+// The tab shows the product's name once it has loaded.
+watch(() => product.value?.name, (name) => (pageTitle.value = name || ''))
 onMounted(load)
 </script>
 
@@ -966,6 +969,11 @@ onMounted(load)
   min-width: 220px;
   display: grid;
   gap: 6px;
+}
+.barStar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 .barRow {
   display: grid;

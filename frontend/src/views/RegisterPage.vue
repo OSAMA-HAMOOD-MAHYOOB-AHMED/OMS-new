@@ -285,7 +285,7 @@ input {
 .btn {
   border: 0;
   cursor: pointer;
-  background: var(--brand-blue);
+  background: var(--ink);
   color: white;
   padding: 12px 14px;
   border-radius: 12px;
@@ -330,6 +330,6 @@ input {
   font-weight: 600;
 }
 .adminLink:hover {
-  color: var(--brand-blue);
+  color: var(--ink);
 }
 </style>
