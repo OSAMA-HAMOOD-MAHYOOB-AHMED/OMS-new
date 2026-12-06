@@ -37,8 +37,10 @@ when Render restarts the API with that code.
   mode; a full audit runs only when the owner asks for one.
 - Full-audit output goes outside the repo: `~/security-audit-skill/OMS-new/run-<N>/`.
 - The skill's two validators (`validate-findings.cjs`, `validate-coverage-ledger.cjs`) need
-  `O_NOFOLLOW`, which Node on Windows lacks, so they refuse every file here. Run them in WSL
-  (Ubuntu) with Node installed, or record the run as incomplete with that reason.
+  `O_NOFOLLOW`, which Node on Windows lacks, so they refuse every file there. Run them in WSL,
+  where Node is installed for the user in `~/.local/node` (no sudo); for example:
+  `wsl.exe -d Ubuntu-22.04 -- bash -lc 'node "<skill dir as /mnt/c/...>/validate-findings.cjs" <findings.json>'`
+  (from Git Bash, prefix with `MSYS_NO_PATHCONV=1`). Its own tests pass there (65 of 65).
 - Its rules match this file: source review and local sandboxed checks only, never the live site.
 
 ## Never commit
