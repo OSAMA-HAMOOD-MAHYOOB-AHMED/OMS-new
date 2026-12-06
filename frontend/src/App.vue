@@ -1592,8 +1592,17 @@ async function logout() {
   .footer .wrap {
     width: calc(100% - 24px);
   }
+  /* Phones: the logo and about text on their own row, then Shop, My account and Help side by side. */
+  .footerInner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+  .footerInner > .footerCol:first-child {
+    grid-column: 1 / -1;
+  }
   .footerCol {
     gap: 0;
+    font-size: 13px;
   }
   .footerHead {
     margin-bottom: 4px;
@@ -1602,6 +1611,8 @@ async function logout() {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
   }
   .waFab {
     width: 50px;
