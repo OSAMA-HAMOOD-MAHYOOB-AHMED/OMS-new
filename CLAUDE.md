@@ -30,6 +30,17 @@ when Render restarts the API with that code.
 - Never repeat the owner's phone number or email from the store settings.
 - Ask before anything outward-facing beyond the request (emails, posts, deploy settings).
 
+## Security audits
+
+- Use Cloudflare's `security-audit` skill, installed locally in `.claude/skills/security-audit/`
+  (unmodified, commit `c1c8a8c`; see `SOURCE.txt`). Questions and focused reviews use its guidance
+  mode; a full audit runs only when the owner asks for one.
+- Full-audit output goes outside the repo: `~/security-audit-skill/OMS-new/run-<N>/`.
+- The skill's two validators (`validate-findings.cjs`, `validate-coverage-ledger.cjs`) need
+  `O_NOFOLLOW`, which Node on Windows lacks, so they refuse every file here. Run them in WSL
+  (Ubuntu) with Node installed, or record the run as incomplete with that reason.
+- Its rules match this file: source review and local sandboxed checks only, never the live site.
+
 ## Never commit
 
 - `frontend/public/images/products/case.jpg` (the owner's own change, kept local)
