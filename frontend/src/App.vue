@@ -70,13 +70,14 @@
       <div v-if="showShopChrome && !authPage" class="promo">{{ localized('promo') || t('shell.promo') }}</div>
 
       <header class="topbar">
-        <div class="topRow" :class="{ signedIn: isAuthed && !authPage }">
+        <div class="topRow" :class="{ signedIn: isAuthed && !authPage, searching: searchOpen }">
           <RouterLink class="brand" :to="{ name: 'home' }">
             <img class="logo" :src="siteLogoUrl" :alt="t('shell.name')" />
             <span class="title">{{ t('shell.name') }}</span>
           </RouterLink>
 
-          <div v-if="showShopChrome && !authPage" class="searchWrap">
+          <!-- On phones the box stays folded behind the search icon in the actions, and opens on a tap. -->
+          <div v-if="showShopChrome && !authPage" id="siteSearchWrap" class="searchWrap" :class="{ open: searchOpen }">
             <form class="search" role="search" @submit.prevent="submitSearch">
               <input
                 id="siteSearch"
@@ -155,6 +156,20 @@
             <button class="ghostLink" :class="{ hidePhone: !authPage }" type="button" :aria-label="t('shell.switchLanguage')" @click="toggleLocale">
               <AppIcon name="globe" />
               <span class="hideSm">{{ t('shell.otherLanguage') }}</span>
+            </button>
+
+            <button
+              v-if="showShopChrome && !authPage"
+              ref="searchToggle"
+              class="iconLink searchToggle"
+              type="button"
+              aria-controls="siteSearchWrap"
+              :aria-expanded="searchOpen ? 'true' : 'false'"
+              :aria-label="searchOpen ? tp('Close search') : t('shell.search')"
+              :title="searchOpen ? tp('Close search') : t('shell.search')"
+              @click="toggleSearch"
+            >
+              <AppIcon :name="searchOpen ? 'close' : 'search'" />
             </button>
 
             <!-- Sign-in pages keep only the logo, the language switch and a way back to the store. -->
@@ -530,9 +545,18 @@ function isActive(name) {
   return route.name === name
 }
 
+// Phones: the search box opens from the icon in the header and closes again after a search.
+const searchOpen = ref(false)
+const searchToggle = ref(null)
+function toggleSearch() {
+  searchOpen.value = !searchOpen.value
+  if (searchOpen.value) nextTick(() => searchInput.value?.focus())
+}
+
 function submitSearch() {
   const q = searchText.value
   addSearch(q)
+  searchOpen.value = false
   suggestOpen.value = false
   searchInput.value?.blur()
   router.push({ name: 'products', query: q ? { q } : {} }).catch(() => {})
@@ -567,6 +591,10 @@ watch(searchText, () => {
 function onSearchKey(e) {
   if (e.key === 'Escape') {
     suggestOpen.value = false
+    if (searchOpen.value) {
+      searchOpen.value = false
+      searchToggle.value?.focus()
+    }
     return
   }
   const n = suggestions.value.length
@@ -610,6 +638,7 @@ watch(
   () => route.fullPath,
   () => {
     closeNav()
+    searchOpen.value = false
     if (route.name === 'products') searchText.value = String(route.query.q || '')
   },
 )
@@ -1112,6 +1141,23 @@ async function logout() {
 
 @media (max-width: 768px) {
   .hidePhone {
+    display: none;
+  }
+  /* the search box folds behind the search icon */
+  .searchWrap {
+    display: none;
+  }
+  .searchWrap.open {
+    display: block;
+  }
+}
+.searchToggle {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+@media (min-width: 769px) {
+  .actions .searchToggle {
     display: none;
   }
 }
@@ -1675,8 +1721,9 @@ async function logout() {
     width: calc(100% - 24px);
   }
 }
-/* The smallest phones: Sign in shows as its icon, so the logo, name, Sign in and menu stay on one row. */
-@media (max-width: 360px) {
+/* Phones: Sign in shows as its icon, and signed in the logo stands for the name,
+   so the logo, search, notifications, cart and menu stay on one row. */
+@media (max-width: 480px) {
   .loginText {
     display: none;
   }
@@ -1685,14 +1732,26 @@ async function logout() {
     display: none;
   }
 }
+/* The smallest phones: the logo stands for the name for guests too. */
+@media (max-width: 360px) {
+  .title {
+    display: none;
+  }
+}
 @media (max-width: 768px) {
   .productPage .promo,
   .productPage .searchWrap {
     display: none;
   }
+  .productPage .searchWrap.open {
+    display: block;
+  }
   .productPage .topRow {
     flex-wrap: nowrap;
     padding: 10px 0;
+  }
+  .productPage .topRow.searching {
+    flex-wrap: wrap;
   }
 }
 @media (max-width: 768px) {

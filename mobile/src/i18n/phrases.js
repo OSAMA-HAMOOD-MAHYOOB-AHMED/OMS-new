@@ -620,6 +620,7 @@ export const arPhrases = {
   "Vouchers page": "صفحة القسائم",
   "Shown": "ظاهر",
   "Search suggestions": "اقتراحات البحث",
+  "Close search": "إغلاق البحث",
   "Recent searches": "عمليات البحث الأخيرة",
   "Shop by category": "تسوّق حسب القسم",
   "No matching products": "ما فيه منتجات مطابقة",
