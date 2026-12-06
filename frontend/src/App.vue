@@ -1721,21 +1721,16 @@ async function logout() {
     width: calc(100% - 24px);
   }
 }
-/* Phones: Sign in shows as its icon, and signed in the logo stands for the name,
-   so the logo, search, notifications, cart and menu stay on one row. */
+/* Phones: Sign in shows as its icon, and the store's name sets on two short lines beside the logo,
+   so the logo, name, search, notifications, cart and menu stay on one row. */
 @media (max-width: 480px) {
   .loginText {
     display: none;
   }
-  /* signed in, the header carries notifications, cart and menu: the logo stands for the name */
-  .signedIn .title {
-    display: none;
-  }
-}
-/* The smallest phones: the logo stands for the name for guests too. */
-@media (max-width: 360px) {
   .title {
-    display: none;
+    max-width: 4.6em;
+    font-size: 15px;
+    line-height: 1.15;
   }
 }
 @media (max-width: 768px) {
