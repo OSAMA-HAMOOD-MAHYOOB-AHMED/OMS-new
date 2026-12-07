@@ -112,15 +112,25 @@
             <span class="glyph" aria-hidden="true"><AppIcon name="lock" :size="18" /></span>
             <input
               v-model="password"
-              type="password"
+              :type="showPassword ? 'text' : 'password'"
               :placeholder="tp('At least 8 characters')"
               autocomplete="new-password"
+              dir="ltr"
               @blur="touch('password')"
               @input="revalidate('password'); revalidate('confirm')"
             />
+            <button
+              type="button"
+              class="reveal"
+              :aria-label="tp(showPassword ? 'Hide password' : 'Show password')"
+              :aria-pressed="showPassword ? 'true' : 'false'"
+              @click="showPassword = !showPassword"
+            >
+              <AppIcon :name="showPassword ? 'eyeOff' : 'eye'" :size="20" />
+            </button>
           </div>
           <span v-if="showError('password')" class="fieldError">{{ tp(errors.password) }}</span>
-          <span v-else class="hint">{{ tp('Use at least 8 characters with letters and numbers.') }}</span>
+          <span v-else class="hint">{{ tp('At least 8 characters, with a capital letter, a small letter, a number and a symbol.') }}</span>
         </label>
 
         <label class="field" :class="{ invalid: showError('confirm') }">
@@ -129,11 +139,21 @@
             <span class="glyph" aria-hidden="true"><AppIcon name="lock" :size="18" /></span>
             <input
               v-model="confirm"
-              type="password"
+              :type="showConfirm ? 'text' : 'password'"
               autocomplete="new-password"
+              dir="ltr"
               @blur="touch('confirm')"
               @input="revalidate('confirm')"
             />
+            <button
+              type="button"
+              class="reveal"
+              :aria-label="tp(showConfirm ? 'Hide password' : 'Show password')"
+              :aria-pressed="showConfirm ? 'true' : 'false'"
+              @click="showConfirm = !showConfirm"
+            >
+              <AppIcon :name="showConfirm ? 'eyeOff' : 'eye'" :size="20" />
+            </button>
           </div>
           <span v-if="showError('confirm')" class="fieldError">{{ tp(errors.confirm) }}</span>
         </label>
@@ -184,6 +204,8 @@ const mapError = ref(null)
 const cities = computed(() => delivery.value?.cities || [])
 const password = ref('')
 const confirm = ref('')
+const showPassword = ref(false)
+const showConfirm = ref(false)
 const submitted = ref(false)
 
 const touched = reactive({
@@ -392,6 +414,23 @@ select {
 /* the field itself is the 44px tap target, not only its frame */
 .input input {
   min-height: 46px;
+}
+/* Show or hide the password: a 44px button at the end of the box. */
+.reveal {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: -10px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.reveal:hover {
+  color: var(--text-h);
 }
 .glyph {
   color: var(--muted);

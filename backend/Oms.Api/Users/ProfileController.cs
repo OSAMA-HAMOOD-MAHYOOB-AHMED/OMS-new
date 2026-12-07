@@ -72,6 +72,10 @@ public sealed class ProfileController(UserProfileRepository profiles, TokenServi
         if (string.IsNullOrWhiteSpace(req.CurrentPassword) || string.IsNullOrWhiteSpace(req.NewPassword))
             return BadRequest("Missing fields.");
 
+        // The same rule as at sign-up and password reset.
+        var passwordError = AuthValidator.ValidatePassword(req.NewPassword);
+        if (passwordError is not null) return BadRequest(passwordError);
+
         try
         {
             // Every other sign-in of this account stops working; this device gets a fresh token.

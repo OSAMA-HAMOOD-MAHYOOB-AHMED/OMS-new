@@ -102,7 +102,8 @@ const buttonVariants = {
 }
 
 // `ltr` keeps numbers such as card numbers left to right even in Arabic.
-export function Input({ label, error, secure, style, ltr, ...props }) {
+// `noReveal` hides the show/hide password button (the sign-in screen has none).
+export function Input({ label, error, secure, noReveal, style, ltr, ...props }) {
   const [hidden, setHidden] = useState(!!secure)
   return (
     <View style={[{ marginBottom: spacing.md }, style]}>
@@ -125,7 +126,7 @@ export function Input({ label, error, secure, style, ltr, ...props }) {
           autoCapitalize="none"
           {...props}
         />
-        {secure ? (
+        {secure && !noReveal ? (
           <Pressable
             onPress={() => setHidden((h) => !h)}
             hitSlop={12}

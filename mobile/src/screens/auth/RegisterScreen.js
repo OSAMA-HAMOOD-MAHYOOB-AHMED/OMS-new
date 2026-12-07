@@ -97,7 +97,7 @@ export default function RegisterScreen({ navigation }) {
           <Text style={[styles.hint, { textAlign, marginBottom: 14 }]}>{tp('You can also pin the exact location on the website.')}</Text>
           <Input label={tp('Password')} value={fields.password} onChangeText={set('password')} secure error={errors.password} />
           <Input label={tp('Confirm password')} value={fields.confirm} onChangeText={set('confirm')} secure error={errors.confirm} />
-          <Text style={{ color: colors.muted, fontSize: 12, marginBottom: 12 }}>{tp('At least 8 characters with a letter and a number. We will email you a verification link.')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 12, marginBottom: 12 }}>{tp('At least 8 characters, with a capital letter, a small letter, a number and a symbol. We will email you a verification link.')}</Text>
           <Button title={tp('Create account')} onPress={onSubmit} loading={loading} />
         </Card>
       </Screen>

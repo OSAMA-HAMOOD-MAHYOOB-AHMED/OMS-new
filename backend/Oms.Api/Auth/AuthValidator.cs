@@ -74,7 +74,7 @@ public static partial class AuthValidator
         if (value.Length > 128)
             return "Password is too long.";
         if (!PasswordRegex().IsMatch(value))
-            return "Password must include at least one letter and one number.";
+            return "Use at least one capital letter, one small letter, one number and one symbol (like ! or @).";
         return null;
     }
 
@@ -114,6 +114,7 @@ public static partial class AuthValidator
     [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$", RegexOptions.IgnoreCase)]
     private static partial Regex EmailFormatRegex();
 
-    [GeneratedRegex(@"^(?=.*[A-Za-z])(?=.*\d).+$")]
+    // A capital letter, a small letter, a number and a symbol (anything but a letter, number or space).
+    [GeneratedRegex(@"^(?=.*\p{Lu})(?=.*\p{Ll})(?=.*\p{N})(?=.*[^\p{L}\p{N}\s]).+$", RegexOptions.Singleline)]
     private static partial Regex PasswordRegex();
 }

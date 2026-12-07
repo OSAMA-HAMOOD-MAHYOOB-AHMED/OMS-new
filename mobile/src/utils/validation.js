@@ -27,8 +27,9 @@ export function validatePassword(password) {
   const value = String(password ?? '')
   if (!value) return 'Password is required.'
   if (value.length < 8) return 'Password must be at least 8 characters.'
-  if (!/[A-Za-z]/.test(value) || !/\d/.test(value)) {
-    return 'Password must include at least one letter and one number.'
+  // Same rule as the API (AuthValidator.ValidatePassword).
+  if (!/\p{Lu}/u.test(value) || !/\p{Ll}/u.test(value) || !/\p{N}/u.test(value) || !/[^\p{L}\p{N}\s]/u.test(value)) {
+    return 'Use at least one capital letter, one small letter, one number and one symbol (like ! or @).'
   }
   return null
 }

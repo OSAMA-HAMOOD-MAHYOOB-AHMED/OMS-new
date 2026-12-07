@@ -562,6 +562,8 @@ export const arPhrases = {
   "Your password has been changed. You can now sign in.": "تم تغيير كلمة المرور. تقدر تسجّل الدخول الحين.",
   "Back to sign in": "العودة لتسجيل الدخول",
   "Passwords do not match.": "كلمتا المرور غير متطابقتين.",
+  "At least 8 characters, with a capital letter, a small letter, a number and a symbol.": "8 أحرف على الأقل، فيها حرف كبير وحرف صغير ورقم ورمز.",
+  "Use at least one capital letter, one small letter, one number and one symbol (like ! or @).": "لازم تحتوي على حرف كبير وحرف صغير ورقم ورمز واحد على الأقل (مثل ! أو @).",
   "This reset link is invalid or has expired. Please request a new one.": "رابط إعادة التعيين غير صالح أو منتهي. اطلب رابطًا جديدًا.",
   "Could not send the link. Please try again.": "تعذّر إرسال الرابط. حاول مرة ثانية.",
   "Could not change the password. Please try again.": "تعذّر تغيير كلمة المرور. حاول مرة ثانية.",

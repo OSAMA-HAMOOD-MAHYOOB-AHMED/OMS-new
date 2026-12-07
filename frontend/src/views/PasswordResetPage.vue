@@ -31,7 +31,7 @@
             <span class="lbl">{{ tp('Confirm password') }}</span>
             <input v-model="confirm" type="password" autocomplete="new-password" required />
           </label>
-          <p class="hint">{{ tp('At least 8 characters with a letter and a number.') }}</p>
+          <p class="hint">{{ tp('At least 8 characters, with a capital letter, a small letter, a number and a symbol.') }}</p>
           <button class="btn" type="submit" :disabled="busy">{{ busy ? tp('Saving…') : tp('Save new password') }}</button>
         </form>
         <div v-else class="okBox" role="status">

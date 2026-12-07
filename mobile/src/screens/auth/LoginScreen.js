@@ -156,6 +156,7 @@ export default function LoginScreen({ navigation, route }) {
             onChangeText={setPassword}
             placeholder={tp('Your password')}
             secure
+            noReveal
             autoComplete="password"
             onSubmitEditing={onSubmit}
             returnKeyType="go"

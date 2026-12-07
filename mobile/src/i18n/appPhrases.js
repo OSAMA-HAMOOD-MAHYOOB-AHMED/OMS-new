@@ -6,8 +6,8 @@ export const appPhrases = {
     'العملاء وموظفو المبيعات ومديرو المستودع والإدارة يسجلون الدخول من هنا.',
   'New customer?': 'عميل جديد؟',
   'Your password': 'كلمة المرور',
-  'At least 8 characters with a letter and a number. We will email you a verification link.':
-    '8 أحرف على الأقل فيها حرف ورقم. بنرسل لك رابط تأكيد على بريدك.',
+  'At least 8 characters, with a capital letter, a small letter, a number and a symbol. We will email you a verification link.':
+    '8 أحرف على الأقل، فيها حرف كبير وحرف صغير ورقم ورمز. بنرسل لك رابط تأكيد على بريدك.',
   'Full name': 'الاسم الكامل',
   'Delivery address': 'عنوان التوصيل',
   'Confirm password': 'تأكيد كلمة المرور',
