@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
 import HomePage from '../views/HomePage.vue'
@@ -59,7 +59,10 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   // A different page (e.g. another product from "You may also like") opens at the top; Back returns
   // to where you were; filter or search changes on the same page keep the scroll position.
+  // A reload starts at the top: the router saves the old position on reload, but the products aren't
+  // loaded yet then, so the short page would land on the footer.
   scrollBehavior(to, from, savedPosition) {
+    if (from === START_LOCATION) return to.hash ? { el: to.hash } : { top: 0 }
     if (savedPosition) return savedPosition
     if (to.hash) return { el: to.hash }
     if (to.path !== from.path) return { top: 0 }

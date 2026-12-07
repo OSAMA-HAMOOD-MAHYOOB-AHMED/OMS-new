@@ -328,6 +328,7 @@
           </div>
           <nav class="footerCol" :aria-label="t('shell.footerShop')">
             <span class="footerHead">{{ t('shell.footerShop') }}</span>
+            <RouterLink :to="{ name: 'products' }">{{ tp('See all products') }}</RouterLink>
             <RouterLink v-for="c in shopCats" :key="c.name" :to="{ name: 'products', query: { cat: c.name } }">{{ categoryLabel(c.name) }}</RouterLink>
           </nav>
           <nav class="footerCol" :aria-label="t('shell.footerAccount')">

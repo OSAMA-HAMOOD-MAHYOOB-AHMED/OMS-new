@@ -2,7 +2,20 @@
 import { computed, ref } from 'vue'
 import { api } from '../api/client'
 
-export const categories = ref([])
+// The last list is kept in the browser, so menus and the footer show it at once while the API
+// (slow to wake up on the free hosting plan) answers in the background.
+const CACHE_KEY = 'oms_categories_v1'
+
+function readCache() {
+  try {
+    const list = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null')
+    return Array.isArray(list) ? list.filter((c) => c && typeof c.name === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+export const categories = ref(readCache())
 let pending = null
 
 export function loadCategories(force = false) {
@@ -10,7 +23,14 @@ export function loadCategories(force = false) {
   pending = api
     .get('/api/categories')
     .then((res) => {
-      if (Array.isArray(res.data)) categories.value = res.data
+      if (Array.isArray(res.data)) {
+        categories.value = res.data
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(res.data.map((c) => ({ name: c.name, nameAr: c.nameAr, productCount: c.productCount }))))
+        } catch {
+          /* storage full or blocked: the list still works for this visit */
+        }
+      }
       return categories.value
     })
     .catch(() => categories.value)
