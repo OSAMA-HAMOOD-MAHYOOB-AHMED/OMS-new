@@ -2,7 +2,10 @@
   <section class="page">
     <CheckoutSteps current="details" />
 
-    <h1 class="h1">{{ tp('Shopping Cart') }}</h1>
+    <div class="head">
+      <h1 class="h1">{{ tp('Shopping Cart') }}</h1>
+      <span v-if="itemCount" class="count">{{ itemCount }} {{ tp(itemCount === 1 ? 'item' : 'items') }}</span>
+    </div>
 
     <div v-if="cart.items.length === 0" class="empty">
       <div class="emptyTitle">{{ tp('Your cart is empty') }}</div>
@@ -12,21 +15,42 @@
     <div v-else class="layout">
       <div class="items">
         <article v-for="it in cart.items" :key="it.productID" class="item">
-          <div class="thumb" :style="{ backgroundImage: `url(${itemImage(it)})` }" />
+          <RouterLink
+            class="thumb"
+            :to="{ name: 'productDetails', params: { id: it.productID } }"
+            :aria-label="productName(it)"
+            :style="{ backgroundImage: `url(${itemImage(it)})` }"
+          />
 
           <div class="mid">
-            <div class="name" dir="auto">{{ productName(it) }}</div>
-            <div class="meta">{{ tp('Accessory') }}</div>
-            <div class="unit">{{ format(it.price) }}</div>
-          </div>
+            <div class="top">
+              <div class="name" dir="auto">{{ productName(it) }}</div>
+              <div class="lineTotal">{{ format(it.price * it.quantity) }}</div>
+            </div>
+            <div class="unit">
+              {{ format(it.price) }}<template v-if="it.quantity > 1"> × {{ it.quantity }}</template>
+            </div>
 
-          <div class="right">
-            <button class="trash" type="button" :title="tp('Remove')" @click="cart.remove(it.productID)"><AppIcon name="trash" :size="18" /></button>
+            <div class="actions">
+              <div class="stepper" role="group" :aria-label="tp('Quantity')">
+                <button
+                  class="step"
+                  type="button"
+                  :aria-label="tp('Decrease quantity')"
+                  :disabled="it.quantity <= 1"
+                  @click="bump(it.productID, -1)"
+                >
+                  <AppIcon name="minus" :size="16" />
+                </button>
+                <output class="qty" aria-live="polite">{{ it.quantity }}</output>
+                <button class="step" type="button" :aria-label="tp('Increase quantity')" @click="bump(it.productID, 1)">
+                  <AppIcon name="plus" :size="16" />
+                </button>
+              </div>
 
-            <div class="stepper" role="group" :aria-label="tp('Quantity')">
-              <button class="step" type="button" @click="bump(it.productID, -1)">−</button>
-              <div class="qty">{{ it.quantity }}</div>
-              <button class="step" type="button" @click="bump(it.productID, 1)">+</button>
+              <button class="remove" type="button" @click="cart.remove(it.productID)">
+                <AppIcon name="trash" :size="16" />{{ tp('Remove') }}
+              </button>
             </div>
           </div>
         </article>
@@ -233,6 +257,7 @@ const cart = useCartStore()
 const router = useRouter()
 cart.hydrate()
 const { format } = useCurrency()
+const itemCount = computed(() => cart.items.reduce((n, i) => n + Number(i.quantity || 0), 0))
 
 const submitting = ref(false)
 const formError = ref(null)
@@ -460,7 +485,13 @@ applyValidation()
   display: grid;
   /* minmax(0, 1fr) keeps every column within the screen width on phones. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 16px;
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 .h1 {
   margin: 0;
@@ -468,14 +499,18 @@ applyValidation()
   font-weight: 700;
   color: var(--text-h);
 }
+.count {
+  color: var(--muted);
+  font-weight: 600;
+}
 
 .empty {
-  border: 1px dashed rgba(207, 199, 184, 0.55);
+  border: 1px dashed var(--border-strong);
   border-radius: 16px;
-  padding: 22px;
+  padding: 24px;
   background: #fff;
   display: grid;
-  gap: 10px;
+  gap: 12px;
   justify-items: start;
 }
 .emptyTitle {
@@ -486,107 +521,160 @@ applyValidation()
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 16px;
   align-items: start;
 }
 @media (min-width: 980px) {
   .layout {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.55fr);
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 380px);
+    gap: 24px;
+  }
+  /* The total and the order button stay in view while the list scrolls. */
+  .summary {
+    position: sticky;
+    top: 96px;
   }
 }
 
+/* ----- Items: one list, rows split by hairlines ----- */
 .items {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
 }
 .item {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr) auto;
-  gap: 12px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 12px;
-  background: #fff;
-  box-shadow: var(--shadow-sm);
-  align-items: center;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  align-items: start;
+}
+.item + .item {
+  border-top: 1px solid var(--border);
 }
 .thumb {
-  width: 92px;
-  height: 92px;
-  border-radius: 14px;
-  border: 1px solid rgba(207, 199, 184, 0.25);
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
   background-size: cover;
   background-position: center;
-  background-color: #F4F0E8;
+  background-color: #f4f0e8;
+}
+.thumb:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 .mid {
   min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 .name {
+  font-weight: 600;
+  color: var(--text-h);
+  line-height: 1.45;
+  min-width: 0;
+}
+.lineTotal {
   font-weight: 700;
   color: var(--text-h);
-}
-.meta {
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .unit {
+  font-size: 14px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.actions {
   margin-top: 8px;
-  font-weight: 700;
-  color: var(--text-h);
-}
-
-.right {
-  justify-self: end;
-  display: grid;
-  justify-items: end;
-  gap: 10px;
-}
-.trash {
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  font-size: 16px;
-  filter: grayscale(1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 .stepper {
   display: inline-grid;
-  grid-template-columns: 38px 44px 38px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  grid-template-columns: 44px 44px 44px;
+  grid-template-rows: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
   overflow: hidden;
   background: #fff;
 }
 .step {
+  display: grid;
+  place-items: center;
   border: 0;
-  background: #FAF8F4;
-  cursor: pointer;
-  font-weight: 700;
+  background: #fff;
   color: var(--text-h);
+  cursor: pointer;
+}
+.step:hover:not(:disabled) {
+  background: #faf8f4;
+}
+.step:disabled {
+  color: var(--muted);
+  opacity: 0.45;
+  cursor: default;
+}
+.step:focus-visible,
+.remove:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
 }
 .qty {
   display: grid;
   place-items: center;
   font-weight: 700;
   color: var(--text-h);
-  border-left: 1px solid var(--border);
-  border-right: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  border-inline: 1px solid var(--border);
+}
+.remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.remove:hover {
+  color: var(--danger);
+  background: rgba(180, 35, 24, 0.06);
 }
 
+/* ----- Summary ----- */
 .summary {
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 14px;
+  padding: 20px;
   background: #fff;
   box-shadow: var(--shadow-sm);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  gap: 12px;
 }
 .sumTitle {
+  font-size: 18px;
   font-weight: 700;
   color: var(--text-h);
 }
@@ -594,7 +682,7 @@ applyValidation()
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 .k {
   color: var(--text);
@@ -603,112 +691,84 @@ applyValidation()
 .v {
   font-weight: 700;
   color: var(--text-h);
+  font-variant-numeric: tabular-nums;
 }
-.muted {
-  color: var(--muted);
+.shipVal {
+  font-weight: 600;
+  text-align: end;
 }
 .shipVal.paid {
   color: var(--ink);
 }
-.shipVal {
-  font-size: 12px;
-  font-weight: 600;
-  text-align: end;
-  max-width: 160px;
-}
-.shippingBox {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 12px;
-  background: #FAF8F4;
-  display: grid;
-  gap: 6px;
-}
-.shipHead {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.shipService {
-  font-weight: 700;
-  color: var(--text-h);
-  font-size: 13px;
-}
-.shipMeta {
-  font-size: 11px;
-  color: var(--muted);
-  font-weight: 600;
-  line-height: 1.4;
-}
 .testNote {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: #f6efe1;
   font-size: 13px;
   line-height: 1.6;
 }
 .cashBox {
-  border: 1px dashed rgba(184, 145, 79, 0.35);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px;
-  background: rgba(184, 145, 79, 0.04);
+  background: #faf8f4;
 }
 .cashTitle {
   font-weight: 700;
   color: var(--text-h);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 .hr {
   height: 1px;
   background: var(--border);
 }
+.total .k {
+  color: var(--text-h);
+  font-weight: 700;
+}
 .total .big {
-  font-size: 22px;
+  font-size: 24px;
 }
 
 .checkoutForm {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
-
 .payLabel {
   display: grid;
   gap: 8px;
-  margin-top: 4px;
 }
 .payLabel span {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  color: #3A352D;
+  color: #3a352d;
 }
 .select {
   width: 100%;
-  padding: 12px 12px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
   background: #fff;
-  font-weight: 700;
+  font: inherit;
+  font-weight: 600;
   color: var(--text-h);
-}
-.select.inner {
-  padding: 10px 12px;
 }
 
 .payForm {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .field {
   display: grid;
   gap: 6px;
 }
 .field span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  color: #475569;
+  color: #3a352d;
 }
 .labelRow {
   display: flex;
@@ -717,99 +777,98 @@ applyValidation()
   gap: 8px;
 }
 .cardBrand {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--ink);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
-.field input,
-.field select {
+.field input {
   width: 100%;
   box-sizing: border-box;
-  padding: 10px 12px;
+  min-height: 44px;
+  padding: 0 12px;
   border-radius: 12px;
-  border: 1px solid var(--border);
-  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  font: inherit;
+  font-weight: 600;
   color: var(--text-h);
   background: #fff;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.field input:focus,
-.field select:focus {
+.field input:focus {
   outline: none;
   border-color: var(--ink);
-  box-shadow: 0 0 0 3px rgba(184, 145, 79, 0.12);
+  box-shadow: 0 0 0 3px rgba(184, 145, 79, 0.18);
 }
-.field.invalid input,
-.field.invalid select {
+.field.invalid input {
   border-color: #f04438;
   background: #fffbfa;
 }
-.field.invalid input:focus,
-.field.invalid select:focus {
+.field.invalid input:focus {
   box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.12);
 }
 .fieldError {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #b42318;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 .row2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
+  gap: 12px;
 }
 .hint {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 .hint.secure {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: #FAF8F4;
-  border: 1px solid rgba(207, 199, 184, 0.25);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #faf8f4;
+  border: 1px solid var(--border);
 }
 .hint code {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  color: #3A352D;
+  color: #3a352d;
 }
 .lock {
   flex-shrink: 0;
 }
 
+/* Two button styles: primary (ink) and secondary (white with a border). */
+.btnPrimary,
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
 .btnPrimary {
   border: 0;
-  cursor: pointer;
   background: var(--ink);
   color: #fff;
-  padding: 12px 14px;
-  border-radius: 12px;
-  font-weight: 700;
-  box-shadow: var(--shadow-sm);
 }
 .btnPrimary:disabled {
   opacity: 0.65;
   cursor: not-allowed;
 }
 .btnGhost {
-  display: inline-flex;
-  justify-content: center;
-  text-decoration: none;
   border: 1px solid var(--border-strong);
   background: #fff;
   color: var(--text-h);
-  padding: 12px 14px;
-  border-radius: 12px;
-  font-weight: 700;
 }
 .full {
   width: 100%;
@@ -821,9 +880,9 @@ applyValidation()
   color: #b42318;
   background: rgba(180, 35, 24, 0.08);
   border: 1px solid rgba(180, 35, 24, 0.2);
-  padding: 8px 10px;
+  padding: 8px 12px;
   border-radius: 12px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -833,32 +892,34 @@ applyValidation()
   }
   .item {
     grid-template-columns: 72px minmax(0, 1fr);
-    grid-template-areas:
-      'thumb mid'
-      'actions actions';
-    align-items: start;
+    gap: 12px;
+    padding: 12px;
   }
   .thumb {
-    grid-area: thumb;
     width: 72px;
     height: 72px;
   }
-  .mid {
-    grid-area: mid;
-  }
-  .right {
-    grid-area: actions;
-    width: 100%;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    justify-self: stretch;
-    display: flex;
+  .summary {
+    padding: 16px;
   }
   .row2 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+@media (max-width: 360px) {
+  .top {
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* The remove button keeps its 44px target but drops its word. */
+  .remove {
+    padding: 0;
+    width: 44px;
+    justify-content: center;
+    font-size: 0;
+  }
+}
+
 /* ----- Discount code ----- */
 .srOnly {
   position: absolute;
@@ -871,7 +932,6 @@ applyValidation()
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-top: 4px;
 }
 .couponRow {
   display: flex;
@@ -879,11 +939,9 @@ applyValidation()
   gap: 8px;
   border: 1px dashed var(--gold);
   border-radius: 12px;
-  padding: 4px 4px 4px 12px;
+  padding-block: 3px;
+  padding-inline: 12px 3px;
   background: var(--sand);
-}
-[dir='rtl'] .couponRow {
-  padding: 4px 12px 4px 4px;
 }
 .couponIcon {
   color: var(--gold-text);
@@ -895,20 +953,20 @@ applyValidation()
   min-width: 0;
   border: 0;
   background: transparent;
-  height: 38px;
+  height: 44px;
   font: inherit;
   font-weight: 600;
-  letter-spacing: 0.5px;
   text-transform: uppercase;
   outline: none;
 }
 .couponBtn {
-  height: 38px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 16px;
   border: 0;
   border-radius: 10px;
   background: var(--ink);
   color: #fff;
+  font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
@@ -920,7 +978,8 @@ applyValidation()
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
+  padding-inline: 12px 4px;
+  min-height: 52px;
   border-radius: 12px;
   background: #e6f2ec;
   color: var(--success);
@@ -928,9 +987,13 @@ applyValidation()
 }
 .couponRemove {
   margin-inline-start: auto;
+  min-height: 44px;
+  padding: 0 12px;
   border: 0;
+  border-radius: 10px;
   background: none;
   color: var(--danger);
+  font: inherit;
   font-weight: 600;
   cursor: pointer;
 }

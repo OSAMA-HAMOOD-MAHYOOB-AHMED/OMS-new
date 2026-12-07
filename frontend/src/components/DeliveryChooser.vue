@@ -185,7 +185,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 42px;
+  height: 44px;
   border-radius: 12px;
   border: 1px dashed var(--border-strong);
   background: #fff;
