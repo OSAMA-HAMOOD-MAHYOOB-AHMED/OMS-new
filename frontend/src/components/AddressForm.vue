@@ -41,16 +41,7 @@
           </label>
         </div>
 
-        <div class="mapBlock">
-          <div class="mapHead">
-            <span>{{ tp('Location on the map (optional)') }}</span>
-            <button class="linkBtn" type="button" @click="locate">
-              <AppIcon name="pin" :size="16" />{{ tp('Use my location') }}
-            </button>
-          </div>
-          <div ref="mapEl" class="map" />
-          <p class="hint">{{ f.lat ? tp('Pin placed. Drag it or tap the map to move it.') : tp('Tap the map to place a pin at your door.') }}</p>
-        </div>
+        <AddressMap v-model:lat="f.lat" v-model:lng="f.lng" @error="(m) => (error = m)" />
 
         <label class="check">
           <input v-model="f.isDefault" type="checkbox" />
@@ -68,10 +59,9 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
-import L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
+import AddressMap from './AddressMap.vue'
 import { api } from '../api/client'
 import { delivery, loadDelivery } from '../stores/delivery'
 import { useI18n } from '../i18n'
@@ -97,35 +87,6 @@ const title = computed(() => (a ? tp('Edit address') : tp('New address')))
 const cities = computed(() => delivery.value?.cities || [])
 const saving = ref(false)
 const error = ref(null)
-const mapEl = ref(null)
-let map = null
-let marker = null
-
-// Jeddah by default; the pin is optional.
-const JEDDAH = [21.5433, 39.1728]
-
-function setPin(lat, lng, pan = true) {
-  f.lat = Math.round(lat * 1e6) / 1e6
-  f.lng = Math.round(lng * 1e6) / 1e6
-  const icon = L.divIcon({ className: 'pinIcon', html: '<span></span>', iconSize: [28, 28], iconAnchor: [14, 28] })
-  if (!marker) {
-    marker = L.marker([f.lat, f.lng], { draggable: true, icon }).addTo(map)
-    marker.on('dragend', () => {
-      const p = marker.getLatLng()
-      setPin(p.lat, p.lng, false)
-    })
-  } else marker.setLatLng([f.lat, f.lng])
-  if (pan) map.setView([f.lat, f.lng], Math.max(map.getZoom(), 16))
-}
-
-function locate() {
-  if (!navigator.geolocation) return
-  navigator.geolocation.getCurrentPosition(
-    (pos) => setPin(pos.coords.latitude, pos.coords.longitude),
-    () => (error.value = 'Could not get your location. Tap the map instead.'),
-    { enableHighAccuracy: true, timeout: 10000 },
-  )
-}
 
 async function save() {
   error.value = null
@@ -141,21 +102,12 @@ async function save() {
   }
 }
 
-onMounted(async () => {
+onMounted(() => {
   loadDelivery()
   document.body.style.overflow = 'hidden'
-  await nextTick()
-  map = L.map(mapEl.value, { zoomControl: true, attributionControl: true }).setView(f.lat ? [f.lat, f.lng] : JEDDAH, f.lat ? 16 : 12)
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap',
-  }).addTo(map)
-  if (f.lat) setPin(f.lat, f.lng, false)
-  map.on('click', (e) => setPin(e.latlng.lat, e.latlng.lng, false))
 })
 onUnmounted(() => {
   document.body.style.overflow = ''
-  map?.remove()
 })
 </script>
 
@@ -224,38 +176,6 @@ onUnmounted(() => {
   font-weight: 400;
   background: #fff;
 }
-.mapBlock {
-  display: grid;
-  gap: 6px;
-}
-.mapHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  font-weight: 600;
-}
-.map {
-  height: 240px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  z-index: 0;
-}
-.hint {
-  margin: 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-.linkBtn {
-  border: 0;
-  background: none;
-  color: var(--gold-text);
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-}
 .check {
   display: flex;
   align-items: center;
@@ -291,16 +211,6 @@ onUnmounted(() => {
 }
 .primary:disabled {
   opacity: 0.6;
-}
-:deep(.pinIcon span) {
-  display: block;
-  width: 28px;
-  height: 28px;
-  border-radius: 50% 50% 50% 0;
-  background: var(--ink);
-  border: 3px solid var(--gold);
-  transform: rotate(-45deg);
-  box-sizing: border-box;
 }
 @media (max-width: 560px) {
   .grid {

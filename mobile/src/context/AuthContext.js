@@ -116,7 +116,13 @@ export function AuthProvider({ children }) {
         name: String(fields.name ?? '').trim(),
         email: String(fields.email ?? '').trim().toLowerCase(),
         phone: String(fields.phone ?? '').trim(),
-        address: String(fields.address ?? '').trim(),
+        // The delivery address in the same fields as at checkout; the server saves it as the default address.
+        shippingAddress: {
+          city: String(fields.city ?? '').trim(),
+          district: String(fields.district ?? '').trim(),
+          street: String(fields.street ?? '').trim(),
+          details: String(fields.details ?? '').trim(),
+        },
         password: String(fields.password ?? '').trim(),
         role: ROLES.Customer,
       })

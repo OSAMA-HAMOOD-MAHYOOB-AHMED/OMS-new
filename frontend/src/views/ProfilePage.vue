@@ -28,8 +28,11 @@
           <div v-else class="avatar initials" aria-hidden="true">{{ initials }}</div>
           <div class="whoText">
             <h2 id="whoName" class="name">{{ form.name || tp('Customer') }}</h2>
-            <p class="meta">
-              {{ tp(roleLabel) }}<template v-if="memberSince"> · {{ tp('Member since') }} {{ memberSince }}</template>
+            <!-- Staff accounts say what they are; a customer's page doesn't need to. -->
+            <p v-if="!isCustomer || memberSince" class="meta">
+              <template v-if="!isCustomer">{{ tp(roleLabel) }}</template>
+              <template v-if="!isCustomer && memberSince"> · </template>
+              <template v-if="memberSince">{{ tp('Member since') }} {{ memberSince }}</template>
             </p>
             <div class="photoActions">
               <button class="btn secondary sm" type="button" :disabled="uploadingAvatar" @click="avatarFileInput.click()">

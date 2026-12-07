@@ -61,11 +61,21 @@
             <span class="glyph" aria-hidden="true"><AppIcon name="lock" :size="18" /></span>
             <input
               v-model="password"
-              type="password"
+              :type="showPassword ? 'text' : 'password'"
               placeholder="••••••••"
               autocomplete="current-password"
+              dir="ltr"
               required
             />
+            <button
+              type="button"
+              class="reveal"
+              :aria-label="tp(showPassword ? 'Hide password' : 'Show password')"
+              :aria-pressed="showPassword ? 'true' : 'false'"
+              @click="showPassword = !showPassword"
+            >
+              <AppIcon :name="showPassword ? 'eyeOff' : 'eye'" :size="20" />
+            </button>
           </div>
         </label>
 
@@ -113,6 +123,7 @@ const route = useRoute()
 
 const email = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const unverifiedEmail = ref('')
 const sessionExpired = computed(() => route.query.reason === 'session-expired')
 
@@ -284,6 +295,23 @@ async function submit() {
 /* the field itself is the 44px tap target, not only its frame */
 .input input {
   min-height: 46px;
+}
+/* Show or hide the password: a 44px button at the end of the box. */
+.reveal {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: -10px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.reveal:hover {
+  color: var(--text-h);
 }
 .glyph {
   color: var(--muted);

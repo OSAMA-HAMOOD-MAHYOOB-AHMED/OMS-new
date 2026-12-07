@@ -117,12 +117,29 @@ public sealed class DeliveryService(SiteSettingsRepository settings, IDbConnecti
         return string.Equals(city, cfg.LocalCity, StringComparison.OrdinalIgnoreCase) ? cfg.LocalFee : cfg.OtherFee;
     }
 
-    public static string FormatAddress(AddressRow a)
+    public static string FormatAddress(AddressRow a) =>
+        $"{a.Recipient} — {AddressText(a.Street, a.District, a.City, a.Details)}";
+
+    /// <summary>The address on one line (street, district, city, details), as kept on the customer's profile.</summary>
+    public static string AddressText(AddressRequest r) => AddressText(r.Street, r.District, r.City, r.Details);
+
+    private static string AddressText(string? street, string? district, string? cityEn, string? details)
     {
-        var city = Cities.FirstOrDefault(c => c.En == a.City);
-        var parts = new[] { a.Street, a.District, city is null ? a.City : $"{city.En} / {city.Ar}", a.Details }
+        var city = Cities.FirstOrDefault(c => c.En == cityEn);
+        var parts = new[] { street?.Trim(), district?.Trim(), city is null ? cityEn : $"{city.En} / {city.Ar}", details?.Trim() }
             .Where(p => !string.IsNullOrWhiteSpace(p));
-        return $"{a.Recipient} — {string.Join(", ", parts)}";
+        return string.Join(", ", parts);
+    }
+
+    /// <summary>
+    /// For a new sign-up: removes any addresses kept under this email, then saves <paramref name="first"/> (if given)
+    /// as the default address.
+    /// </summary>
+    public async Task ReplaceAllAddresses(string email, AddressRequest? first)
+    {
+        using (var conn = db.Create())
+            await conn.ExecuteAsync("DELETE FROM customer_address WHERE email = @email;", new { email });
+        if (first is not null) await SaveAddress(email, null, first);
     }
 
     /// <summary>

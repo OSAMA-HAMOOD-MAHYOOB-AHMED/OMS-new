@@ -126,7 +126,12 @@ export function Input({ label, error, secure, style, ltr, ...props }) {
           {...props}
         />
         {secure ? (
-          <Pressable onPress={() => setHidden((h) => !h)} hitSlop={10} accessibilityLabel="Toggle password visibility">
+          <Pressable
+            onPress={() => setHidden((h) => !h)}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={tp(hidden ? 'Show password' : 'Hide password')}
+          >
             <Ionicons name={hidden ? 'eye-outline' : 'eye-off-outline'} size={20} color={colors.textSoft} />
           </Pressable>
         ) : null}

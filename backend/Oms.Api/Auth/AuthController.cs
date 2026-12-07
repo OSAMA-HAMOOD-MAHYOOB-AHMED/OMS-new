@@ -3,6 +3,7 @@ using Oms.Api.Security;
 using BCrypt.Net;
 using Microsoft.AspNetCore.Mvc;
 using Oms.Api.Models;
+using Oms.Api.Orders;
 
 namespace Oms.Api.Auth;
 
@@ -10,7 +11,7 @@ namespace Oms.Api.Auth;
 [EnableRateLimiting(RateLimits.Auth)]
 [RequestSizeLimit(RateLimits.AuthBodyBytes)]
 [Route("api/auth")]
-public sealed class AuthController(UserRepository users, TokenService tokens, EmailVerificationService verification, LoginThrottle throttle, ILogger<AuthController> logger) : ControllerBase
+public sealed class AuthController(UserRepository users, TokenService tokens, EmailVerificationService verification, DeliveryService delivery, LoginThrottle throttle, ILogger<AuthController> logger) : ControllerBase
 {
     [HttpPost("register")]
     public async Task<ActionResult<RegisterResponse>> Register([FromBody] RegisterRequest req)
@@ -42,6 +43,22 @@ public sealed class AuthController(UserRepository users, TokenService tokens, Em
         var phoneError = AuthValidator.ValidatePhone(phone);
         if (phoneError is not null) return BadRequest(phoneError);
 
+        // The delivery address, checked by the same rules as at checkout. The receiver is the new customer.
+        var shipping = req.ShippingAddress is null ? null : req.ShippingAddress with
+        {
+            Label = null,
+            Recipient = string.IsNullOrWhiteSpace(req.ShippingAddress.Recipient) ? name : req.ShippingAddress.Recipient,
+            Phone = string.IsNullOrWhiteSpace(req.ShippingAddress.Phone) ? phone : req.ShippingAddress.Phone,
+            IsDefault = true,
+        };
+        if (shipping is not null)
+        {
+            if (DeliveryService.Validate(shipping) is { } shippingError) return BadRequest(shippingError);
+            // The profile keeps a one-line copy (at most 255 characters); the full address is saved in the address book.
+            address = DeliveryService.AddressText(shipping);
+            if (address.Length > 255) address = address[..255];
+        }
+
         var addressError = AuthValidator.ValidateAddress(address);
         if (addressError is not null) return BadRequest(addressError);
 
@@ -72,6 +89,9 @@ public sealed class AuthController(UserRepository users, TokenService tokens, Em
             : await users.ReplaceUnverifiedRegistration(row);
         if (!ok)
             return existing is not null ? await AlreadyRegistered(existing) : Conflict("Email already registered.");
+
+        // Addresses left by an earlier, never-verified sign-up with this email are not this person's.
+        await delivery.ReplaceAllAddresses(email, shipping);
 
         // The account is saved even if the email service is down; the customer can ask for the link again.
         var sent = await verification.TrySendVerificationEmailAsync(email, name, logger);

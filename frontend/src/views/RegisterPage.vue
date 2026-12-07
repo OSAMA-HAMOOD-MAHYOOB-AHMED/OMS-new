@@ -52,20 +52,59 @@
           <span v-if="showError('email')" class="fieldError">{{ tp(errors.email) }}</span>
         </label>
 
-        <label class="field" :class="{ invalid: showError('address') }">
-          <span class="lbl">{{ tp('Address') }}</span>
-          <div class="input">
-            <span class="glyph" aria-hidden="true"><AppIcon name="pin" :size="18" /></span>
-            <input
-              v-model.trim="address"
-              :placeholder="tp('Riyadh, Saudi Arabia')"
-              autocomplete="street-address"
-              @blur="touch('address')"
-              @input="revalidate('address')"
-            />
+        <fieldset class="addr">
+          <legend class="legend"><AppIcon name="pin" :size="18" />{{ tp('Delivery address') }}</legend>
+          <p class="hint">{{ tp('We save it to your account, so checkout is quicker.') }}</p>
+
+          <label class="field" :class="{ invalid: showError('city') }">
+            <span class="lbl">{{ tp('City') }} *</span>
+            <div class="input">
+              <select v-model="city" @blur="touch('city')" @change="touch('city')">
+                <option value="" disabled>{{ tp('Choose the city') }}</option>
+                <option v-for="c in cities" :key="c.en" :value="c.en">{{ locale === 'ar' ? c.ar : c.en }}</option>
+              </select>
+            </div>
+            <span v-if="showError('city')" class="fieldError">{{ tp(errors.city) }}</span>
+          </label>
+
+          <div class="pair">
+            <label class="field" :class="{ invalid: showError('street') }">
+              <span class="lbl">{{ tp('District') }}</span>
+              <div class="input">
+                <input
+                  v-model.trim="district"
+                  maxlength="120"
+                  :placeholder="tp('e.g. Al Rawdah')"
+                  @blur="touch('street')"
+                  @input="revalidate('street')"
+                />
+              </div>
+            </label>
+            <label class="field" :class="{ invalid: showError('street') }">
+              <span class="lbl">{{ tp('Street') }}</span>
+              <div class="input">
+                <input
+                  v-model.trim="street"
+                  maxlength="200"
+                  autocomplete="address-line1"
+                  @blur="touch('street')"
+                  @input="revalidate('street')"
+                />
+              </div>
+            </label>
           </div>
-          <span v-if="showError('address')" class="fieldError">{{ tp(errors.address) }}</span>
-        </label>
+          <span v-if="showError('street')" class="fieldError">{{ tp(errors.street) }}</span>
+
+          <label class="field">
+            <span class="lbl">{{ tp('More details') }}</span>
+            <div class="input">
+              <input v-model.trim="details" maxlength="300" :placeholder="tp('Building, floor, apartment, landmark')" />
+            </div>
+          </label>
+
+          <AddressMap v-model:lat="lat" v-model:lng="lng" @error="(m) => (mapError = m)" />
+          <span v-if="mapError" class="fieldError">{{ tp(mapError) }}</span>
+        </fieldset>
 
         <label class="field" :class="{ invalid: showError('password') }">
           <span class="lbl">{{ tp('Password') }}</span>
@@ -102,14 +141,16 @@
 
 <script setup>
 import AppIcon from '../components/AppIcon.vue'
+import AddressMap from '../components/AddressMap.vue'
 import { useI18n } from '../i18n'
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { siteLogoUrl } from '../utils/images'
+import { delivery, loadDelivery } from '../stores/delivery'
 import { validateRegistrationForm } from '../utils/validation'
 
-const { tp } = useI18n()
+const { tp, locale } = useI18n()
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -117,7 +158,15 @@ const router = useRouter()
 const name = ref('')
 const email = ref('')
 const phone = ref('')
-const address = ref('')
+// The delivery address, in the same fields as at checkout; the receiver is the new customer.
+const city = ref('')
+const district = ref('')
+const street = ref('')
+const details = ref('')
+const lat = ref(null)
+const lng = ref(null)
+const mapError = ref(null)
+const cities = computed(() => delivery.value?.cities || [])
 const password = ref('')
 const submitted = ref(false)
 
@@ -125,7 +174,8 @@ const touched = reactive({
   name: false,
   email: false,
   phone: false,
-  address: false,
+  city: false,
+  street: false,
   password: false,
 })
 
@@ -133,7 +183,8 @@ const errors = reactive({
   name: null,
   email: null,
   phone: null,
-  address: null,
+  city: null,
+  street: null,
   password: null,
 })
 
@@ -141,7 +192,9 @@ const formFields = computed(() => ({
   name: name.value,
   email: email.value,
   phone: phone.value,
-  address: address.value,
+  city: city.value,
+  district: district.value,
+  street: street.value,
   password: password.value,
 }))
 
@@ -175,7 +228,14 @@ async function submit() {
     name: name.value,
     email: email.value,
     phone: phone.value,
-    address: address.value,
+    shippingAddress: {
+      city: city.value,
+      district: district.value,
+      street: street.value,
+      details: details.value,
+      lat: lat.value,
+      lng: lng.value,
+    },
     role: 'Customer',
     password: password.value,
   })
@@ -188,6 +248,7 @@ async function submit() {
 }
 
 applyValidation()
+onMounted(() => loadDelivery())
 </script>
 
 <style scoped>
@@ -248,6 +309,51 @@ applyValidation()
 .hint {
   font-size: 11px;
   color: var(--muted);
+  font-weight: 600;
+}
+.addr {
+  margin: 4px 0 0;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.legend {
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+.legend :deep(.appIcon) {
+  color: var(--gold-text);
+}
+.addr > .hint {
+  margin: -6px 0 0;
+  font-size: 12px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+@media (max-width: 420px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+select {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-h);
+  font: inherit;
   font-weight: 600;
 }
 .lbl {

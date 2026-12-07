@@ -39,12 +39,22 @@ export function validateAddress(address) {
   return null
 }
 
+/** The delivery address at sign-up, by the same rules as at checkout. */
+export function validateCity(city) {
+  return String(city ?? '').trim() ? null : 'Choose the city.'
+}
+
+export function validateDistrictOrStreet(district, street) {
+  return String(district ?? '').trim() || String(street ?? '').trim() ? null : 'Enter the district or street.'
+}
+
 export function validateRegistrationForm(fields) {
   const errors = {
     name: validateName(fields.name),
     email: validateRegistrationEmail(fields.email),
     phone: validatePhone(fields.phone),
-    address: validateAddress(fields.address),
+    city: validateCity(fields.city),
+    street: validateDistrictOrStreet(fields.district, fields.street),
     password: validatePassword(fields.password),
   }
   const cleaned = Object.fromEntries(Object.entries(errors).filter(([, msg]) => msg))

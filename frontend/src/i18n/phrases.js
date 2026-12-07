@@ -1025,4 +1025,12 @@ export const arPhrases = {
   "Phone number is too long.": "رقم الجوال طويل مرة.",
   "Full name is too long.": "الاسم طويل مرة.",
   "Address is too long.": "العنوان طويل مرة.",
+  "Show password": "إظهار كلمة المرور",
+  "Hide password": "إخفاء كلمة المرور",
+  "We save it to your account, so checkout is quicker.": "نحفظه في حسابك عشان يكون الطلب أسرع.",
+  "Register as a customer to start ordering.": "سجّل كعميل وابدأ تطلب.",
+  "Allow photo access to change your profile picture.": "اسمح بالوصول للصور عشان تغيّر صورتك.",
+  "Could not load your profile.": "ما قدرنا نحمّل بيانات حسابك.",
+  "Enter your current password.": "اكتب كلمة المرور الحالية.",
+  "Image too large. Please choose a smaller picture.": "الصورة كبيرة. اختر صورة أصغر.",
 }

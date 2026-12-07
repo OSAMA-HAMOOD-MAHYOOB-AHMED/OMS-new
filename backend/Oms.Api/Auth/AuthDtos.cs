@@ -1,12 +1,19 @@
+using Oms.Api.Orders;
+
 namespace Oms.Api.Auth;
 
+/// <summary>
+/// Sign-up. <see cref="ShippingAddress"/> is the delivery address in the same fields as checkout; it is saved as the
+/// customer's default address. Older app versions send only the one-line <see cref="Address"/>, which still works.
+/// </summary>
 public sealed record RegisterRequest(
     string Name,
     string Email,
     string Phone,
-    string Address,
+    string? Address,
     string Role,
-    string Password
+    string Password,
+    AddressRequest? ShippingAddress = null
 );
 
 public sealed record LoginRequest(
