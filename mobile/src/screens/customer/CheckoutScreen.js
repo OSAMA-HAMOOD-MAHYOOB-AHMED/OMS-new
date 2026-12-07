@@ -8,7 +8,7 @@ import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
 import { useShopper } from '../../context/ShopperContext'
 import { addressLine, deliveryFee, useDelivery } from '../../api/delivery'
-import { useI18n } from '../../i18n'
+import { productName, useI18n } from '../../i18n'
 import { colors, fonts, radius } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
 import { detectCardBrand, digitsOnly, formatCardNumber, formatExpiry, validateCardForm } from '../../utils/validation'
@@ -245,7 +245,7 @@ export default function CheckoutScreen({ navigation }) {
         <SectionTitle>Order summary</SectionTitle>
         <Card>
           {items.map((i) => (
-            <Row key={i.productID} label={`${i.quantity} × ${i.name}`} value={format(i.price * i.quantity)} />
+            <Row key={i.productID} label={`${i.quantity} × ${productName(i)}`} value={format(i.price * i.quantity)} />
           ))}
           <Divider />
           <Row label={tp('Subtotal')} value={format(total)} />

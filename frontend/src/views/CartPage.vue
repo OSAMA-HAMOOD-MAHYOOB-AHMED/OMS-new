@@ -15,7 +15,7 @@
           <div class="thumb" :style="{ backgroundImage: `url(${itemImage(it)})` }" />
 
           <div class="mid">
-            <div class="name">{{ it.name }}</div>
+            <div class="name" dir="auto">{{ productName(it) }}</div>
             <div class="meta">{{ tp('Accessory') }}</div>
             <div class="unit">{{ format(it.price) }}</div>
           </div>
@@ -225,7 +225,7 @@ import DeliveryChooser from '../components/DeliveryChooser.vue'
 import { addresses, deliveryFee, loadDelivery } from '../stores/delivery'
 import { useCurrency } from '../composables/useCurrency'
 
-const { tp } = useI18n()
+const { tp, productName } = useI18n()
 const auth = useAuthStore()
 const route = useRoute()
 

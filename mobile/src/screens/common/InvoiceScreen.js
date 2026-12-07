@@ -7,7 +7,7 @@ import { useApi } from '../../api/useApi'
 import { Button, Card, Divider, ErrorBox, Loading, Row, Screen, StatusBadge } from '../../components/ui'
 import { API_URL } from '../../config'
 import { useCurrency } from '../../context/CurrencyContext'
-import { tp, useI18n } from '../../i18n'
+import { productName, tp, useI18n } from '../../i18n'
 import { colors, fonts, radius } from '../../theme'
 import { formatDate, isPickupOrder, paymentMethodLabel } from '../../utils/format'
 import { logo } from '../../utils/images'
@@ -101,7 +101,7 @@ export default function InvoiceScreen({ route }) {
         <Text style={[styles.cardTitle, { marginBottom: 6, textAlign }]}>{tp('Items')}</Text>
         {(inv.items || []).map((it, i) => (
           <View key={it.productId} style={[styles.item, i > 0 && styles.itemBorder]}>
-            <Text style={[styles.itemName, { textAlign }]}>{it.name}</Text>
+            <Text style={[styles.itemName, { textAlign }]}>{productName(it)}</Text>
             <View style={styles.itemRow}>
               <Text style={styles.itemMeta}>
                 {it.quantity} × {format(it.unitPrice)}

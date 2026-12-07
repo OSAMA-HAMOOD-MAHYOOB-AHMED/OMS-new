@@ -70,7 +70,7 @@
 
         <div class="lines">
           <div v-for="it in o.items" :key="it.productID" class="line">
-            <div class="lineLeft" dir="auto">{{ it.name }} × {{ it.quantity }}</div>
+            <div class="lineLeft" dir="auto">{{ productName(it) }} × {{ it.quantity }}</div>
             <div class="lineRight" dir="ltr">{{ format(it.subtotal) }}</div>
           </div>
         </div>
@@ -169,7 +169,7 @@ import { useI18n, isPickupOrder } from '../i18n'
 import AppIcon from '../components/AppIcon.vue'
 import { loadNotifications } from '../stores/shopper'
 
-const { t, tp, statusLabel } = useI18n()
+const { t, tp, statusLabel, productName } = useI18n()
 const trackSteps = ['Placed', 'Processing', 'Shipped', 'Delivered']
 
 function isReturn(o) {
@@ -332,6 +332,7 @@ function reorder(order) {
     order.items.map((it) => ({
       productID: it.productID,
       name: it.name,
+      nameAr: it.nameAr || null,
       price: it.quantity > 0 ? it.subtotal / it.quantity : 0,
       quantity: it.quantity,
     })),

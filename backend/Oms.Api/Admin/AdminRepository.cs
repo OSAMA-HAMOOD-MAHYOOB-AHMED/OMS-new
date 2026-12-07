@@ -21,6 +21,7 @@ public sealed class AdminRepository(IDbConnectionFactory db)
             SELECT
               productID AS ProductID,
               name AS Name,
+              namear AS NameAr,
               category AS Category,
               price AS Price,
               stockLevel AS StockLevel,
@@ -74,12 +75,13 @@ public sealed class AdminRepository(IDbConnectionFactory db)
     public async Task UpsertProduct(ProductUpsertRequest req)
     {
         const string upsertProduct = """
-            INSERT INTO Product (productID, name, category, price, stockLevel, description, imageUrl, compareatprice, specs, descriptionar, specsar,
+            INSERT INTO Product (productID, name, namear, category, price, stockLevel, description, imageUrl, compareatprice, specs, descriptionar, specsar,
                                  variantgroup, variantmodel, variantcolor, compatible)
-            VALUES (@productID, @name, @category, @price, @stockLevel, @description, @imageUrl, @compareAtPrice, @specs, @descriptionAr, @specsAr,
+            VALUES (@productID, @name, @nameAr, @category, @price, @stockLevel, @description, @imageUrl, @compareAtPrice, @specs, @descriptionAr, @specsAr,
                     @variantGroup, @variantModel, @variantColor, @compatible)
             ON CONFLICT (productID) DO UPDATE SET
               name = EXCLUDED.name,
+              namear = CASE WHEN @keepNameAr THEN Product.namear ELSE EXCLUDED.namear END,
               category = EXCLUDED.category,
               price = EXCLUDED.price,
               stockLevel = EXCLUDED.stockLevel,
@@ -130,6 +132,9 @@ public sealed class AdminRepository(IDbConnectionFactory db)
         {
             productID = req.ProductID,
             name = req.Name,
+            nameAr = Short(req.NameAr, 255),
+            // Older app versions don't send the Arabic name: keep what is saved.
+            keepNameAr = req.NameAr is null,
             category = req.Category,
             price = req.Price,
             stockLevel = req.StockLevel,

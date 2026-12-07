@@ -1,19 +1,19 @@
 <template>
   <Teleport to="body">
     <div class="backdrop" role="presentation" @click.self="$emit('close')">
-      <section ref="dialog" class="dialog" role="dialog" aria-modal="true" :aria-label="product.name" tabindex="-1">
+      <section ref="dialog" class="dialog" role="dialog" aria-modal="true" :aria-label="productName(product)" tabindex="-1">
         <button class="close" type="button" :aria-label="tp('Close')" @click="$emit('close')">
           <AppIcon name="close" :size="20" />
         </button>
 
         <div class="media">
-          <img :src="productImageUrl(product)" :alt="product.name" />
+          <img :src="productImageUrl(product)" :alt="productName(product)" />
           <span v-if="sale" class="badge" dir="ltr">-{{ off }}%</span>
         </div>
 
         <div class="info">
           <span class="cat">{{ categoryLabel(product.category) }}</span>
-          <h2 class="name" dir="auto">{{ product.name }}</h2>
+          <h2 class="name" dir="auto">{{ productName(product) }}</h2>
           <StarRating v-if="product.reviewCount" :value="product.rating" :count="product.reviewCount" show-count size="md" />
 
           <div class="prices" dir="ltr">
@@ -63,7 +63,7 @@ import { useI18n } from '../i18n'
 const props = defineProps({ product: { type: Object, required: true } })
 const emit = defineEmits(['close'])
 
-const { t, tp, categoryLabel, isRtl, locale } = useI18n()
+const { t, tp, categoryLabel, isRtl, locale, productName } = useI18n()
 const description = computed(() =>
   locale.value === 'ar'
     ? props.product.descriptionAr || props.product.description

@@ -11,7 +11,7 @@ import { useCurrency } from '../../context/CurrencyContext'
 import { useShopper } from '../../context/ShopperContext'
 import { MenuButton } from '../../context/MenuContext'
 import FavButton from '../../components/FavButton'
-import { categoryGroup, tp, useI18n } from '../../i18n'
+import { categoryGroup, productName, tp, useI18n } from '../../i18n'
 import { discountPercent, isOnSale } from '../../utils/pricing'
 import { colors, fonts, radius } from '../../theme'
 import { hero, logo, productImageSource } from '../../utils/images'
@@ -74,7 +74,7 @@ export function ProductCard({ product: p, onOpen, onAdd, canBuy, style }) {
           {p.optionCount > 1 ? ` · ${p.optionCount} ${tp('options')}` : ''}
         </Text>
         <Text style={[styles.name, { textAlign }]} numberOfLines={2}>
-          {p.name}
+          {productName(p)}
         </Text>
         {p.reviewCount || p.soldCount > 0 ? (
           <View style={styles.metaRow}>
@@ -102,7 +102,7 @@ export function ProductCard({ product: p, onOpen, onAdd, canBuy, style }) {
               hitSlop={6}
               style={({ pressed }) => [styles.addBtn, out && { backgroundColor: colors.border }, pressed && { opacity: 0.8 }]}
               accessibilityRole="button"
-              accessibilityLabel={`${t('common.addToCart')}: ${p.name}`}
+              accessibilityLabel={`${t('common.addToCart')}: ${productName(p)}`}
             >
               <Ionicons name={justAdded ? 'checkmark' : 'add'} size={18} color={out ? colors.muted : colors.goldLight} />
             </Pressable>
@@ -160,7 +160,7 @@ export default function ProductsScreen({ navigation, route }) {
         const list = String(p.compatible || '').split(',').map((s) => s.trim().toLowerCase())
         if (!list.includes('*') && !list.includes(myPhone.toLowerCase())) return false
       }
-      if (q && !`${p.name} ${p.category} ${p.productID} ${categoryLabel(p.category)}`.toLowerCase().includes(q)) return false
+      if (q && !`${p.name} ${p.nameAr || ''} ${p.category} ${p.productID} ${categoryLabel(p.category)}`.toLowerCase().includes(q)) return false
       return true
     })
     // Options of one product (models, colours) show as one card.
@@ -382,7 +382,7 @@ export default function ProductsScreen({ navigation, route }) {
                   <Text style={styles.saleText}>{`\u200E-${discountPercent(p)}%`}</Text>
                 </View>
                 <Text style={styles.recentName} numberOfLines={1}>
-                  {p.name}
+                  {productName(p)}
                 </Text>
                 <Text style={styles.recentPrice}>{format(p.price)}</Text>
                 <Text style={[styles.recentPrice, styles.was]}>{format(p.compareAtPrice)}</Text>
@@ -400,7 +400,7 @@ export default function ProductsScreen({ navigation, route }) {
               <Pressable key={p.productID} onPress={() => openProduct(p)} style={styles.recentCard}>
                 <Image source={productImageSource(p)} style={styles.recentImg} resizeMode="cover" />
                 <Text style={styles.recentName} numberOfLines={1}>
-                  {p.name}
+                  {productName(p)}
                 </Text>
                 <Text style={styles.recentPrice}>{format(p.price)}</Text>
               </Pressable>

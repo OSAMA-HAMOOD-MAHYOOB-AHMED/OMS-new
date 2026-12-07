@@ -4,7 +4,7 @@ import { AccessibilityInfo, Animated, Easing, Image, Pressable, StyleSheet, Text
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
-import { tp } from '../i18n'
+import { productName, tp } from '../i18n'
 import { colors, fonts } from '../theme'
 import { productImageSource } from '../utils/images'
 
@@ -65,7 +65,7 @@ export default function AddedToCart({ navigationRef }) {
             </Text>
           </View>
           <Text style={styles.name} numberOfLines={1}>
-            {notice.qty > 1 ? `⁨${p.name}⁩ × ${notice.qty}` : p.name}
+            {notice.qty > 1 ? `⁨${productName(p)}⁩ × ${notice.qty}` : productName(p)}
           </Text>
         </View>
         <Pressable onPress={openCart} style={styles.action} hitSlop={6} accessibilityRole="button">

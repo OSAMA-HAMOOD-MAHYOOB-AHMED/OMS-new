@@ -75,6 +75,7 @@ public sealed class InvoiceService(
               oi.productID AS ProductId,
               -- A product removed from the catalog later still appears on its old invoices.
               COALESCE(p.name, oi.productID) AS Name,
+              p.namear AS NameAr,
               oi.quantity AS Quantity,
               oi.subtotal AS Subtotal
             FROM Order_Item oi
@@ -102,7 +103,7 @@ public sealed class InvoiceService(
         {
             var qty = Math.Max(i.Quantity, 1);
             var unit = i.Subtotal / qty;
-            return new InvoiceLineItem(i.ProductId, i.Name, i.Quantity, unit, i.Subtotal);
+            return new InvoiceLineItem(i.ProductId, i.Name, i.Quantity, unit, i.Subtotal, i.NameAr);
         }).ToList();
 
         return new InvoiceDocumentData(
@@ -199,6 +200,7 @@ public sealed class InvoiceService(
     {
         public required string ProductId { get; init; }
         public required string Name { get; init; }
+        public string? NameAr { get; init; }
         public int Quantity { get; init; }
         public decimal Subtotal { get; init; }
     }

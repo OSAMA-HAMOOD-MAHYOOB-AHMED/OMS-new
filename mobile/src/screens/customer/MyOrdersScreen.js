@@ -7,7 +7,7 @@ import { Button, Card, Chip, Divider, Empty, ErrorBox, InfoBox, Loading, Row, Sc
 import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
 import { useShopper } from '../../context/ShopperContext'
-import { useI18n } from '../../i18n'
+import { productName, useI18n } from '../../i18n'
 import { colors, fonts, radius } from '../../theme'
 import { formatApiError } from '../../utils/apiError'
 import { formatDate, isPickupOrder, paymentMethodLabel } from '../../utils/format'
@@ -96,7 +96,7 @@ export default function MyOrdersScreen({ navigation }) {
   function reorder(o) {
     for (const it of o.items || []) {
       const price = it.quantity > 0 ? it.subtotal / it.quantity : 0
-      add({ productID: it.productID, name: it.name, price, stockLevel: 999, imageUrl: it.imageUrl }, it.quantity, { quiet: true })
+      add({ productID: it.productID, name: it.name, nameAr: it.nameAr, price, stockLevel: 999, imageUrl: it.imageUrl }, it.quantity, { quiet: true })
     }
     navigation.navigate('Cart')
   }
@@ -189,7 +189,7 @@ export default function MyOrdersScreen({ navigation }) {
               <View>
                 <Divider />
                 {(o.items || []).map((it) => (
-                  <Row key={it.productID} label={`${it.quantity} × ${it.name}`} value={format(it.subtotal)} />
+                  <Row key={it.productID} label={`${it.quantity} × ${productName(it)}`} value={format(it.subtotal)} />
                 ))}
                 <Divider />
                 <Row label={isPickupOrder(o) ? tp('Receive by') : t('orders.shipping')} value={`${tp(o.shippingService || 'Standard delivery')} — ${o.shippingCost > 0 ? format(o.shippingCost) : tp('Free')}`} />

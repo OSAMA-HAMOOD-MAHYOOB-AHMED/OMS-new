@@ -16,6 +16,12 @@ export function currentLanguage() {
   return currentLang
 }
 
+/** A product's name in the language shown: its Arabic name if it has one, else the English name. */
+export function productName(p) {
+  if (!p) return ''
+  return currentLang === 'ar' ? p.nameAr || p.name || '' : p.name || p.nameAr || ''
+}
+
 /** Translate an English UI phrase (screens, validation and server messages). */
 export function tp(text) {
   if (currentLang !== 'ar' || text === null || text === undefined) return text

@@ -113,6 +113,12 @@ export function categoryGroup(category) {
   return 'other'
 }
 
+/** A product's name in the active language: its Arabic name if it has one, else the English name. */
+export function productName(p) {
+  if (!p) return ''
+  return locale.value === 'ar' ? p.nameAr || p.name || '' : p.name || p.nameAr || ''
+}
+
 /** Category name in the active language: the admin's Arabic name if set, else a built-in one. */
 export function categoryLabel(category) {
   const name = String(category || '')
@@ -133,7 +139,7 @@ export function categoryIcon(category) {
 }
 
 export function useI18n() {
-  return { t, tp, locale, isRtl, setLocale, toggleLocale, statusLabel, categoryGroup, categoryLabel, categoryIcon }
+  return { t, tp, locale, isRtl, setLocale, toggleLocale, statusLabel, categoryGroup, categoryLabel, categoryIcon, productName }
 }
 
 // Server messages that carry an id or number are matched by their start.

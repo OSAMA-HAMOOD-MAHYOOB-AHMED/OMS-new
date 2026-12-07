@@ -6,7 +6,7 @@ import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
 import { colors, fonts, radius } from '../../theme'
 import { productImageSource } from '../../utils/images'
-import { tp } from '../../i18n'
+import { productName, tp } from '../../i18n'
 
 export default function CartScreen({ navigation }) {
   const { items, total, count, setQuantity, remove, clear } = useCart()
@@ -41,7 +41,7 @@ export default function CartScreen({ navigation }) {
           <Image source={productImageSource(it)} style={styles.thumb} />
           <View style={{ flex: 1, marginStart: 12 }}>
             <Text style={styles.name} numberOfLines={2}>
-              {it.name}
+              {productName(it)}
             </Text>
             <Text style={styles.unit}>
               {format(it.price)} {tp('each')}

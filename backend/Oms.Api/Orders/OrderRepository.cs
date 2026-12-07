@@ -252,6 +252,7 @@ public sealed class OrderRepository(IDbConnectionFactory db)
               oi.orderID AS OrderID,
               oi.productID AS ProductID,
               p.name AS Name,
+              p.namear AS NameAr,
               oi.quantity AS Quantity,
               oi.subtotal AS Subtotal
             FROM Order_Item oi
@@ -264,13 +265,13 @@ public sealed class OrderRepository(IDbConnectionFactory db)
         var headers = (await conn.QueryAsync<OrderHeaderRow>(sqlOrders, new { email })).ToList();
         if (headers.Count == 0) return Array.Empty<OrderResponse>();
 
-        var items = (await conn.QueryAsync<(string OrderID, string ProductID, string Name, int Quantity, decimal Subtotal)>(
+        var items = (await conn.QueryAsync<(string OrderID, string ProductID, string Name, string? NameAr, int Quantity, decimal Subtotal)>(
             sqlItems, new { orderIDs = headers.Select(o => o.OrderID).ToArray() }))
             .ToList();
 
         var grouped = items.GroupBy(i => i.OrderID).ToDictionary(
             g => g.Key,
-            g => (IReadOnlyList<OrderItemResponse>)g.Select(x => new OrderItemResponse(x.ProductID, x.Name, x.Quantity, x.Subtotal)).ToList()
+            g => (IReadOnlyList<OrderItemResponse>)g.Select(x => new OrderItemResponse(x.ProductID, x.Name, x.Quantity, x.Subtotal, x.NameAr)).ToList()
         );
 
         return headers.Select(h => new OrderResponse

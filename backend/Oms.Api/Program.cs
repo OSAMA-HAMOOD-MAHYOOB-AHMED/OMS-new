@@ -135,6 +135,7 @@ await Oms.Api.Auth.PhoneCodeService.EnsureSchema(app);
 await Oms.Api.Catalog.ProductPhotoRepository.EnsureSchemaAsync(app);
 await Oms.Api.Catalog.StarterGallery.AddOnceAsync(app);
 await Oms.Api.Catalog.ArabicDescriptions.FillOnceAsync(app);
+await Oms.Api.Catalog.ArabicNames.FillOnceAsync(app);
 await Oms.Api.Auth.PasswordResetService.EnsureSchemaAsync(app);
 await EmailVerificationService.EnsureSchemaAsync(app);
 await Oms.Api.Users.UserProfileRepository.RemoveLeftoversAsync(app);

@@ -5,7 +5,8 @@ public sealed record InvoiceLineItem(
     string Name,
     int Quantity,
     decimal UnitPrice,
-    decimal Subtotal
+    decimal Subtotal,
+    string? NameAr = null
 );
 
 public sealed record InvoiceDocumentData(

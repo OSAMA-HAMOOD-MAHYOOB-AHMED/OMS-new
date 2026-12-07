@@ -167,7 +167,7 @@ import { fitsPhone, groupVariants, myPhone, phoneModels } from '../utils/variant
 import { loadCategories, shopCategories } from '../stores/categories'
 import { useAuthStore } from '../stores/auth'
 
-const { t, tp, isRtl, categoryGroup, categoryLabel } = useI18n()
+const { t, tp, isRtl, categoryGroup, categoryLabel, productName } = useI18n()
 const { currencyCode, rate } = useCurrency()
 const route = useRoute()
 const router = useRouter()
@@ -266,7 +266,7 @@ const filtered = computed(() => {
   let result = products.value.filter((p) => {
     if (!inActiveCategory(p)) return false
     if (needle) {
-      const hay = `${p.name} ${p.category} ${p.productID} ${categoryLabel(p.category)}`.toLowerCase()
+      const hay = `${p.name} ${p.nameAr || ''} ${p.category} ${p.productID} ${categoryLabel(p.category)}`.toLowerCase()
       if (!hay.includes(needle)) return false
     }
     if (inStockOnly.value && p.stockLevel <= 0) return false
@@ -283,7 +283,7 @@ const filtered = computed(() => {
   result = groupVariants(result)
   if (sortBy.value === 'price-asc') result = [...result].sort((a, b) => Number(a.price) - Number(b.price))
   else if (sortBy.value === 'price-desc') result = [...result].sort((a, b) => Number(b.price) - Number(a.price))
-  else if (sortBy.value === 'name-asc') result = [...result].sort((a, b) => String(a.name).localeCompare(String(b.name)))
+  else if (sortBy.value === 'name-asc') result = [...result].sort((a, b) => productName(a).localeCompare(productName(b)))
   else if (sortBy.value === 'newest') result = [...result].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
   else if (sortBy.value === 'popular') result = [...result].sort((a, b) => (b.soldCount || 0) - (a.soldCount || 0))
   else if (sortBy.value === 'rating')

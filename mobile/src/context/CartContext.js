@@ -76,6 +76,7 @@ export function CartProvider({ children }) {
             {
               productID: product.productID,
               name: product.name,
+              nameAr: product.nameAr || null,
               price: product.price,
               category: product.category,
               imageUrl: product.imageUrl || null,

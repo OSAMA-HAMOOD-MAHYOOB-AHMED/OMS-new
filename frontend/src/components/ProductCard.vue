@@ -1,20 +1,20 @@
 <template>
   <article class="card">
-    <RouterLink class="media" :to="{ name: 'productDetails', params: { id: product.productID } }" :aria-label="product.name">
-      <img :src="productImageUrl(product)" :alt="product.name" loading="lazy" />
+    <RouterLink class="media" :to="{ name: 'productDetails', params: { id: product.productID } }" :aria-label="productName(product)">
+      <img :src="productImageUrl(product)" :alt="productName(product)" loading="lazy" />
       <span v-if="sale" class="sale"><bdi dir="ltr">-{{ off }}%</bdi></span>
       <span v-if="product.stockLevel <= 0" class="flag out" :class="{ under: sale }">{{ tp('Sold out') }}</span>
       <span v-else-if="product.stockLevel <= lowStock" class="flag low" :class="{ under: sale }">{{ t('common.onlyLeft', { n: product.stockLevel }) }}</span>
     </RouterLink>
     <FavButton class="favPos" :product-id="product.productID" :size="19" />
-    <button class="quick" type="button" :aria-label="`${tp('Quick view')}: ${product.name}`" @click="quick = true">
+    <button class="quick" type="button" :aria-label="`${tp('Quick view')}: ${productName(product)}`" @click="quick = true">
       <AppIcon name="eye" :size="18" />
       <span>{{ tp('Quick view') }}</span>
     </button>
     <QuickView v-if="quick" :product="product" @close="quick = false" />
     <div class="body">
       <span class="cat">{{ categoryLabel(product.category) }}<span v-if="product.optionCount > 1" class="opts"> · {{ product.optionCount }} {{ tp('options') }}</span></span>
-      <RouterLink class="name" :to="{ name: 'productDetails', params: { id: product.productID } }" dir="auto">{{ product.name }}</RouterLink>
+      <RouterLink class="name" :to="{ name: 'productDetails', params: { id: product.productID } }" dir="auto">{{ productName(product) }}</RouterLink>
       <div class="meta">
         <StarRating v-if="product.reviewCount" :value="product.rating" :count="product.reviewCount" show-count />
         <span v-else-if="product.stockLevel > 0" class="stock"><span class="dot" />{{ t('common.inStock') }}</span>
@@ -30,7 +30,7 @@
           class="add"
           type="button"
           :disabled="product.stockLevel <= 0"
-          :aria-label="`${t('common.addToCart')}: ${product.name}`"
+          :aria-label="`${t('common.addToCart')}: ${productName(product)}`"
           @click="add"
         >
           <AppIcon :name="justAdded ? 'check' : 'plus'" :size="18" />
@@ -60,7 +60,7 @@ const props = defineProps({
   lowStock: { type: Number, default: 15 },
 })
 
-const { t, tp, categoryLabel } = useI18n()
+const { t, tp, categoryLabel, productName } = useI18n()
 const { format } = useCurrency()
 const auth = useAuthStore()
 const cart = useCartStore()
@@ -302,6 +302,31 @@ function add() {
 @media (max-width: 560px) {
   .media {
     height: 160px;
+  }
+  /* Phones: smaller round buttons so they cover less of the photo; each still answers a 44px touch. */
+  .favPos,
+  .quick {
+    width: 32px;
+    height: 32px;
+  }
+  .favPos {
+    top: 8px;
+    inset-inline-end: 8px;
+  }
+  .quick {
+    top: 120px;
+    inset-inline-end: 8px;
+  }
+  .favPos :deep(svg),
+  .quick :deep(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .favPos::after,
+  .quick::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
   }
   .body {
     padding: 12px;

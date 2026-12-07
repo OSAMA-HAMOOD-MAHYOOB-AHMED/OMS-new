@@ -33,7 +33,7 @@ export default function AdminProductsScreen({ navigation }) {
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return (data || []).filter((p) => !q || `${p.name} ${p.productID} ${p.category}`.toLowerCase().includes(q))
+    return (data || []).filter((p) => !q || `${p.name} ${p.nameAr || ''} ${p.productID} ${p.category}`.toLowerCase().includes(q))
   }, [data, query])
 
   function confirmDelete(p) {

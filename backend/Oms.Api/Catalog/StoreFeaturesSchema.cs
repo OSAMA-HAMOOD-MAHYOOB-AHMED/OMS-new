@@ -19,7 +19,8 @@ public static class StoreFeaturesSchema
             -- Specifications, one "Label: value" per line.
             ALTER TABLE product ADD COLUMN IF NOT EXISTS specs TEXT NULL;
             ALTER TABLE product ADD COLUMN IF NOT EXISTS createdat TIMESTAMPTZ NOT NULL DEFAULT NOW();
-            -- Arabic description and specifications (the English ones are description / specs).
+            -- Arabic name, description and specifications (the English ones are name / description / specs).
+            ALTER TABLE product ADD COLUMN IF NOT EXISTS namear VARCHAR(255) NULL;
             ALTER TABLE product ADD COLUMN IF NOT EXISTS descriptionar TEXT NULL;
             ALTER TABLE product ADD COLUMN IF NOT EXISTS specsar TEXT NULL;
             -- Options: products sharing a variantgroup are shown as one product with model/colour choices.

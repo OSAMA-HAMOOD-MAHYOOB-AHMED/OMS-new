@@ -61,7 +61,7 @@
         <div class="itemsBlock">
           <div class="blockTitle">{{ tp('Items') }}</div>
           <div v-for="it in invoice.items" :key="it.productId" class="itemRow">
-            <div class="itemName" dir="auto">{{ it.name }}</div>
+            <div class="itemName" dir="auto">{{ productName(it) }}</div>
             <div class="itemMeta">{{ it.productId }} · {{ tp('Qty') }} {{ it.quantity }} × <span dir="ltr">{{ format(it.unitPrice) }}</span></div>
             <div class="itemTotal">{{ format(it.subtotal) }}</div>
           </div>
@@ -128,7 +128,7 @@ import AppIcon from '../../components/AppIcon.vue'
 import { useCurrency } from '../../composables/useCurrency'
 import { clearCompletedOrder, loadCompletedOrder } from '../../stores/checkout'
 
-const { tp, statusLabel } = useI18n()
+const { tp, statusLabel, productName } = useI18n()
 
 const route = useRoute()
 const router = useRouter()

@@ -12,6 +12,7 @@ public sealed class ProductRepository(IDbConnectionFactory db)
             SELECT
               p.productID AS ProductID,
               name AS Name,
+              namear AS NameAr,
               category AS Category,
               price AS Price,
               stockLevel AS StockLevel,
@@ -63,6 +64,7 @@ public sealed class ProductRepository(IDbConnectionFactory db)
             SELECT
               p.productID AS ProductID,
               name AS Name,
+              namear AS NameAr,
               category AS Category,
               price AS Price,
               stockLevel AS StockLevel,

@@ -15,7 +15,8 @@ public sealed record ProductUpsertRequest(
     string? VariantGroup = null,
     string? VariantModel = null,
     string? VariantColor = null,
-    string? Compatible = null
+    string? Compatible = null,
+    string? NameAr = null
 );
 
 public sealed record AdminCustomerRow(

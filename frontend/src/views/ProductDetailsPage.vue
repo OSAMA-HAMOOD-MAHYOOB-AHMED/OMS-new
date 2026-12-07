@@ -17,7 +17,7 @@
     <div v-else-if="error" class="error">{{ error }}</div>
 
     <div v-else-if="product" class="mainGrid">
-      <ProductGallery :images="productGalleryUrls(product)" :alt="product.name">
+      <ProductGallery :images="productGalleryUrls(product)" :alt="productName(product)">
         <span v-if="sale" class="saleBadge" dir="ltr">-{{ off }}%</span>
       </ProductGallery>
 
@@ -26,7 +26,7 @@
           <span class="chip">{{ categoryLabel(product.category) }}</span>
           <span class="sku">{{ t('product.sku') }}: <span dir="ltr">{{ product.productID }}</span></span>
         </div>
-        <h1 class="title" dir="auto">{{ product.name }}</h1>
+        <h1 class="title" dir="auto">{{ productName(product) }}</h1>
         <p v-if="worksWith" class="worksWith"><AppIcon name="phone" :size="16" />{{ worksWith }}</p>
         <button v-if="product.reviewCount" class="ratingLink" type="button" @click="openTab('reviews')">
           <StarRating :value="product.rating" size="md" />
@@ -224,7 +224,7 @@ import { compatibleList, groupVariants, siblings } from '../utils/variants'
 import { alertIds, toggleAlert } from '../stores/shopper'
 import { discountPercent, isOnSale } from '../utils/pricing'
 
-const { t, tp, locale, categoryGroup, categoryLabel } = useI18n()
+const { t, tp, locale, categoryGroup, categoryLabel, productName } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
@@ -375,7 +375,7 @@ const copied = ref(false)
 const pageUrl = computed(() => (typeof window !== 'undefined' ? window.location.href.split('?')[0] : ''))
 const shareLinks = computed(() => {
   const url = encodeURIComponent(pageUrl.value)
-  const text = encodeURIComponent(product.value?.name || '')
+  const text = encodeURIComponent(productName(product.value))
   return {
     whatsapp: `https://wa.me/?text=${text}%20${url}`,
     x: `https://x.com/intent/post?text=${text}&url=${url}`,
@@ -447,7 +447,7 @@ function addToCart(goToCart) {
 
 watch(id, load)
 // The tab shows the product's name once it has loaded.
-watch(() => product.value?.name, (name) => (pageTitle.value = name || ''))
+watch(() => productName(product.value), (name) => (pageTitle.value = name || ''))
 onMounted(load)
 </script>
 

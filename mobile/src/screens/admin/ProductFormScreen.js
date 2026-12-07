@@ -54,6 +54,7 @@ export default function ProductFormScreen({ navigation, route }) {
   const [f, setF] = useState({
     productID: existing?.productID || '',
     name: existing?.name || '',
+    nameAr: existing?.nameAr || '',
     category: existing?.category || '',
     price: existing ? String(existing.price) : '',
     stockLevel: existing ? String(existing.stockLevel) : '',
@@ -180,6 +181,8 @@ export default function ProductFormScreen({ navigation, route }) {
       await api.post('/api/admin/products', {
         productID,
         name: f.name.trim(),
+        // "" clears the Arabic name; the store then shows the English one.
+        nameAr: f.nameAr.trim(),
         category: f.category.trim(),
         price,
         stockLevel: stock,
@@ -274,7 +277,8 @@ export default function ProductFormScreen({ navigation, route }) {
             error={errors.productID}
           />
           {isEdit ? <Text style={{ color: colors.muted, fontSize: 12, marginTop: -8, marginBottom: 12 }}>{tp('Product ID can\'t be changed.')}</Text> : null}
-          <Input label={tp('Name')} value={f.name} onChangeText={set('name')} autoCapitalize="words" error={errors.name} />
+          <Input label={tp('Name in English')} value={f.name} onChangeText={set('name')} autoCapitalize="words" ltr maxLength={255} error={errors.name} />
+          <Input label={tp('Name in Arabic')} value={f.nameAr} onChangeText={set('nameAr')} placeholder={tp('Shown when the store is in Arabic')} maxLength={255} />
           {(categories || []).length ? (
             <View style={{ marginBottom: 8 }}>
               <Text style={styles.fieldLabel}>{tp('Category')}</Text>

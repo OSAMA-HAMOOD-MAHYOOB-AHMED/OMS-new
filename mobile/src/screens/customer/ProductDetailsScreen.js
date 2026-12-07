@@ -11,7 +11,7 @@ import { useCart } from '../../context/CartContext'
 import { useCurrency } from '../../context/CurrencyContext'
 import { useShopper } from '../../context/ShopperContext'
 import FavButton from '../../components/FavButton'
-import { tp, useI18n } from '../../i18n'
+import { productName, tp, useI18n } from '../../i18n'
 import ProductTabs from '../../components/ProductTabs'
 import ProductGallery from '../../components/ProductGallery'
 import { discountPercent, isOnSale } from '../../utils/pricing'
@@ -75,7 +75,7 @@ export default function ProductDetailsScreen({ navigation, route }) {
 
   function share() {
     // The website's product page, so the link opens for anyone.
-    Share.share({ message: `${p.name}\nhttps://alwakeel-alshamel.vercel.app/products/${encodeURIComponent(p.productID)}` }).catch(() => {})
+    Share.share({ message: `${productName(p)}\nhttps://alwakeel-alshamel.vercel.app/products/${encodeURIComponent(p.productID)}` }).catch(() => {})
   }
 
   function onAdd() {
@@ -133,7 +133,7 @@ export default function ProductDetailsScreen({ navigation, route }) {
             </View>
           </View>
 
-          <Text style={[styles.name, { textAlign }]}>{p.name}</Text>
+          <Text style={[styles.name, { textAlign }]}>{productName(p)}</Text>
           {p.reviewCount || p.soldCount > 0 ? (
             <View style={{ marginTop: 4, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               {p.reviewCount ? <Stars rating={p.rating} count={p.reviewCount} size={14} /> : null}

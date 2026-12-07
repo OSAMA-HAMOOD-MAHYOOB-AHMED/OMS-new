@@ -588,6 +588,9 @@ export const arPhrases = {
   "Could not save the photo order.": "تعذّر حفظ ترتيب الصور.",
   "A product can have up to 10 extra photos.": "المنتج يقبل حتى 10 صور إضافية.",
   // Bilingual product text
+  "Name in English": "الاسم بالإنجليزي",
+  "Name in Arabic": "الاسم بالعربي",
+  "Shown when the store is in English": "يظهر لما يكون المتجر بالإنجليزي",
   "Description in English": "الوصف بالإنجليزي",
   "Description in Arabic": "الوصف بالعربي",
   "Specifications in English": "المواصفات بالإنجليزي",

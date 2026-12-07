@@ -30,7 +30,7 @@ public sealed record CheckoutResponse(
     bool InvoiceAvailable = true
 );
 
-public sealed record OrderItemResponse(string ProductID, string Name, int Quantity, decimal Subtotal);
+public sealed record OrderItemResponse(string ProductID, string Name, int Quantity, decimal Subtotal, string? NameAr = null);
 
 public sealed class OrderResponse
 {

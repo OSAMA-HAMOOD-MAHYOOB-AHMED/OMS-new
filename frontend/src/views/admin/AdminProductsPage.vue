@@ -70,8 +70,12 @@
             <input v-model.trim="form.productID" :disabled="isEditing" :placeholder="tp('e.g. CHR-010')" />
           </label>
           <label class="field">
-            <span>{{ tp('Name') }}</span>
-            <input v-model.trim="form.name" :placeholder="tp('Product name')" />
+            <span>{{ tp('Name in English') }}</span>
+            <input v-model.trim="form.name" dir="ltr" maxlength="255" :placeholder="tp('Shown when the store is in English')" />
+          </label>
+          <label class="field">
+            <span>{{ tp('Name in Arabic') }}</span>
+            <input v-model.trim="form.nameAr" dir="rtl" maxlength="255" :placeholder="tp('Shown when the store is in Arabic')" />
           </label>
           <label class="field">
             <span>{{ tp('Category') }}</span>
@@ -222,6 +226,7 @@
                 <div class="thumb" :style="{ backgroundImage: `url(${productImageUrl(p)})` }" />
                 <div>
                   <div class="pName">{{ p.name }}</div>
+                  <div v-if="p.nameAr" class="pNameAr" dir="rtl">{{ p.nameAr }}</div>
                   <div class="pId mono">{{ p.productID }}</div>
                 </div>
               </div>
@@ -271,6 +276,7 @@ const pendingPreview = ref('')
 const emptyForm = () => ({
   productID: '',
   name: '',
+  nameAr: '',
   category: '',
   price: 0,
   stockLevel: 0,
@@ -356,7 +362,7 @@ const previewUrl = computed(() => pendingPreview.value || (form.imageUrl ? produ
 const filtered = computed(() => {
   const needle = q.value.toLowerCase()
   if (!needle) return products.value
-  return products.value.filter((p) => `${p.name} ${p.category} ${p.productID}`.toLowerCase().includes(needle))
+  return products.value.filter((p) => `${p.name} ${p.nameAr || ''} ${p.category} ${p.productID}`.toLowerCase().includes(needle))
 })
 
 function focusPanel() {
@@ -504,6 +510,7 @@ function edit(p) {
   isEditing.value = true
   form.productID = p.productID
   form.name = p.name
+  form.nameAr = p.nameAr || ''
   form.category = p.category
   form.price = Number(p.price)
   form.stockLevel = Number(p.stockLevel)
@@ -534,6 +541,8 @@ async function save() {
     await api.post('/api/admin/products', {
       productID: form.productID,
       name: form.name,
+      // "" clears the Arabic name; the store then shows the English one.
+      nameAr: form.nameAr || '',
       category: form.category,
       price: Number(form.price),
       stockLevel: Number(form.stockLevel),
@@ -945,6 +954,10 @@ tbody td {
 .pName {
   font-weight: 700;
   color: var(--text-h);
+}
+.pNameAr {
+  font-size: 13px;
+  color: var(--text);
 }
 .pId {
   margin-top: 4px;

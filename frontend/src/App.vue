@@ -138,7 +138,7 @@
                 >
                   <img :src="productImageUrl(p)" alt="" loading="lazy" />
                   <span class="suggText">
-                    <span class="suggName" dir="auto">{{ p.name }}</span>
+                    <span class="suggName" dir="auto">{{ productName(p) }}</span>
                     <span class="suggCat">{{ categoryLabel(p.category) }}</span>
                   </span>
                   <span class="suggPrice" dir="ltr">{{ formatSar(p.price) }}</span>
@@ -451,7 +451,7 @@ import { loadSettings, localized, settings, whatsappLink } from './stores/settin
 import ChatBot from './components/ChatBot.vue'
 import AppIcon from './components/AppIcon.vue'
 
-const { t, tp, toggleLocale, categoryLabel } = useI18n()
+const { t, tp, toggleLocale, categoryLabel, productName } = useI18n()
 
 const auth = useAuthStore()
 auth.hydrate()
@@ -579,7 +579,7 @@ const suggestions = computed(() => {
   if (!words.length) return []
   return catalog.value
     .filter((p) => {
-      const hay = `${p.name} ${p.category} ${categoryLabel(p.category)} ${p.productID}`.toLowerCase()
+      const hay = `${p.name} ${p.nameAr || ''} ${p.category} ${categoryLabel(p.category)} ${p.productID}`.toLowerCase()
       return words.every((w) => hay.includes(w))
     })
     .sort((a, b) => Number(b.stockLevel > 0) - Number(a.stockLevel > 0) || (b.soldCount || 0) - (a.soldCount || 0))
