@@ -1693,15 +1693,31 @@ async function logout() {
     padding: 11px 14px 12px;
     border-bottom: 2px solid transparent;
   }
-  .pill:hover {
-    background: transparent;
+  /* .siteNav raises these over the motion layer's light hover fill (motion.css, a.pill:hover),
+     which made the light text unreadable on the dark bar. */
+  .siteNav .pill:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: transparent;
+    border-bottom-color: rgba(212, 178, 122, 0.5);
     color: #fff;
   }
-  .pill.on,
-  .pill.router-link-exact-active {
+  .siteNav .pill:active {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--gold-light);
+  }
+  .siteNav .pill:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+  .siteNav .pill.on,
+  .siteNav .pill.router-link-exact-active {
     background: transparent;
     color: var(--gold-light);
     border-bottom-color: var(--gold);
+  }
+  .siteNav .pill.on:hover,
+  .siteNav .pill.router-link-exact-active:hover {
+    background: rgba(255, 255, 255, 0.06);
   }
 }
 .footer {
