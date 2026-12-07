@@ -116,11 +116,26 @@
               :placeholder="tp('At least 8 characters')"
               autocomplete="new-password"
               @blur="touch('password')"
-              @input="revalidate('password')"
+              @input="revalidate('password'); revalidate('confirm')"
             />
           </div>
           <span v-if="showError('password')" class="fieldError">{{ tp(errors.password) }}</span>
           <span v-else class="hint">{{ tp('Use at least 8 characters with letters and numbers.') }}</span>
+        </label>
+
+        <label class="field" :class="{ invalid: showError('confirm') }">
+          <span class="lbl">{{ tp('Confirm password') }}</span>
+          <div class="input">
+            <span class="glyph" aria-hidden="true"><AppIcon name="lock" :size="18" /></span>
+            <input
+              v-model="confirm"
+              type="password"
+              autocomplete="new-password"
+              @blur="touch('confirm')"
+              @input="revalidate('confirm')"
+            />
+          </div>
+          <span v-if="showError('confirm')" class="fieldError">{{ tp(errors.confirm) }}</span>
         </label>
 
         <button class="btn" type="submit" :disabled="auth.loading || !canSubmit">
@@ -168,6 +183,7 @@ const lng = ref(null)
 const mapError = ref(null)
 const cities = computed(() => delivery.value?.cities || [])
 const password = ref('')
+const confirm = ref('')
 const submitted = ref(false)
 
 const touched = reactive({
@@ -177,6 +193,7 @@ const touched = reactive({
   city: false,
   street: false,
   password: false,
+  confirm: false,
 })
 
 const errors = reactive({
@@ -186,6 +203,7 @@ const errors = reactive({
   city: null,
   street: null,
   password: null,
+  confirm: null,
 })
 
 const formFields = computed(() => ({
@@ -196,6 +214,7 @@ const formFields = computed(() => ({
   district: district.value,
   street: street.value,
   password: password.value,
+  confirm: confirm.value,
 }))
 
 const validation = computed(() => validateRegistrationForm(formFields.value))

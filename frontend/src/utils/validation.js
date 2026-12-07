@@ -56,6 +56,7 @@ export function validateRegistrationForm(fields) {
     city: validateCity(fields.city),
     street: validateDistrictOrStreet(fields.district, fields.street),
     password: validatePassword(fields.password),
+    confirm: fields.confirm === fields.password ? null : 'Passwords do not match.',
   }
   const cleaned = Object.fromEntries(Object.entries(errors).filter(([, msg]) => msg))
   return { valid: Object.keys(cleaned).length === 0, errors: cleaned }
