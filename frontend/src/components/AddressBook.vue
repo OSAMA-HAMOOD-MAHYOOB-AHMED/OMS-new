@@ -74,17 +74,24 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
 }
+.title :deep(.appIcon) {
+  color: var(--gold-text);
+}
+/* The same secondary button as "Edit" on the profile page: white, a 1px line, 44px tall. */
 .add {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 38px;
+  gap: 8px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 12px;
-  border: 0;
-  background: var(--ink);
-  color: #fff;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  color: var(--text-h);
+  font: inherit;
+  font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 .muted {

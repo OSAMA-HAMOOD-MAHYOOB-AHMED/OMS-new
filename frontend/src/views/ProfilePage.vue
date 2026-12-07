@@ -2,176 +2,169 @@
   <section class="page">
     <h1 class="h1">{{ tp('My Profile') }}</h1>
 
-    <div class="brandBar">
-      <img class="storeLogo" :src="siteLogoUrl" :alt="tp('Al-Wakeel Al-Shamel')" />
-      <div>
-        <div class="storeName">{{ tp('Al-Wakeel Al-Shamel') }}</div>
-        <div class="storeTag">{{ tp('Premium phone accessories') }}</div>
-      </div>
-    </div>
-
     <div v-if="loading" class="muted">{{ tp('Loading...') }}</div>
-    <div v-else-if="error" class="error">{{ tp(error) }}</div>
+    <div v-else-if="loadError" class="note bad" role="alert">{{ tp(loadError) }}</div>
 
     <div v-else class="stack">
-      <div v-if="!auth.emailVerified" class="verifyBanner">
-        <p>{{ tp('Your email is not verified yet. Check your inbox or resend the verification link.') }}</p>
-        <p v-if="showDevInbox" class="devInbox">
-          {{ tp('Local testing: open') }} <a href="http://localhost:8025" target="_blank" rel="noopener">{{ tp('Mailpit inbox') }}</a> {{ tp('to read verification emails.') }}
-        </p>
-        <button class="btnVerify" type="button" :disabled="resending" @click="resend">
+      <!-- Email not verified yet: one plain notice with its one action. -->
+      <div v-if="!auth.emailVerified" class="card m-nolift verify">
+        <AppIcon name="mail" :size="20" class="verifyIcon" />
+        <div class="verifyText">
+          <p>{{ tp('Your email is not verified yet. Check your inbox or resend the verification link.') }}</p>
+          <p v-if="showDevInbox" class="small">
+            {{ tp('Local testing: open') }} <a href="http://localhost:8025" target="_blank" rel="noopener">{{ tp('Mailpit inbox') }}</a> {{ tp('to read verification emails.') }}
+          </p>
+          <p v-if="msg.at === 'verify'" class="note" :class="msg.kind" role="status">{{ tp(msg.text) }}</p>
+        </div>
+        <button class="btn secondary" type="button" :disabled="resending" @click="resend">
           {{ tp(resending ? 'Sending...' : 'Resend verification email') }}
         </button>
       </div>
 
-      <div class="card m-nolift topCard">
-        <div class="profileRow">
-          <div class="avatarWrap">
-            <img v-if="avatarUrl" :src="avatarUrl" class="avatarImg" :alt="tp('Profile photo')" />
-            <div v-else class="avatar" aria-hidden="true">{{ initials }}</div>
-            <button class="avatarEditBtn" type="button" :disabled="uploadingAvatar" :title="tp('Change photo')" @click="avatarFileInput.click()">
-              <span v-if="uploadingAvatar">…</span><AppIcon v-else name="camera" :size="16" />
-            </button>
-            <button v-if="avatarUrl" class="avatarDelBtn" type="button" :title="tp('Remove photo')" @click="removeAvatar"><AppIcon name="close" :size="14" /></button>
-          </div>
-          <input ref="avatarFileInput" type="file" accept="image/*" class="hiddenInput" @change="onAvatarFile" />
-          <div>
-            <div class="name">{{ form.name || 'Customer' }}</div>
-            <div class="roleLine">{{ tp(roleLabel) }}</div>
+      <!-- Who you are, and (for shoppers) what you've ordered. -->
+      <section class="card m-nolift identity" aria-labelledby="whoName">
+        <div class="who">
+          <img v-if="avatarUrl" :src="avatarUrl" class="avatar" :alt="tp('Profile photo')" />
+          <div v-else class="avatar initials" aria-hidden="true">{{ initials }}</div>
+          <div class="whoText">
+            <h2 id="whoName" class="name">{{ form.name || tp('Customer') }}</h2>
+            <p class="meta">
+              {{ tp(roleLabel) }}<template v-if="memberSince"> · {{ tp('Member since') }} {{ memberSince }}</template>
+            </p>
+            <div class="photoActions">
+              <button class="btn secondary sm" type="button" :disabled="uploadingAvatar" @click="avatarFileInput.click()">
+                <AppIcon name="camera" :size="16" />{{ tp(uploadingAvatar ? 'Saving...' : 'Change photo') }}
+              </button>
+              <button v-if="avatarUrl" class="textLink danger" type="button" :disabled="uploadingAvatar" @click="removeAvatar">
+                {{ tp('Remove photo') }}
+              </button>
+            </div>
+            <input ref="avatarFileInput" type="file" accept="image/*" class="hiddenInput" @change="onAvatarFile" />
+            <p v-if="msg.at === 'photo'" class="note" :class="msg.kind" role="status">{{ tp(msg.text) }}</p>
           </div>
         </div>
 
-        <div class="gridInfo">
-          <div class="info">
-            <div class="icon" aria-hidden="true"><AppIcon name="mail" :size="18" /></div>
-            <div>
-              <div class="lbl">{{ tp('Email') }}</div>
-              <div class="val mono">{{ email }}</div>
+        <div v-if="isCustomer" class="figures">
+          <dl class="figureRow">
+            <div class="figure">
+              <dt>{{ tp('Total Orders') }}</dt>
+              <dd>{{ stats.totalOrders }}</dd>
             </div>
-          </div>
-          <div class="info">
-            <div class="icon" aria-hidden="true"><AppIcon name="phone" :size="18" /></div>
-            <div>
-              <div class="lbl">{{ tp('Phone') }}</div>
-              <div class="val"><bdi dir="ltr">{{ form.phoneNumber || '—' }}</bdi></div>
+            <div class="figure">
+              <dt>{{ tp('Total Spent') }}</dt>
+              <dd>{{ format(stats.totalSpent) }}</dd>
             </div>
-          </div>
-          <div class="info">
-            <div class="icon" aria-hidden="true"><AppIcon name="pin" :size="18" /></div>
-            <div>
-              <div class="lbl">{{ tp('Address') }}</div>
-              <div class="val">{{ form.address || '—' }}</div>
+            <div class="figure">
+              <dt>{{ tp('Completed') }}</dt>
+              <dd>{{ stats.completed }}</dd>
             </div>
-          </div>
-          <div class="info">
-            <div class="icon" aria-hidden="true"><AppIcon name="clock" :size="18" /></div>
-            <div>
-              <div class="lbl">{{ tp('Member Since') }}</div>
-              <div class="val">{{ memberSince }}</div>
+            <div class="figure">
+              <dt>{{ tp('Pending') }}</dt>
+              <dd>{{ stats.pending }}</dd>
             </div>
-          </div>
+          </dl>
+          <RouterLink v-if="stats.totalOrders" class="textLink" to="/customer/orders">{{ tp('See my orders') }}</RouterLink>
+          <RouterLink v-else class="textLink" :to="{ name: 'products' }">{{ tp('See all products') }}</RouterLink>
         </div>
-      </div>
-
-      <div class="card m-nolift stats">
-        <div class="stat a">
-          <div class="sNum">{{ stats.totalOrders }}</div>
-          <div class="sLbl">{{ tp('Total Orders') }}</div>
-        </div>
-        <div class="stat b">
-          <div class="sNum">{{ format(stats.totalSpent) }}</div>
-          <div class="sLbl">{{ tp('Total Spent') }}</div>
-        </div>
-        <div class="stat c">
-          <div class="sNum">{{ stats.completed }}</div>
-          <div class="sLbl">{{ tp('Completed') }}</div>
-        </div>
-        <div class="stat d">
-          <div class="sNum">{{ stats.pending }}</div>
-          <div class="sLbl">{{ tp('Pending') }}</div>
-        </div>
-      </div>
+      </section>
 
       <div class="grid">
-        <div class="card m-nolift">
-          <div class="cardHeader">
-            <div>
-              <h2 class="h3">{{ tp('Personal info') }}</h2>
-              <p class="muted">{{ tp(editingProfile ? 'Update your account information.' : 'Your account information.') }}</p>
+        <section class="card m-nolift" aria-labelledby="infoTitle">
+          <div class="cardHead">
+            <h2 id="infoTitle" class="h3"><AppIcon name="user" :size="20" />{{ tp('Personal info') }}</h2>
+            <button v-if="!editingProfile" class="btn secondary sm" type="button" @click="startEditProfile">
+              <AppIcon name="pencil" :size="16" />{{ tp('Edit') }}
+            </button>
+          </div>
+
+          <dl v-if="!editingProfile" class="details">
+            <div class="detail">
+              <dt>{{ tp('Name') }}</dt>
+              <dd>{{ form.name || '—' }}</dd>
             </div>
-            <button v-if="!editingProfile" class="btnEdit" type="button" @click="startEditProfile">{{ tp('Edit') }}</button>
-          </div>
-          <div v-if="!editingProfile" class="infoList">
-            <div class="infoRow"><span class="infoLbl">{{ tp('Name') }}</span><span class="infoVal">{{ form.name || '—' }}</span></div>
-            <div class="infoRow"><span class="infoLbl">{{ tp('Phone') }}</span><span class="infoVal">{{ form.phoneNumber || '—' }}</span></div>
-            <div class="infoRow"><span class="infoLbl">{{ tp('Address') }}</span><span class="infoVal">{{ form.address || '—' }}</span></div>
-          </div>
-          <div v-else class="form">
+            <div class="detail">
+              <dt>{{ tp('Email') }}</dt>
+              <dd><bdi dir="ltr" class="ltr">{{ email }}</bdi></dd>
+            </div>
+            <div class="detail">
+              <dt>{{ tp('Phone') }}</dt>
+              <dd><bdi dir="ltr">{{ form.phoneNumber || '—' }}</bdi></dd>
+            </div>
+            <div class="detail">
+              <dt>{{ tp('Address') }}</dt>
+              <dd>{{ form.address || '—' }}</dd>
+            </div>
+          </dl>
+
+          <form v-else class="form" @submit.prevent="saveProfile">
             <label class="field">
               <span class="lbl">{{ tp('Name') }}</span>
-              <input v-model.trim="form.name" />
+              <input v-model.trim="form.name" autocomplete="name" required />
             </label>
             <label class="field">
               <span class="lbl">{{ tp('Phone') }}</span>
-              <input v-model.trim="form.phoneNumber" />
+              <input v-model.trim="form.phoneNumber" type="tel" dir="ltr" autocomplete="tel" required />
             </label>
             <label class="field">
               <span class="lbl">{{ tp('Address') }}</span>
-              <input v-model.trim="form.address" />
+              <input v-model.trim="form.address" autocomplete="street-address" required />
             </label>
             <div class="btnRow">
-              <button class="btnPrimary" type="button" :disabled="saving" @click="saveProfile">
-                {{ tp(saving ? 'Saving...' : 'Save profile') }}
-              </button>
-              <button class="btnGhost" type="button" :disabled="saving" @click="cancelEditProfile">{{ tp('Cancel') }}</button>
+              <button class="btn primary" type="submit" :disabled="saving">{{ tp(saving ? 'Saving...' : 'Save profile') }}</button>
+              <button class="btn secondary" type="button" :disabled="saving" @click="cancelEditProfile">{{ tp('Cancel') }}</button>
             </div>
-          </div>
-        </div>
+          </form>
+          <p v-if="msg.at === 'profile'" class="note" :class="msg.kind" role="status">{{ tp(msg.text) }}</p>
+        </section>
 
-        <div class="card m-nolift">
-          <h2 class="h3">{{ tp('Change password') }}</h2>
-          <p class="muted">{{ tp('Use a strong password for your demo account.') }}</p>
-          <div class="form">
+        <section class="card m-nolift" aria-labelledby="pwTitle">
+          <h2 id="pwTitle" class="h3"><AppIcon name="lock" :size="20" />{{ tp('Change password') }}</h2>
+          <p class="muted">{{ tp('Use a strong password for your account.') }}</p>
+          <form class="form" @submit.prevent="changePassword">
             <label class="field">
               <span class="lbl">{{ tp('Current password') }}</span>
-              <input v-model="pw.currentPassword" type="password" autocomplete="current-password" />
+              <input v-model="pw.currentPassword" type="password" autocomplete="current-password" required />
             </label>
             <label class="field">
               <span class="lbl">{{ tp('New password') }}</span>
-              <input v-model="pw.newPassword" type="password" autocomplete="new-password" />
+              <input v-model="pw.newPassword" type="password" autocomplete="new-password" minlength="8" required />
             </label>
-            <button class="btnGhost" type="button" :disabled="saving" @click="changePassword">
-              {{ tp(saving ? 'Updating...' : 'Update password') }}
-            </button>
-          </div>
-        </div>
+            <div class="btnRow">
+              <button class="btn primary" type="submit" :disabled="changingPw">{{ tp(changingPw ? 'Updating...' : 'Update password') }}</button>
+            </div>
+          </form>
+          <p v-if="msg.at === 'password'" class="note" :class="msg.kind" role="status">{{ tp(msg.text) }}</p>
+        </section>
       </div>
 
-      <AddressBook v-if="auth.role === 'Customer'" />
+      <AddressBook v-if="isCustomer" />
 
-      <div v-if="!isDemoAccount" class="card m-nolift danger">
-        <h2 class="h3 dangerTitle">{{ tp('Delete account') }}</h2>
-        <p class="muted">
-          {{ tp('Permanently remove your account, profile details, and order history. This action cannot be undone.') }}
-        </p>
-        <div class="form">
-          <label class="field">
-            <span class="lbl">{{ tp('Confirm with your password') }}</span>
-            <input
-              v-model="deletePassword"
-              type="password"
-              autocomplete="current-password"
-              :placeholder="tp('Enter your password')"
-            />
-          </label>
-          <button class="btnDanger" type="button" :disabled="deleting" @click="deleteAccount">
-            {{ tp(deleting ? 'Deleting...' : 'Delete my account') }}
+      <!-- Deleting the account: closed until asked for, so it is never one slip away. -->
+      <section v-if="!isDemoAccount" class="card m-nolift" aria-labelledby="delTitle">
+        <div class="cardHead">
+          <div>
+            <h2 id="delTitle" class="h3"><AppIcon name="trash" :size="20" />{{ tp('Delete account') }}</h2>
+            <p class="muted">
+              {{ tp('Permanently remove your account, profile details, and order history. This action cannot be undone.') }}
+            </p>
+          </div>
+          <button v-if="!deleteOpen" class="btn secondary sm dangerText" type="button" @click="deleteOpen = true">
+            {{ tp('Delete my account') }}
           </button>
         </div>
-      </div>
+        <form v-if="deleteOpen" class="form" @submit.prevent="deleteAccount">
+          <label class="field">
+            <span class="lbl">{{ tp('Confirm with your password') }}</span>
+            <input v-model="deletePassword" type="password" autocomplete="current-password" required />
+          </label>
+          <div class="btnRow">
+            <button class="btn danger" type="submit" :disabled="deleting">{{ tp(deleting ? 'Deleting...' : 'Delete permanently') }}</button>
+            <button class="btn secondary" type="button" :disabled="deleting" @click="closeDelete">{{ tp('Cancel') }}</button>
+          </div>
+        </form>
+        <p v-if="msg.at === 'delete'" class="note" :class="msg.kind" role="status">{{ tp(msg.text) }}</p>
+      </section>
     </div>
-
-    <p v-if="ok" class="success">{{ tp(ok) }}</p>
   </section>
 </template>
 
@@ -184,7 +177,6 @@ import { api } from '../api/client'
 import { useAuthStore } from '../stores/auth'
 import { useCartStore } from '../stores/cart'
 import { formatApiError } from '../utils/apiError'
-import { siteLogoUrl } from '../utils/images'
 import { useCurrency } from '../composables/useCurrency'
 import AddressBook from '../components/AddressBook.vue'
 
@@ -199,13 +191,26 @@ const { format } = useCurrency()
 
 const loading = ref(false)
 const saving = ref(false)
+const changingPw = ref(false)
 const deleting = ref(false)
+const deleteOpen = ref(false)
 const uploadingAvatar = ref(false)
-const error = ref(null)
-const ok = ref(null)
+const loadError = ref(null)
 const resending = ref(false)
 const avatarUrl = ref(null)
 const avatarFileInput = ref(null)
+
+// One message at a time, shown inside the card whose action it answers.
+const msg = reactive({ at: null, kind: 'ok', text: '' })
+function say(at, kind, text) {
+  msg.at = at
+  msg.kind = kind
+  msg.text = typeof text === 'string' ? text : String(text ?? '')
+}
+function clearMsg() {
+  msg.at = null
+  msg.text = ''
+}
 
 const form = reactive({ name: '', phoneNumber: '', address: '' })
 const formSnapshot = reactive({ name: '', phoneNumber: '', address: '' })
@@ -215,8 +220,8 @@ const deletePassword = ref('')
 const profileRole = ref('')
 
 const email = computed(() => auth.email || '')
-
 const isDemoAccount = computed(() => String(email.value).toLowerCase().endsWith('@demo.local'))
+const isCustomer = computed(() => (profileRole.value || auth.role) === 'Customer')
 
 const roleLabel = computed(() => {
   const role = profileRole.value || auth.role || 'Customer'
@@ -250,11 +255,11 @@ const stats = reactive({ totalOrders: 0, totalSpent: 0, completed: 0, pending: 0
 
 async function resend() {
   resending.value = true
-  ok.value = null
-  error.value = null
+  clearMsg()
   const sent = await auth.resendVerification()
   resending.value = false
-  if (sent) ok.value = showDevInbox.value ? 'Verification email sent. Open Mailpit at http://localhost:8025' : 'Verification email sent. Check your inbox.'
+  if (sent) say('verify', 'ok', showDevInbox.value ? 'Verification email sent. Open Mailpit at http://localhost:8025' : 'Verification email sent. Check your inbox.')
+  else if (auth.error) say('verify', 'bad', auth.error)
 }
 
 async function loadStats() {
@@ -266,19 +271,16 @@ async function loadStats() {
     stats.completed = rows.filter((o) => String(o.orderStatus || '').toLowerCase().includes('deliver')).length
     stats.pending = rows.filter((o) => {
       const s = String(o.orderStatus || '').toLowerCase()
-      if (s.includes('deliver')) return false
-      if (s.includes('cancel')) return false
-      return true
+      return !s.includes('deliver') && !s.includes('cancel')
     }).length
   } catch {
-    // stats are cosmetic-only; ignore failures
+    // The figures are extra; the page works without them.
   }
 }
 
 async function load() {
   loading.value = true
-  error.value = null
-  ok.value = null
+  loadError.value = null
   try {
     const res = await api.get('/api/profile')
     form.name = res.data.name
@@ -286,14 +288,11 @@ async function load() {
     form.address = res.data.address
     profileRole.value = res.data.role || auth.role || ''
     avatarUrl.value = res.data.avatarUrl || null
-    if (res.data.createdAt) {
-      const d = new Date(res.data.createdAt)
-      memberSinceDate.value = d
-    }
+    if (res.data.createdAt) memberSinceDate.value = new Date(res.data.createdAt)
     if (res.data.emailVerified) auth.markEmailVerified()
-    await loadStats()
+    if (isCustomer.value) await loadStats()
   } catch (e) {
-    error.value = e?.response?.data || 'Failed to load profile'
+    loadError.value = formatApiError(e) || 'Failed to load profile'
   } finally {
     loading.value = false
   }
@@ -304,6 +303,7 @@ function startEditProfile() {
   formSnapshot.phoneNumber = form.phoneNumber
   formSnapshot.address = form.address
   editingProfile.value = true
+  clearMsg()
 }
 
 function cancelEditProfile() {
@@ -311,13 +311,12 @@ function cancelEditProfile() {
   form.phoneNumber = formSnapshot.phoneNumber
   form.address = formSnapshot.address
   editingProfile.value = false
-  error.value = null
+  clearMsg()
 }
 
 async function saveProfile() {
   saving.value = true
-  error.value = null
-  ok.value = null
+  clearMsg()
   try {
     await api.put('/api/profile', {
       name: form.name,
@@ -325,18 +324,17 @@ async function saveProfile() {
       address: form.address,
     })
     editingProfile.value = false
-    ok.value = 'Profile updated.'
+    say('profile', 'ok', 'Profile updated.')
   } catch (e) {
-    error.value = e?.response?.data || 'Failed to update profile'
+    say('profile', 'bad', formatApiError(e) || 'Failed to update profile')
   } finally {
     saving.value = false
   }
 }
 
 async function changePassword() {
-  saving.value = true
-  error.value = null
-  ok.value = null
+  changingPw.value = true
+  clearMsg()
   try {
     const res = await api.post('/api/profile/password', {
       currentPassword: pw.currentPassword,
@@ -349,36 +347,36 @@ async function changePassword() {
     }
     pw.currentPassword = ''
     pw.newPassword = ''
-    ok.value = 'Password updated.'
+    say('password', 'ok', 'Password updated.')
   } catch (e) {
-    error.value = e?.response?.data || 'Failed to change password'
+    say('password', 'bad', formatApiError(e) || 'Failed to change password')
   } finally {
-    saving.value = false
+    changingPw.value = false
   }
+}
+
+function closeDelete() {
+  deleteOpen.value = false
+  deletePassword.value = ''
+  clearMsg()
 }
 
 async function deleteAccount() {
   if (!deletePassword.value) {
-    error.value = 'Enter your password to confirm account deletion.'
-    ok.value = null
+    say('delete', 'bad', 'Enter your password to confirm account deletion.')
     return
   }
-
-  const confirmed = window.confirm(
-    'This permanently deletes your account and all associated order history. This cannot be undone. Continue?',
-  )
-  if (!confirmed) return
+  if (!window.confirm(tp('This permanently deletes your account and all associated order history. This cannot be undone. Continue?'))) return
 
   deleting.value = true
-  error.value = null
-  ok.value = null
+  clearMsg()
   try {
     await api.post('/api/profile/delete', { password: deletePassword.value })
     cart.clear()
     auth.logout()
     await router.push({ name: 'home' })
   } catch (e) {
-    error.value = formatApiError(e) || 'Failed to delete account'
+    say('delete', 'bad', formatApiError(e) || 'Failed to delete account')
   } finally {
     deleting.value = false
   }
@@ -413,31 +411,29 @@ async function onAvatarFile(e) {
   if (!file) return
   e.target.value = ''
   uploadingAvatar.value = true
-  error.value = null
-  ok.value = null
+  clearMsg()
   try {
     const dataUrl = await compressImage(file)
     await api.put('/api/profile/avatar', { avatarUrl: dataUrl })
     avatarUrl.value = dataUrl
-    ok.value = 'Profile photo updated.'
-  } catch (e) {
-    error.value = e?.response?.data || e?.message || 'Failed to upload photo.'
+    say('photo', 'ok', 'Profile photo updated.')
+  } catch (err) {
+    say('photo', 'bad', formatApiError(err) || err?.message || 'Failed to upload photo.')
   } finally {
     uploadingAvatar.value = false
   }
 }
 
 async function removeAvatar() {
-  if (!confirm('Remove your profile photo?')) return
+  if (!window.confirm(tp('Remove your profile photo?'))) return
   uploadingAvatar.value = true
-  error.value = null
-  ok.value = null
+  clearMsg()
   try {
     await api.delete('/api/profile/avatar')
     avatarUrl.value = null
-    ok.value = 'Profile photo removed.'
+    say('photo', 'ok', 'Profile photo removed.')
   } catch (e) {
-    error.value = e?.response?.data || 'Failed to remove photo.'
+    say('photo', 'bad', formatApiError(e) || 'Failed to remove photo.')
   } finally {
     uploadingAvatar.value = false
   }
@@ -449,389 +445,339 @@ onMounted(load)
 <style scoped>
 .page {
   display: grid;
-  gap: 14px;
-}
-.brandBar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: var(--shadow-sm);
-}
-.storeLogo {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  object-fit: cover;
-}
-.storeName {
-  font-weight: 700;
-  color: var(--text-h);
-}
-.storeTag {
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
+  gap: 16px;
 }
 .h1 {
   margin: 0;
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 700;
   color: var(--text-h);
 }
 .stack {
   display: grid;
-  gap: 12px;
+  gap: 16px;
 }
+/* One card style for the page, the same as the address book below. */
 .card {
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px;
   background: #fff;
-  box-shadow: var(--shadow-sm);
-}
-
-.topCard {
-  display: grid;
-  gap: 14px;
-}
-.profileRow {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-}
-.avatarWrap {
-  position: relative;
-  width: 72px;
-  height: 72px;
-  flex-shrink: 0;
-}
-.avatarImg {
-  width: 72px;
-  height: 72px;
-  border-radius: 999px;
-  object-fit: cover;
-  box-shadow: var(--shadow-sm);
-  display: block;
-}
-.avatarEditBtn {
-  position: absolute;
-  bottom: -2px;
-  inset-inline-end: -2px;
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
-  border: 2px solid #fff;
-  background: var(--ink);
-  color: #fff;
-  font-size: 11px;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-.avatarDelBtn {
-  position: absolute;
-  top: -2px;
-  inset-inline-end: -2px;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  border: 2px solid #fff;
-  background: #b42318;
-  color: #fff;
-  font-size: 9px;
-  font-weight: 700;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-.hiddenInput {
-  display: none;
-}
-.avatar {
-  width: 72px;
-  height: 72px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-weight: 700;
-  background: var(--ink);
-  color: var(--gold-light);
-  box-shadow: var(--shadow-sm);
-}
-.name {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-h);
-}
-.roleLine {
-  margin-top: 4px;
-  color: var(--text);
-  font-weight: 600;
-}
-
-.gridInfo {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-@media (max-width: 720px) {
-  .gridInfo {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.info {
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 12px;
-  display: flex;
-  gap: 12px;
-  align-items: start;
-  background: #fff;
-}
-.icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  border-radius: 18px;
+  padding: 20px;
   display: grid;
-  place-items: center;
-  border: 1px solid var(--border);
-  flex: 0 0 auto;
-  color: var(--muted);
-  background: var(--bg);
-}
-.lbl {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-}
-.val {
-  margin-top: 4px;
-  font-weight: 600;
-  color: var(--text-h);
-}
-.mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-}
-@media (max-width: 900px) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-/* four plain figures: one ground, ink numbers; the label says what each counts */
-.stat {
-  border-radius: 12px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  background: var(--sand-2);
-}
-.sNum {
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text-h);
-  font-variant-numeric: tabular-nums;
-}
-.sLbl {
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.cardHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.btnEdit {
-  flex-shrink: 0;
-  border: 1px solid var(--border-strong);
-  cursor: pointer;
-  background: #fff;
-  color: var(--ink);
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 14px;
-}
-.infoList {
-  margin-top: 12px;
-  display: grid;
-  gap: 8px;
-}
-.infoRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #FAF8F4;
-  border: 1px solid var(--border);
-}
-.infoLbl {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-}
-.infoVal {
-  font-weight: 600;
-  color: var(--text-h);
-}
-.btnRow {
-  display: flex;
-  gap: 8px;
-}
-.muted {
-  margin: 6px 0 0;
-  color: var(--text);
+  align-content: start;
 }
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 16px;
 }
 @media (min-width: 980px) {
   .grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
 .h3 {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--text-h);
   font-size: 20px;
   font-weight: 600;
 }
-.form {
-  margin-top: 12px;
+.h3 :deep(.appIcon) {
+  color: var(--gold-text);
+  flex: 0 0 auto;
+}
+.muted {
+  margin: 4px 0 0;
+  color: var(--text);
+  line-height: 1.6;
+}
+.small {
+  font-size: 13px;
+}
+.hiddenInput {
+  display: none;
+}
+
+/* Who you are */
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+}
+.initials {
   display: grid;
-  gap: 10px;
+  place-items: center;
+  background: var(--ink);
+  color: var(--gold-light);
+  font-size: 28px;
+  font-weight: 600;
+  border: 0;
+}
+.whoText {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.name {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+.meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.photoActions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The order figures: plain numbers on a hairline, no boxes. */
+.figures {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.figureRow {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, auto));
+  gap: 8px 40px;
+}
+.figure {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.figure dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.figure dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .figureRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 16px;
+  }
+}
+
+/* Personal info, read view */
+.details {
+  margin: 0;
+  display: grid;
+}
+.detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.detail:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.detail dt {
+  color: var(--muted);
+  font-size: 14px;
+  flex: 0 0 auto;
+}
+.detail dd {
+  margin: 0;
+  color: var(--text-h);
+  font-weight: 600;
+  text-align: end;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Forms */
+.form {
+  display: grid;
+  gap: 12px;
 }
 .field {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 .lbl {
-  font-size: 12px;
-  font-weight: 700;
-  color: #3A352D;
-}
-input {
-  width: 100%;
-  padding: 12px 12px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: #fff;
-  box-sizing: border-box;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-h);
 }
-.btnPrimary {
-  border: 0;
-  cursor: pointer;
-  background: var(--ink);
-  color: white;
+input {
+  width: 100%;
   min-height: 44px;
-  padding: 0 16px;
-  border-radius: 12px;
-  font-weight: 700;
-  box-shadow: var(--shadow-sm);
-}
-.btnGhost {
-  border: 1px solid var(--border-strong);
-  cursor: pointer;
-  background: #fff;
-  color: var(--text-h);
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 12px;
-  font-weight: 700;
-}
-.error {
-  margin-top: 12px;
-  color: #b42318;
-  background: rgba(180, 35, 24, 0.08);
-  border: 1px solid rgba(180, 35, 24, 0.2);
-  padding: 8px 10px;
-  border-radius: 12px;
-}
-.verifyBanner {
-  border: 1px solid rgba(23, 92, 211, 0.25);
-  background: rgba(23, 92, 211, 0.06);
-  border-radius: 14px;
-  padding: 12px 14px;
-  display: grid;
-  gap: 10px;
-}
-.verifyBanner p {
-  margin: 0;
-  color: #85652A;
-  font-weight: 700;
-  font-size: 14px;
-}
-.devInbox {
-  margin: 0;
-  color: #3A352D !important;
-  font-weight: 600 !important;
-  font-size: 13px !important;
-}
-.devInbox a {
-  color: #85652A;
-  font-weight: 700;
-}
-.btnVerify {
-  border: 0;
-  cursor: pointer;
-  background: var(--ink);
-  color: #fff;
   padding: 10px 12px;
   border-radius: 12px;
-  font-weight: 700;
-  justify-self: start;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  color: var(--text-h);
+  font: inherit;
 }
-.success {
-  margin-top: 12px;
-  color: #05603a;
-  background: rgba(5, 96, 58, 0.08);
-  border: 1px solid rgba(5, 96, 58, 0.18);
-  padding: 8px 10px;
-  border-radius: 12px;
+.btnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.danger {
-  border-color: rgba(180, 35, 24, 0.25);
-  background: rgba(180, 35, 24, 0.04);
-}
-.dangerTitle {
-  color: #b42318;
-}
-.btnDanger {
-  border: 0;
-  cursor: pointer;
-  background: #b42318;
-  color: #fff;
+
+/* Two button styles (primary ink, secondary white), plus the one red button that deletes. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 18px;
   border-radius: 12px;
-  font-weight: 700;
-  box-shadow: var(--shadow-sm);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
 }
-.btnDanger:disabled {
-  opacity: 0.7;
+.btn:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
 }
-</style>
+.btn.sm {
+  padding: 0 14px;
+  font-size: 14px;
+}
+.btn.primary {
+  background: var(--ink);
+  color: #fff;
+  border: 1px solid var(--ink);
+}
+.btn.secondary {
+  background: #fff;
+  color: var(--text-h);
+  border: 1px solid var(--border-strong);
+}
+.btn.danger {
+  background: var(--danger);
+  color: #fff;
+  border: 1px solid var(--danger);
+}
+.dangerText {
+  color: var(--danger) !important;
+}
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--gold-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.textLink:hover {
+  text-decoration: underline;
+}
+.textLink.danger {
+  color: var(--danger);
+}
 
+/* Messages */
+.note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.note.ok {
+  color: var(--success);
+  background: color-mix(in oklab, var(--success) 8%, #fff);
+}
+.note.bad {
+  color: var(--danger);
+  background: color-mix(in oklab, var(--danger) 8%, #fff);
+}
+
+/* Email not verified */
+.verify {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  background: var(--sand);
+  border-color: var(--border-strong);
+}
+.verifyIcon {
+  color: var(--gold-text);
+}
+.verifyText {
+  display: grid;
+  gap: 6px;
+}
+.verifyText p {
+  margin: 0;
+  color: var(--text-h);
+}
+.verifyText .small {
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .h1 {
+    font-size: 26px;
+  }
+  .card {
+    padding: 16px;
+  }
+  .who {
+    align-items: flex-start;
+  }
+  .avatar {
+    width: 72px;
+    height: 72px;
+  }
+  .verify {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .verify .btn {
+    grid-column: 1 / -1;
+  }
+  .cardHead {
+    flex-wrap: wrap;
+  }
+}
+</style>
