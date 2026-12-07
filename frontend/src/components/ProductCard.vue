@@ -163,10 +163,10 @@ function add() {
 /* Quick view: appears over the photo on hover (always visible on touch screens). */
 .quick {
   position: absolute;
-  top: 170px;
+  top: 164px;
   inset-inline-start: 50%;
   transform: translateX(-50%);
-  height: 36px;
+  height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
@@ -193,8 +193,8 @@ function add() {
 @media (hover: none) {
   .quick {
     opacity: 1;
-    top: 118px;
-    width: 36px;
+    top: 106px;
+    width: 44px;
     padding: 0;
     justify-content: center;
     inset-inline-start: auto;
@@ -293,6 +293,11 @@ function add() {
   background: #d9d2c4;
   color: #57514a;
   cursor: not-allowed;
+}
+@media (hover: none) and (min-width: 561px) {
+  .quick {
+    top: 166px;
+  }
 }
 @media (max-width: 560px) {
   .media {

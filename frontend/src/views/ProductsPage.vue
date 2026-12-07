@@ -1,10 +1,8 @@
 <template>
   <section class="page">
     <div class="head">
-      <div>
-        <h1 class="h1">{{ offersOnly ? tp('Offers') : activeCat === 'all' ? t('products.title') : activeTitle }}</h1>
-        <p class="sub">{{ t('products.sub') }}</p>
-      </div>
+      <h1 class="h1">{{ offersOnly ? tp('Offers') : activeCat === 'all' ? t('products.title') : activeTitle }}</h1>
+      <p v-if="!loading && !error" class="count">{{ t('products.found', { n: filtered.length }) }}</p>
     </div>
 
     <div class="toolbar">
@@ -17,7 +15,7 @@
           {{ categoryLabel(c.name) }}
         </button>
       </div>
-      <div class="toolRight" :class="{ withSearch: !headerSearch }">
+      <div class="controls">
         <!-- Customers and guests search from the header; staff without it get a search here. -->
         <div v-if="!headerSearch" class="search">
           <AppIcon name="search" :size="18" class="searchIcon" />
@@ -29,6 +27,23 @@
           {{ t('products.filters') }}
           <span v-if="filterCount > 0" class="filterBadge">{{ filterCount }}</span>
         </button>
+        <label class="sortWrap">
+          <span class="srOnly">{{ t('products.sortBy') }}</span>
+          <select v-model="sortBy" class="select">
+            <option value="">{{ t('products.sortDefault') }}</option>
+            <option value="newest">{{ tp('Newest') }}</option>
+            <option value="popular">{{ tp('Best selling') }}</option>
+            <option value="rating">{{ tp('Top rated') }}</option>
+            <option value="price-asc">{{ t('products.priceAsc') }}</option>
+            <option value="price-desc">{{ t('products.priceDesc') }}</option>
+            <option value="name-asc">{{ t('products.nameAsc') }}</option>
+          </select>
+        </label>
+        <div class="density" role="group" :aria-label="tp('Columns')">
+          <button v-for="n in [3, 4]" :key="n" type="button" :class="{ on: columns === n }" :aria-label="`${n} ${tp('Columns')}`" :aria-pressed="columns === n ? 'true' : 'false'" @click="columns = n">
+            <span v-for="i in n" :key="i" class="bar" />
+          </button>
+        </div>
       </div>
     </div>
 
@@ -109,50 +124,30 @@
     </p>
 
     <template v-else>
-      <div class="resultsBar">
-        <span class="resultCount">{{ tp('Showing') }} <span dir="ltr">{{ firstShown }}–{{ lastShown }}</span> {{ tp('of') }} {{ filtered.length }}</span>
-        <div class="resultTools">
-          <label class="selectWrap">
-            <span class="srOnly">{{ t('products.sortBy') }}</span>
-            <select v-model="sortBy" class="select">
-              <option value="">{{ t('products.sortDefault') }}</option>
-              <option value="newest">{{ tp('Newest') }}</option>
-              <option value="popular">{{ tp('Best selling') }}</option>
-              <option value="rating">{{ tp('Top rated') }}</option>
-              <option value="price-asc">{{ t('products.priceAsc') }}</option>
-              <option value="price-desc">{{ t('products.priceDesc') }}</option>
-              <option value="name-asc">{{ t('products.nameAsc') }}</option>
-            </select>
-          </label>
-          <label class="selectWrap">
-            <span class="srOnly">{{ tp('Per page') }}</span>
-            <select v-model.number="perPage" class="select small">
-              <option v-for="n in [12, 24, 48]" :key="n" :value="n">{{ n }} / {{ tp('page') }}</option>
-            </select>
-          </label>
-          <div class="density" role="group" :aria-label="tp('Columns')">
-            <button v-for="n in [3, 4]" :key="n" type="button" :class="{ on: columns === n }" :aria-label="`${n} ${tp('Columns')}`" @click="columns = n">
-              <span v-for="i in n" :key="i" class="bar" />
-            </button>
-          </div>
-        </div>
-      </div>
-
       <div class="grid" :class="`cols${columns}`">
         <ProductCard v-for="p in paged" :key="p.productID" :product="p" />
       </div>
 
-      <nav v-if="pageCount > 1" class="pager" :aria-label="tp('Pages')">
-        <button type="button" class="pageBtn" :disabled="page === 1" :aria-label="tp('Previous page')" @click="goPage(page - 1)">
-          <AppIcon name="chevron" :size="16" :style="isRtl ? '' : 'transform: scaleX(-1)'" />
-        </button>
-        <button v-for="n in pageCount" :key="n" type="button" class="pageBtn" :class="{ on: n === page }" :aria-current="n === page ? 'page' : undefined" @click="goPage(n)">
-          {{ n }}
-        </button>
-        <button type="button" class="pageBtn" :disabled="page === pageCount" :aria-label="tp('Next page')" @click="goPage(page + 1)">
-          <AppIcon name="chevron" :size="16" :style="isRtl ? 'transform: scaleX(-1)' : ''" />
-        </button>
-      </nav>
+      <div v-if="filtered.length > 12" class="pageFoot">
+        <span class="resultCount">{{ tp('Showing') }} <span dir="ltr">{{ firstShown }}–{{ lastShown }}</span> {{ tp('of') }} {{ filtered.length }}</span>
+        <nav v-if="pageCount > 1" class="pager" :aria-label="tp('Pages')">
+          <button type="button" class="pageBtn" :disabled="page === 1" :aria-label="tp('Previous page')" @click="goPage(page - 1)">
+            <AppIcon name="chevron" :size="16" :style="isRtl ? '' : 'transform: scaleX(-1)'" />
+          </button>
+          <button v-for="n in pageCount" :key="n" type="button" class="pageBtn" :class="{ on: n === page }" :aria-current="n === page ? 'page' : undefined" @click="goPage(n)">
+            {{ n }}
+          </button>
+          <button type="button" class="pageBtn" :disabled="page === pageCount" :aria-label="tp('Next page')" @click="goPage(page + 1)">
+            <AppIcon name="chevron" :size="16" :style="isRtl ? 'transform: scaleX(-1)' : ''" />
+          </button>
+        </nav>
+        <label class="perPage">
+          <span class="srOnly">{{ tp('Per page') }}</span>
+          <select v-model.number="perPage" class="select">
+            <option v-for="n in [12, 24, 48]" :key="n" :value="n">{{ n }} / {{ tp('page') }}</option>
+          </select>
+        </label>
+      </div>
     </template>
     <p v-if="loading && loadingMessage" class="muted">{{ loadingMessage }}</p>
   </section>
@@ -338,7 +333,7 @@ onMounted(load)
 
 <style scoped>
 .phoneSelect {
-  height: 40px;
+  height: 44px;
   min-width: 200px;
   border: 1px solid var(--border-strong);
   border-radius: 10px;
@@ -355,9 +350,9 @@ onMounted(load)
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 38px;
+  height: 44px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--border-strong);
   background: #fff;
   color: var(--ink);
@@ -379,7 +374,7 @@ onMounted(load)
 .page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 .srOnly {
   position: absolute;
@@ -388,16 +383,25 @@ onMounted(load)
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+/* The title and how many products match, on one line. */
+.head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
 .h1 {
   margin: 0;
   font-size: 34px;
   font-weight: 600;
 }
-.sub {
-  margin: 6px 0 0;
-  color: var(--text);
+.count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
 }
 
+/* Categories on the start side; filters, sort and columns on the end side. */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -405,13 +409,10 @@ onMounted(load)
   justify-content: space-between;
   gap: 12px;
 }
-.toolRight {
+.controls {
   display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-}
-.toolRight.withSearch {
-  flex: 1 1 360px;
+  align-items: center;
+  gap: 8px;
 }
 /* What the shopper searched for in the header, with a way to clear it. */
 .queryLine {
@@ -463,10 +464,10 @@ onMounted(load)
   align-items: center;
   gap: 8px;
   border: 1px solid var(--border-strong);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 0 14px;
   background: #fff;
-  height: 46px;
+  height: 44px;
 }
 .searchIcon {
   color: var(--muted);
@@ -483,9 +484,9 @@ onMounted(load)
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 46px;
+  height: 44px;
   padding: 0 16px;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid var(--border-strong);
   background: #fff;
   color: var(--ink);
@@ -500,8 +501,8 @@ onMounted(load)
   background: var(--gold);
   color: var(--ink);
   border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   padding: 1px 7px;
 }
 .chips {
@@ -532,7 +533,7 @@ onMounted(load)
 
 .filterPanel {
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 16px;
   background: #fff;
   padding: 18px;
   display: grid;
@@ -560,9 +561,10 @@ onMounted(load)
 }
 .priceInput {
   flex: 1;
+  height: 44px;
   border: 1px solid var(--border-strong);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 0 12px;
   color: var(--ink);
   width: 0;
 }
@@ -623,14 +625,18 @@ onMounted(load)
   border-top: 1px solid var(--border);
 }
 .clearBtn {
-  border: 1px solid rgba(154, 42, 22, 0.3);
-  background: rgba(154, 42, 22, 0.05);
-  color: var(--danger);
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 13px;
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  color: var(--ink);
+  padding: 0 16px;
+  border-radius: 12px;
+  font-weight: 500;
+  font-size: 14px;
   cursor: pointer;
+}
+.clearBtn:hover {
+  background: var(--sand-2);
 }
 .filterResult {
   font-size: 13px;
@@ -644,7 +650,7 @@ onMounted(load)
 }
 .skeleton {
   height: 380px;
-  border-radius: 22px;
+  border-radius: 18px;
   background: linear-gradient(90deg, #f1ece2 25%, #f8f4ec 37%, #f1ece2 63%);
   background-size: 400% 100%;
   animation: shimmer 1.4s ease infinite;
@@ -679,10 +685,11 @@ onMounted(load)
 }
 .retry {
   justify-self: start;
+  min-height: 44px;
   border: 0;
   background: var(--ink);
   color: #fff;
-  padding: 10px 16px;
+  padding: 0 16px;
   border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -699,12 +706,6 @@ onMounted(load)
   .skeleton {
     height: 280px;
   }
-  .toolRight.withSearch {
-    flex-basis: 100%;
-  }
-  .search {
-    max-width: none;
-  }
 }
 /* ----- Offers, results bar, pages ----- */
 .offerChip {
@@ -716,25 +717,21 @@ onMounted(load)
 .offerChip.active {
   color: #fff;
 }
-.resultsBar {
+/* Under the grid: what is shown, the pages, and how many a page. */
+.pageFoot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
+  margin-top: 8px;
 }
 .resultCount {
   color: var(--muted);
   font-size: 14px;
 }
-.resultTools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
 .select {
-  height: 40px;
+  height: 44px;
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   background: #fff;
@@ -744,9 +741,6 @@ onMounted(load)
   color: var(--ink);
   cursor: pointer;
 }
-.select.small {
-  width: auto;
-}
 .density {
   display: inline-flex;
   border: 1px solid var(--border-strong);
@@ -754,8 +748,8 @@ onMounted(load)
   overflow: hidden;
 }
 .density button {
-  height: 38px;
-  padding: 0 10px;
+  height: 42px;
+  padding: 0 12px;
   border: 0;
   background: #fff;
   display: inline-flex;
@@ -786,11 +780,10 @@ onMounted(load)
   justify-content: center;
   gap: 6px;
   flex-wrap: wrap;
-  margin-top: 8px;
 }
 .pageBtn {
-  min-width: 40px;
-  height: 40px;
+  min-width: 44px;
+  height: 44px;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: #fff;
@@ -820,6 +813,46 @@ onMounted(load)
   }
   .density {
     display: none;
+  }
+  /* Phones and tablets: the categories in one row that scrolls sideways, to the screen's edges,
+     then filters and sort side by side, so the first products show on the first screen. */
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -12px;
+    padding-inline: 12px;
+    scroll-padding-inline: 12px;
+  }
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .controls .search {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+  .filterBtn {
+    justify-content: center;
+  }
+  .sortWrap,
+  .sortWrap .select {
+    width: 100%;
+  }
+  .pageFoot {
+    justify-content: center;
   }
 }
 </style>

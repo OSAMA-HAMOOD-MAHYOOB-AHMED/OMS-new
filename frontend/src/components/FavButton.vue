@@ -72,9 +72,9 @@ function toggle() {
   color: var(--danger);
 }
 .overlay {
-  width: 38px;
-  height: 38px;
-  border-radius: 19px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
   background: rgba(255, 255, 255, 0.95);
   box-shadow: 0 3px 10px rgba(20, 20, 20, 0.14);
 }
