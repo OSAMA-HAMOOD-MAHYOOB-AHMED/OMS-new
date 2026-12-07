@@ -29,5 +29,8 @@ public sealed record RegisterResponse(
 
 public sealed record VerifyEmailResponse(bool Success, string Message);
 
+/// <summary>The link's token plus the password chosen at sign-up, so only the registrant can activate the account.</summary>
+public sealed record VerifyEmailRequest(string? Token, string? Password);
+
 public sealed record ResendVerificationRequest(string Email);
 

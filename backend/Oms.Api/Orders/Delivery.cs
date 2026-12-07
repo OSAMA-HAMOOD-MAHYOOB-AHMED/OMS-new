@@ -107,6 +107,9 @@ public sealed class DeliveryService(SiteSettingsRepository settings, IDbConnecti
             localCity, localAr, s["addressEn"], s["addressAr"], methods, Cities);
     }
 
+    public const string MissingMethodMessage =
+        "Choose delivery or pickup. If you are using the phone app, update it to the latest version.";
+
     public static decimal FeeFor(DeliveryConfig cfg, string method, string? city, decimal subtotalAfterDiscount)
     {
         if (method == "pickup") return 0;
@@ -123,13 +126,13 @@ public sealed class DeliveryService(SiteSettingsRepository settings, IDbConnecti
     }
 
     /// <summary>
-    /// Works out the shipping for a checkout. A missing method (older app versions) keeps the old behaviour:
-    /// delivery to the profile address with no fee.
+    /// Works out the shipping for a checkout. The method is required: a missing one used to mean free delivery
+    /// to the profile address, which let anyone skip the delivery fee.
     /// </summary>
     public async Task<(ShippingChoice? Choice, string? Error)> Resolve(string email, string? method, long? addressId, decimal subtotalAfterDiscount, string profileAddress, string profilePhone)
     {
         if (string.IsNullOrWhiteSpace(method))
-            return (new ShippingChoice("delivery", 0, profileAddress, null, profilePhone), null);
+            return (null, MissingMethodMessage);
 
         method = method.Trim().ToLowerInvariant();
         var cfg = await Config();

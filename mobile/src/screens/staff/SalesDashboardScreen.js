@@ -22,7 +22,7 @@ export function RecentOrdersList({ orders, format, onPressOrder }) {
       </Text>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
         <Text style={{ color: colors.textSoft, fontSize: 12 }}>
-          {formatDate(o.orderDate, true)} · {tp(paymentMethodLabel(o.paymentMethod))}
+          {formatDate(o.orderDate, true)} · {tp(paymentMethodLabel(o.paymentMethod, o.paymentStatus))}
         </Text>
         <Text style={{ fontFamily: fonts.semibold, color: colors.text }}>{format(o.totalPrice)}</Text>
       </View>

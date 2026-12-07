@@ -3,6 +3,7 @@ import { api } from '../api/client'
 import { formatApiError } from '../utils/apiError'
 import { useCartStore } from './cart'
 import { switchRecent } from '../utils/recent'
+import { clearCheckoutState } from './checkout'
 
 const STORAGE_KEY = 'oms_auth'
 
@@ -54,6 +55,7 @@ export const useAuthStore = defineStore('auth', {
       // The account's cart stays saved for its next sign-in; this device goes back to the guest cart.
       useCartStore().switchTo(null)
       switchRecent(null)
+      clearCheckoutState()
     },
     async login({ email, password }) {
       this.loading = true

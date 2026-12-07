@@ -14,6 +14,16 @@ public sealed class PaymentService
     // instead of getting an order marked paid. Replace this with a real gateway before taking card payments.
     public const string TestModeMessage =
         "Card payment is in test mode and no money is charged. Use a test card such as 4242 4242 4242 4242, or choose cash.";
+
+    /// <summary>Payment status stored for a test-card order: no money was received, so it must not ship as paid.</summary>
+    public const string TestStatus = "Test";
+
+    /// <summary>The payment status to store for a successful card payment with this transaction id.</summary>
+    public static string StatusFor(string? transactionId) =>
+        transactionId is not null && transactionId.StartsWith("TEST-", StringComparison.OrdinalIgnoreCase)
+            ? TestStatus
+            : "Completed";
+
     private static readonly HashSet<string> TestCards =
     [
         "4242424242424242", "4111111111111111", "5555555555554444", "5105105105105100", "4000000000000002",

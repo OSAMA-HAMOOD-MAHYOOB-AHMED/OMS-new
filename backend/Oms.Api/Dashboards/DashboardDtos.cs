@@ -21,6 +21,8 @@ public sealed class RecentOrderRow
     public decimal TotalPrice { get; init; }
     public required string OrderStatus { get; init; }
     public required string PaymentMethod { get; init; }
+    /// <summary>"Test" marks a test-card order: no money was taken.</summary>
+    public string? PaymentStatus { get; init; }
     public required string Email { get; init; }
     public string? CustomerName { get; init; }
     public string? CancelReason { get; init; }

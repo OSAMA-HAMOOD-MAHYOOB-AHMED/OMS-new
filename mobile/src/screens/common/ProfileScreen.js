@@ -18,7 +18,7 @@ import { formatDate } from '../../utils/format'
 import { validateAddress, validateName, validatePassword, validatePhone } from '../../utils/validation'
 
 export default function ProfileScreen() {
-  const { logout, role } = useAuth()
+  const { logout, role, replaceToken } = useAuth()
   const { t, lang, setLanguage, isRtl } = useI18n()
   const navigation = useNavigation()
   const { favouriteIds, unread } = useShopper()
@@ -78,7 +78,9 @@ export default function ProfileScreen() {
     setPwSaving(true)
     setActionError(null)
     try {
-      await api.post('/api/profile/password', { currentPassword: pw.current, newPassword: pw.next })
+      const res = await api.post('/api/profile/password', { currentPassword: pw.current, newPassword: pw.next })
+      // The old token stops working when the password changes; keep this device signed in with the new one.
+      if (res.data?.token) await replaceToken(res.data.token)
       setPw({ current: '', next: '', confirm: '' })
       setPwOpen(false)
       setMessage('Password changed.')

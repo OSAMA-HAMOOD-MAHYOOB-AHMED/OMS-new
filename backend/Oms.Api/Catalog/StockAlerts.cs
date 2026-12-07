@@ -100,7 +100,7 @@ public sealed class StockAlertWorker(IServiceProvider services, ILogger<StockAle
             SELECT a.email AS Email, a.productid AS ProductId, p.name AS Name, u.phonenumber AS Phone
             FROM stock_alert a
             JOIN product p ON p.productid = a.productid
-            LEFT JOIN "User" u ON u.email = a.email
+            JOIN "User" u ON u.email = a.email   -- never write to an account that no longer exists
             WHERE a.notifiedat IS NULL AND p.stocklevel > 0
             LIMIT 50;
             """)).ToList();

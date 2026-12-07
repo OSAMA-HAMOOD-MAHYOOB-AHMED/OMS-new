@@ -40,7 +40,8 @@ public sealed class UserProfileRepository(IDbConnectionFactory db, UserRepositor
         if (rows != 1) throw new InvalidOperationException("User not found.");
     }
 
-    public async Task ChangePassword(string email, ChangePasswordRequest req)
+    /// <summary>Changes the password and returns the new session stamp (older sign-ins stop working).</summary>
+    public async Task<string> ChangePassword(string email, ChangePasswordRequest req)
     {
         var u = await users.GetByEmail(email);
         if (u is null) throw new InvalidOperationException("User not found.");
@@ -51,13 +52,15 @@ public sealed class UserProfileRepository(IDbConnectionFactory db, UserRepositor
 
         const string sql = """
             UPDATE "User"
-            SET password = @password
-            WHERE email = @email;
+            SET password = @password,
+                securitystamp = md5(random()::text || clock_timestamp()::text)
+            WHERE email = @email
+            RETURNING securitystamp;
             """;
 
         using var conn = db.Create();
-        var rows = await conn.ExecuteAsync(sql, new { email, password = hashed });
-        if (rows != 1) throw new InvalidOperationException("User not found.");
+        var stamp = await conn.QuerySingleOrDefaultAsync<string>(sql, new { email, password = hashed });
+        return stamp ?? throw new InvalidOperationException("User not found.");
     }
 
     public async Task UpdateAvatar(string email, string avatarUrl)
@@ -73,6 +76,32 @@ public sealed class UserProfileRepository(IDbConnectionFactory db, UserRepositor
         const string sql = """UPDATE "User" SET avatarurl = NULL WHERE email = @email;""";
         using var conn = db.Create();
         await conn.ExecuteAsync(sql, new { email });
+    }
+
+    /// <summary>The tables (besides orders and invoices) that keep personal rows by email.</summary>
+    private static readonly string[] PersonalTables =
+        ["customer_address", "wishlist", "stock_alert", "product_review", "notification", "login_code", "password_reset", "verification_send"];
+
+    private static readonly string PersonalRowsSql =
+        string.Join("\n", PersonalTables.Select(t => $"DELETE FROM {t} WHERE email = @email;"));
+
+    /// <summary>
+    /// Start-up: removes rows left behind by accounts deleted before deletion covered these tables
+    /// (only tables that exist, so it also runs on a database that lacks some of them).
+    /// </summary>
+    public static async Task RemoveLeftoversAsync(WebApplication app)
+    {
+        var factory = app.Services.GetRequiredService<IDbConnectionFactory>();
+        using var conn = factory.Create();
+        var removed = 0;
+        foreach (var t in PersonalTables)
+        {
+            if (await conn.ExecuteScalarAsync<string?>("SELECT to_regclass(@name)::text;", new { name = $"public.{t}" }) is null) continue;
+            removed += await conn.ExecuteAsync(
+                $"""DELETE FROM {t} x WHERE NOT EXISTS (SELECT 1 FROM "User" u WHERE u.email = x.email);""");
+        }
+        if (removed > 0)
+            app.Logger.LogInformation("Removed {Count} rows left behind by deleted accounts.", removed);
     }
 
     public async Task DeleteAccount(string email, DeleteAccountRequest req)
@@ -108,6 +137,10 @@ public sealed class UserProfileRepository(IDbConnectionFactory db, UserRepositor
             DELETE FROM "Order"
             WHERE email = @email;
             """, new { email }, tx);
+
+        // Everything else kept under this email: addresses, favourites, back-in-stock alerts, reviews,
+        // notifications and sign-in/verification/reset records.
+        await conn.ExecuteAsync(PersonalRowsSql, new { email }, tx);
 
         var rows = await conn.ExecuteAsync("""
             DELETE FROM "User"

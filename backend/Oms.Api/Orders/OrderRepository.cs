@@ -310,6 +310,7 @@ public sealed class OrderRepository(IDbConnectionFactory db)
               o.totalPrice AS TotalPrice,
               o.orderStatus AS OrderStatus,
               o.paymentMethod AS PaymentMethod,
+              o.paymentStatus AS PaymentStatus,
               o.email AS Email,
               u.name AS CustomerName,
               o.cancelreason AS CancelReason,

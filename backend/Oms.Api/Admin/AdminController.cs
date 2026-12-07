@@ -137,7 +137,15 @@ public sealed class AdminController(AdminRepository admin, DashboardRepository d
 
         // Use the canonical spelling, notify the customer, and restock if the order is cancelled.
         var status = OrderStatus.Valid.First(s => string.Equals(s, req.Status, StringComparison.OrdinalIgnoreCase));
-        var changed = await shop.SetStatus(orderID, status);
+        bool? changed;
+        try
+        {
+            changed = await shop.SetStatus(orderID, status);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);   // A cancelled order can't be reopened without the stock for it.
+        }
         if (changed is null) return NotFound("Order not found.");
         // The customer also gets the update by email (and SMS/WhatsApp once connected).
         if (changed == true)

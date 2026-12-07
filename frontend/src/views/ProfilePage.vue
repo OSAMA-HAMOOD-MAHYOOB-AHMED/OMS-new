@@ -338,10 +338,15 @@ async function changePassword() {
   error.value = null
   ok.value = null
   try {
-    await api.post('/api/profile/password', {
+    const res = await api.post('/api/profile/password', {
       currentPassword: pw.currentPassword,
       newPassword: pw.newPassword,
     })
+    // The old token stops working when the password changes; keep this device signed in with the new one.
+    if (res.data?.token) {
+      auth.token = res.data.token
+      auth.persist()
+    }
     pw.currentPassword = ''
     pw.newPassword = ''
     ok.value = 'Password updated.'

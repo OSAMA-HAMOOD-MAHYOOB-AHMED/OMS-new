@@ -14,7 +14,9 @@ export function formatDate(iso, withTime = false) {
   }
 }
 
-export function paymentMethodLabel(method) {
+// A test-card order ("Test" payment status) took no money, so staff must not ship it as paid.
+export function paymentMethodLabel(method, status) {
+  if (method === 'CreditCard' && status === 'Test') return 'Card (test, unpaid)'
   if (method === 'CreditCard') return 'Credit Card'
   if (method === 'OnlineBanking') return 'Online Banking'
   if (method === 'Cash') return 'Cash on Delivery'

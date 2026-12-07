@@ -2,6 +2,7 @@ using QuestPDF.Drawing;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using Oms.Api.Payments;
 
 namespace Oms.Api.Invoicing;
 
@@ -27,10 +28,14 @@ public sealed class InvoicePdfGenerator(IWebHostEnvironment env, ILogger<Invoice
     private static readonly object FontLock = new();
     private static bool _fontsRegistered;
 
-    /// <summary>Card orders are paid at checkout; cash orders only once delivered.</summary>
+    /// <summary>A test-card order: no money was taken, so it is never shown as paid.</summary>
+    private static bool IsTestPayment(InvoiceDocumentData d) =>
+        string.Equals(d.PaymentStatus, PaymentService.TestStatus, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Card orders are paid at checkout (unless it was a test card); cash orders only once delivered.</summary>
     private static bool IsPaid(InvoiceDocumentData d) =>
         !string.Equals(d.PaymentMethod, "Cash", StringComparison.OrdinalIgnoreCase)
-            ? !string.Equals(d.PaymentStatus, "Failed", StringComparison.OrdinalIgnoreCase)
+            ? !string.Equals(d.PaymentStatus, "Failed", StringComparison.OrdinalIgnoreCase) && !IsTestPayment(d)
             : string.Equals(d.OrderStatus, "Delivered", StringComparison.OrdinalIgnoreCase)
               || string.Equals(d.PaymentStatus, "Completed", StringComparison.OrdinalIgnoreCase)
               || string.Equals(d.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase);
@@ -168,7 +173,9 @@ public sealed class InvoicePdfGenerator(IWebHostEnvironment env, ILogger<Invoice
                 row.AutoItem()
                     .Background(paid ? Color.FromHex("#E6F2EC") : Sand)
                     .PaddingVertical(4).PaddingHorizontal(12)
-                    .Text(paid ? "PAID · مدفوعة" : "PAYMENT DUE ON DELIVERY · الدفع عند الاستلام")
+                    .Text(paid ? "PAID · مدفوعة"
+                        : IsTestPayment(data) ? "TEST CARD · NOT PAID · بطاقة تجريبية · غير مدفوعة"
+                        : "PAYMENT DUE ON DELIVERY · الدفع عند الاستلام")
                     .FontSize(9).Bold().FontColor(paid ? Success : GoldText);
                 row.RelativeItem();
             });
@@ -203,8 +210,8 @@ public sealed class InvoicePdfGenerator(IWebHostEnvironment env, ILogger<Invoice
                     var (methodEn, methodAr) = PaymentMethod(data.PaymentMethod);
                     Detail(stack, "Payment method", "طريقة الدفع", methodEn, methodAr);
                     Detail(stack, "Payment status", "حالة الدفع",
-                        paid ? "Paid" : "Due on delivery",
-                        paid ? "مدفوعة" : "تُدفع عند الاستلام");
+                        paid ? "Paid" : IsTestPayment(data) ? "Not paid (test card)" : "Due on delivery",
+                        paid ? "مدفوعة" : IsTestPayment(data) ? "غير مدفوعة (بطاقة تجريبية)" : "تُدفع عند الاستلام");
                     if (!string.IsNullOrWhiteSpace(data.TransactionReference))
                         Detail(stack, "Transaction ref.", "مرجع العملية", data.TransactionReference);
                 }));

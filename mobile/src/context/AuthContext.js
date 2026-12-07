@@ -29,6 +29,14 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => applySession(null), [applySession])
 
+  // After a password change the server issues a new token (the old one stops working).
+  const replaceToken = useCallback(
+    async (token) => {
+      if (session && token) await applySession({ ...session, token })
+    },
+    [session, applySession],
+  )
+
   // Restore the saved session on app start.
   useEffect(() => {
     ;(async () => {
@@ -141,9 +149,10 @@ export function AuthProvider({ children }) {
       loginWithCode,
       logout,
       register,
+      replaceToken,
       resendVerification,
     }),
-    [ready, session, sessionExpired, login, loginWithCode, logout, register, resendVerification],
+    [ready, session, sessionExpired, login, loginWithCode, logout, register, replaceToken, resendVerification],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

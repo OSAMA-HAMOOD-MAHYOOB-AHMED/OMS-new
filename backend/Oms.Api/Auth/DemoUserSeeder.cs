@@ -114,13 +114,15 @@ public static class DemoUserSeeder
         foreach (var email in emails)
         {
             var random = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-            await SetPassword(db, email, BCrypt.Net.BCrypt.HashPassword(random));
+            await SetPassword(db, email, BCrypt.Net.BCrypt.HashPassword(random), endSessions: true);
         }
     }
 
-    private static async Task SetPassword(IDbConnectionFactory db, string email, string hash)
+    private static async Task SetPassword(IDbConnectionFactory db, string email, string hash, bool endSessions = false)
     {
         using var conn = db.Create();
-        await conn.ExecuteAsync("""UPDATE "User" SET password = @hash WHERE email = @email;""", new { hash, email });
+        await conn.ExecuteAsync(endSessions
+            ? """UPDATE "User" SET password = @hash, securitystamp = md5(random()::text || clock_timestamp()::text) WHERE email = @email;"""
+            : """UPDATE "User" SET password = @hash WHERE email = @email;""", new { hash, email });
     }
 }

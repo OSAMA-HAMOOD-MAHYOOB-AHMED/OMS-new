@@ -32,7 +32,7 @@
             </td>
             <td class="mutedTd">{{ formatDate(o.orderDate) }}</td>
             <td class="strong">{{ format(o.totalPrice) }}</td>
-            <td class="mutedTd">{{ tp(paymentLabel(o.paymentMethod)) }}</td>
+            <td class="mutedTd">{{ tp(paymentMethodLabel(o.paymentMethod, o.paymentStatus)) }}</td>
             <td>
               <ShippingCell :order="o" @updated="(t) => Object.assign(o, t)" />
             </td>
@@ -47,6 +47,7 @@
 import { useI18n } from '../i18n'
 import { onMounted, ref } from 'vue'
 import { api } from '../api/client'
+import { paymentMethodLabel } from '../utils/invoice'
 import ShippingCell from '../components/ShippingCell.vue'
 import { useCurrency } from '../composables/useCurrency'
 
@@ -67,12 +68,6 @@ function formatDate(iso) {
 }
 
 
-
-function paymentLabel(method) {
-  if (method === 'CreditCard') return 'Credit Card'
-  if (method === 'Cash') return 'Cash on Delivery'
-  return method || '—'
-}
 
 async function load() {
   loading.value = true

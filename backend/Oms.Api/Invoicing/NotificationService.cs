@@ -71,6 +71,67 @@ public sealed class NotificationService(IEmailSender emailSender, IConfiguration
         return emailSender.Send(email, subject, plainBody, htmlBody);
     }
 
+    /// <summary>
+    /// Someone signed up with an email that already has an account. Sign-up answers the same way as for a
+    /// new email (so it can't be used to find out who has an account); the owner learns about it here.
+    /// </summary>
+    public Task SendAlreadyRegisteredAsync(string email, string name)
+    {
+        var baseUrl = FrontendUrl.TrimEnd('/');
+        var login = $"{baseUrl}/login";
+        var reset = $"{baseUrl}/forgot-password";
+        var subject = "You already have an Al-Wakeel Al-Shamel account";
+        var plainBody = $"""
+            Hello {name},
+
+            Someone just tried to create an account with this email address, but it already has one.
+
+            If it was you, sign in here:
+            {login}
+
+            Forgot your password? Choose a new one here:
+            {reset}
+
+            If it wasn't you, you can ignore this email. Nothing on your account has changed.
+
+            — Al-Wakeel Al-Shamel
+            """;
+
+        var htmlBody = $"""
+            <!DOCTYPE html>
+            <html>
+            <body style="margin:0;padding:0;background:#faf8f4;font-family:Segoe UI,Arial,sans-serif;color:#141414;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#faf8f4;padding:24px 12px;">
+                <tr>
+                  <td align="center">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #ece6da;border-radius:16px;overflow:hidden;">
+                      <tr>
+                        <td style="background:#141414;padding:24px 28px;border-bottom:4px solid #b8914f;">
+                          <div style="font-size:22px;font-weight:800;color:#ffffff;">Al-Wakeel Al-Shamel</div>
+                          <div style="font-size:13px;color:#cfc7b8;margin-top:4px;">You already have an account · عندك حساب من قبل</div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:28px;font-size:15px;line-height:1.7;">
+                          <p style="margin:0 0 12px;">Hello {System.Net.WebUtility.HtmlEncode(name)},</p>
+                          <p style="margin:0 0 20px;">Someone just tried to create an account with this email address, but it already has one.</p>
+                          <p style="margin:0 0 24px;" dir="rtl">أحد حاول ينشئ حساب بهذا الإيميل، بس الإيميل عليه حساب من قبل.</p>
+                          <a href="{login}" style="display:inline-block;background:#b8914f;color:#141414;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px;">Sign in · تسجيل الدخول</a>
+                          <p style="margin:20px 0 0;"><a href="{reset}" style="color:#141414;">Forgot your password? · نسيت كلمة المرور؟</a></p>
+                          <p style="margin:24px 0 0;font-size:13px;color:#6b6459;">If it wasn't you, ignore this email. Nothing on your account has changed.</p>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>
+            """;
+
+        return emailSender.Send(email, subject, plainBody, htmlBody);
+    }
+
     public Task SendPasswordResetAsync(string email, string name, string token)
     {
         var link = $"{FrontendUrl.TrimEnd('/')}/reset-password?token={Uri.EscapeDataString(token)}";

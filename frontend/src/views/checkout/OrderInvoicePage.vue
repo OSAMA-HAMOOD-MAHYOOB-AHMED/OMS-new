@@ -22,7 +22,7 @@
 
     <div v-else-if="invoice" class="layout">
       <aside class="summaryCard">
-        <div class="stamp" :class="{ due: !isPaid }">{{ tp(isPaid ? 'PAID' : 'PAYMENT DUE ON DELIVERY') }}</div>
+        <div class="stamp" :class="{ due: !isPaid }">{{ tp(isPaid ? 'PAID' : isTest ? 'TEST CARD · NOT PAID' : 'PAYMENT DUE ON DELIVERY') }}</div>
         <div class="sumTitle">{{ tp('Invoice for order') }} <span dir="ltr">{{ invoice.orderId }}</span></div>
 
         <div class="block">
@@ -52,7 +52,7 @@
         <div class="block">
           <div class="blockTitle">{{ tp('Payment') }}</div>
           <div class="detail"><span>{{ tp('Method') }}</span><strong>{{ tp(paymentLabel) }}</strong></div>
-          <div class="detail"><span>{{ tp('Status') }}</span><strong>{{ tp(isPaid ? 'Paid' : 'Due on delivery') }}</strong></div>
+          <div class="detail"><span>{{ tp('Status') }}</span><strong>{{ tp(isPaid ? 'Paid' : isTest ? 'Not paid (test card)' : 'Due on delivery') }}</strong></div>
           <div v-if="invoice.transactionReference" class="detail">
             <span>{{ tp('Transaction') }}</span><strong class="mono small">{{ invoice.transactionReference }}</strong>
           </div>
@@ -140,14 +140,17 @@ const loading = ref(false)
 const downloading = ref(false)
 const error = ref(null)
 
-const paymentLabel = computed(() => paymentMethodLabel(invoice.value?.paymentMethod))
+const paymentLabel = computed(() => paymentMethodLabel(invoice.value?.paymentMethod, invoice.value?.paymentStatus))
 
-// Card orders are paid at checkout; cash orders only once delivered.
+// A test-card order took no money: never shown as paid.
+const isTest = computed(() => String(invoice.value?.paymentStatus || '').toLowerCase() === 'test')
+
+// Card orders are paid at checkout (unless it was a test card); cash orders only once delivered.
 const isPaid = computed(() => {
   const inv = invoice.value
   if (!inv) return false
   const status = String(inv.paymentStatus || '').toLowerCase()
-  if (inv.paymentMethod !== 'Cash') return status !== 'failed'
+  if (inv.paymentMethod !== 'Cash') return status !== 'failed' && status !== 'test'
   return String(inv.orderStatus || '').toLowerCase() === 'delivered' || status === 'completed' || status === 'paid'
 })
 

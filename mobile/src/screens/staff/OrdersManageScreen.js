@@ -139,7 +139,7 @@ export default function OrdersManageScreen({ navigation }) {
               </Text>
               <View style={[styles.head, { marginTop: 6 }]}>
                 <Text style={[styles.soft, { fontSize: 12 }]}>
-                  {formatDate(o.orderDate, true)} · {tp(paymentMethodLabel(o.paymentMethod))}
+                  {formatDate(o.orderDate, true)} · {tp(paymentMethodLabel(o.paymentMethod, o.paymentStatus))}
                 </Text>
                 <Text style={styles.total}>{format(o.totalPrice)}</Text>
               </View>

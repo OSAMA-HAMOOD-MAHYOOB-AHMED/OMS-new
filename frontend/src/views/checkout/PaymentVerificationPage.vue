@@ -201,6 +201,12 @@ onMounted(() => {
     router.replace({ name: 'cart' })
     return
   }
+  // Card details live only in memory, so after a reload they are gone: start again from the cart.
+  if (pending.value.paymentMethod === 'CreditCard' && !pending.value.paymentDetails) {
+    clearPendingCheckout()
+    router.replace({ name: 'cart' })
+    return
+  }
   submitCheckout()
 })
 </script>

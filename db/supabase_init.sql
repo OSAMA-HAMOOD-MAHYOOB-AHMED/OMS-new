@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS "User" (
 -- Databases created from an older version of this script lack these columns.
 ALTER TABLE "User" ADD COLUMN IF NOT EXISTS avatarurl TEXT NULL;
 ALTER TABLE "User" ADD COLUMN IF NOT EXISTS createdat TIMESTAMPTZ NOT NULL DEFAULT NOW();
+-- Changes with the password; sign-in tokens carry it, so older tokens stop working (Auth/SessionStamp.cs).
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS securitystamp VARCHAR(64) NOT NULL DEFAULT md5(random()::text || clock_timestamp()::text);
 
 CREATE TABLE IF NOT EXISTS product (
   productid VARCHAR(50) PRIMARY KEY,
@@ -144,3 +146,41 @@ CREATE TABLE IF NOT EXISTS password_reset (
   usedat TIMESTAMPTZ NULL,
   createdat TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- One row per verification email sent, for the per-address hourly limit (Auth/EmailVerificationService.cs).
+CREATE TABLE IF NOT EXISTS verification_send (
+  id BIGSERIAL PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  sentat TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS ix_verification_send_email ON verification_send (email, sentat);
+
+-- Lock every table to the API: row-level security with no policies (the owner, which the API
+-- connects as, is not restricted) and no access for Supabase's anon/authenticated roles.
+-- The API runs the same block at start-up (backend/Oms.Api/Data/DatabaseLockdown.cs).
+DO $$
+DECLARE
+  t record;
+  r text;
+BEGIN
+  -- Row-level security with no policies: only the owner (this API) can read or write.
+  -- Tables owned by another role are skipped, so the API can never lock itself out.
+  FOR t IN SELECT tablename FROM pg_tables
+           WHERE schemaname = 'public' AND tableowner = current_user AND NOT rowsecurity
+  LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t.tablename);
+  END LOOP;
+
+  -- Supabase's client roles get no table access at all (they exist only on Supabase).
+  FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+      EXECUTE format('REVOKE ALL ON ALL TABLES IN SCHEMA public FROM %I', r);
+      EXECUTE format('REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM %I', r);
+      BEGIN
+        EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM %I', r);
+        EXECUTE format('ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM %I', r);
+      EXCEPTION WHEN insufficient_privilege THEN
+        RAISE WARNING 'Could not change default privileges for %', r;
+      END;
+    END IF;
+  END LOOP;
+END $$;

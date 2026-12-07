@@ -40,7 +40,7 @@
             </td>
             <td class="mutedTd">{{ formatDate(o.orderDate) }}</td>
             <td class="strong">{{ format(o.totalPrice) }}</td>
-            <td class="mutedTd">{{ tp(paymentLabel(o.paymentMethod)) }}</td>
+            <td class="mutedTd">{{ tp(paymentMethodLabel(o.paymentMethod, o.paymentStatus)) }}</td>
             <td>
               <select
                 :value="o.orderStatus"
@@ -73,6 +73,7 @@
 import { useI18n, isPickupOrder } from '../../i18n'
 import { computed, onMounted, ref, reactive } from 'vue'
 import { api } from '../../api/client'
+import { paymentMethodLabel } from '../../utils/invoice'
 import ShippingCell from '../../components/ShippingCell.vue'
 import { useCurrency } from '../../composables/useCurrency'
 
@@ -107,12 +108,6 @@ function formatDate(iso) {
 }
 
 
-
-function paymentLabel(method) {
-  if (method === 'CreditCard') return 'Credit Card'
-  if (method === 'Cash') return 'Cash on Delivery'
-  return method || '—'
-}
 
 function statusClass(status) {
   if (status === 'Placed') return 'statusPlaced'

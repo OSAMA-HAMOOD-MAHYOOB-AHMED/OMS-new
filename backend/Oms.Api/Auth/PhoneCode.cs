@@ -48,9 +48,7 @@ public sealed class PhoneCodeService(IDbConnectionFactory db, UserRepository use
     {
         var digits = new string((phone ?? "").Where(char.IsDigit).ToArray());
         if (digits.Length < 9) return (null, "Enter a valid mobile number.");
-        var matches = await users.GetByPhoneDigits(digits);
-        if (matches.Count > 1) return (null, "This phone number is on more than one account. Please sign in with your email.");
-        var user = matches.FirstOrDefault();
+        var user = await users.GetByPhoneDigits(digits);
         return user is null || user.Role != UserRole.Customer ? (null, null) : (user, null);
     }
 
@@ -60,23 +58,34 @@ public sealed class PhoneCodeService(IDbConnectionFactory db, UserRepository use
         var (user, error) = await FindCustomer(phone);
         if (error is not null) return (null, error);
         // Same answer whether or not the number has an account, so numbers can't be probed.
-        if (user is null) return (messenger.TextEnabled ? "sms" : "email", null);
-
-        using var conn = db.Create();
-        var recent = await conn.ExecuteScalarAsync<int>(
-            "SELECT COUNT(*)::int FROM login_code WHERE email = @Email AND createdat > NOW() - INTERVAL '15 minutes';", new { user.Email });
-        if (recent >= MaxCodesPer15Min) return (null, "Too many codes were requested. Please wait a few minutes and try again.");
+        var sameAnswer = (messenger.TextEnabled ? "sms" : "email", (string?)null);
+        if (user is null) return sameAnswer;
 
         var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
-        await conn.ExecuteAsync("""
-            INSERT INTO login_code (email, codehash, expiresat) VALUES (@Email, @hash, NOW() + make_interval(mins => @mins));
-            """, new { user.Email, hash = Hash(user.Email, code), mins = CodeMinutes });
+        using var conn = db.Create();
+        conn.Open();
+        using (var tx = conn.BeginTransaction())
+        {
+            // One request at a time per account, so requests sent together can't pass the limit.
+            await conn.ExecuteAsync("SELECT pg_advisory_xact_lock(hashtext('login_code:' || @Email));", new { user.Email }, tx);
+            var inserted = await conn.ExecuteAsync("""
+                INSERT INTO login_code (email, codehash, expiresat)
+                SELECT @Email, @hash, NOW() + make_interval(mins => @mins)
+                WHERE (SELECT COUNT(*) FROM login_code WHERE email = @Email AND createdat > NOW() - INTERVAL '15 minutes') < @max;
+                """, new { user.Email, hash = Hash(user.Email, code), mins = CodeMinutes, max = MaxCodesPer15Min }, tx);
+            tx.Commit();
+            // Over the limit: send nothing, but answer exactly as for a number with no account (a different
+            // answer here would show the number is registered). The codes already sent still work.
+            if (inserted == 0) return sameAnswer;
+        }
 
-        await messenger.SendAsync(user.Email, user.PhoneNumber,
+        // Sent in the background: waiting for the email or SMS service would make a registered number
+        // answer more slowly than an unknown one. SendAsync logs its own failures and never throws.
+        _ = Task.Run(() => messenger.SendAsync(user.Email, user.PhoneNumber,
             $"Your sign-in code: {code}", $"رمز الدخول: {code}",
             $"Use this code to sign in to Al-Wakeel Al-Shamel. It expires in {CodeMinutes} minutes. Don't share it with anyone.",
-            $"استخدم هذا الرمز لتسجيل الدخول في الوكيل الشامل. ينتهي خلال {CodeMinutes} دقائق. لا تشاركه مع أي أحد.");
-        return (messenger.TextEnabled ? "sms" : "email", null);
+            $"استخدم هذا الرمز لتسجيل الدخول في الوكيل الشامل. ينتهي خلال {CodeMinutes} دقائق. لا تشاركه مع أي أحد."));
+        return sameAnswer;
     }
 
     public async Task<(UserRow? User, string? Error)> Verify(string? phone, string? code)
@@ -110,6 +119,7 @@ public sealed class PhoneCodeService(IDbConnectionFactory db, UserRepository use
 
 [ApiController]
 [EnableRateLimiting(RateLimits.Auth)]
+[RequestSizeLimit(RateLimits.AuthBodyBytes)]
 [Route("api/auth/phone")]
 public sealed class PhoneCodeController(PhoneCodeService codes, TokenService tokens, UserRepository users) : ControllerBase
 {
@@ -129,6 +139,6 @@ public sealed class PhoneCodeController(PhoneCodeService codes, TokenService tok
         var (user, error) = await codes.Verify(req.Phone, req.Code);
         if (user is null) return BadRequest(error);
         var fresh = await users.GetByEmail(user.Email) ?? user;
-        return Ok(new AuthResponse(tokens.CreateToken(fresh.Email, fresh.Role), fresh.Email, fresh.Role, fresh.EmailVerified));
+        return Ok(new AuthResponse(tokens.CreateToken(fresh.Email, fresh.Role, fresh.SecurityStamp), fresh.Email, fresh.Role, fresh.EmailVerified));
     }
 }

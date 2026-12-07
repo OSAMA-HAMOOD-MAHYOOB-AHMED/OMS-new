@@ -271,8 +271,43 @@ public sealed class ShopperRepository(IDbConnectionFactory db)
     }
 
     /// <summary>
-    /// Changes an order's status, notifies the customer, and restocks when it becomes cancelled.
+    /// Takes a reopened (previously cancelled) order's items out of stock again, so a second cancel can't
+    /// restock them twice. Returns the message to show when there isn't enough stock, otherwise null.
+    /// </summary>
+    private static async Task<string?> DeductAgainAsync(IDbConnection conn, IDbTransaction tx, string orderId)
+    {
+        var items = (await conn.QueryAsync<(string ProductID, int Quantity)>(
+            "SELECT productID AS ProductID, quantity AS Quantity FROM Order_Item WHERE orderID = @orderId;", new { orderId }, tx)).ToList();
+        var now = DateTime.UtcNow;
+        foreach (var (productId, qty) in items)
+        {
+            var inv = await conn.QuerySingleOrDefaultAsync<(string InventoryID, int Available)>(
+                "SELECT inventoryID AS InventoryID, quantityAvailable AS Available FROM Inventory WHERE productID = @productId LIMIT 1 FOR UPDATE;",
+                new { productId }, tx);
+            if (inv.InventoryID is not null)
+            {
+                if (inv.Available < qty)
+                    return $"Not enough stock of {productId} to reopen this order ({inv.Available} left, {qty} needed).";
+                await conn.ExecuteAsync(
+                    "UPDATE Inventory SET quantityAvailable = quantityAvailable - @qty WHERE inventoryID = @inventoryId;",
+                    new { qty, inventoryId = inv.InventoryID }, tx);
+                await conn.ExecuteAsync("""
+                    INSERT INTO Inventory_Audit (inventoryID, action, deltaQuantity, note, createdAt)
+                    VALUES (@inventoryId, 'DEDUCT', @delta, @note, @now);
+                    """, new { inventoryId = inv.InventoryID, delta = -qty, note = $"Order {orderId} reopened", now }, tx);
+            }
+            // Mirrors RestockAsync, which adds to stockLevel whether or not an Inventory row exists.
+            await conn.ExecuteAsync(
+                "UPDATE Product SET stockLevel = GREATEST(stockLevel - @qty, 0) WHERE productID = @productId;", new { qty, productId }, tx);
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Changes an order's status, notifies the customer, restocks when it becomes cancelled, and takes the
+    /// stock out again when a cancelled order is reopened.
     /// Returns null when the order doesn't exist; otherwise whether the status actually changed.
+    /// Throws <see cref="InvalidOperationException"/> when a cancelled order can't be reopened for lack of stock.
     /// </summary>
     public async Task<bool?> SetStatus(string orderId, string status)
     {
@@ -291,6 +326,13 @@ public sealed class ShopperRepository(IDbConnectionFactory db)
         {
             tx.Rollback();
             return false;
+        }
+
+        var wasCancelled = string.Equals(o.OrderStatus, "Cancelled", StringComparison.OrdinalIgnoreCase);
+        if (wasCancelled && await DeductAgainAsync(conn, tx, orderId) is { } stockError)
+        {
+            tx.Rollback();
+            throw new InvalidOperationException(stockError);
         }
 
         await conn.ExecuteAsync("""

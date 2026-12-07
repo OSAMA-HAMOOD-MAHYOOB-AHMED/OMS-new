@@ -76,7 +76,7 @@
         </div>
 
         <div class="metaRow">
-          <div class="pay">{{ t('orders.payment') }}: <span class="strong">{{ tp(paymentLabel(o.paymentMethod)) }}</span></div>
+          <div class="pay">{{ t('orders.payment') }}: <span class="strong">{{ tp(paymentLabel(o.paymentMethod, o.paymentStatus)) }}</span></div>
           <div class="pay">
             {{ isPickupOrder(o) ? tp('Receive by') : t('orders.shipping') }}: <span class="strong">{{ tp(o.shippingService || 'Standard delivery') }}</span>
             <span class="mutedInline"> · {{ o.shippingCost > 0 ? format(o.shippingCost) : tp('Free') }}</span>
@@ -293,8 +293,8 @@ function formatDate(iso) {
   return `${yyyy}-${mm}-${dd}`
 }
 
-function paymentLabel(method) {
-  return paymentMethodLabel(method)
+function paymentLabel(method, status) {
+  return paymentMethodLabel(method, status)
 }
 
 function badgeClass(status) {

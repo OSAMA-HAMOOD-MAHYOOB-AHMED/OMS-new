@@ -13,6 +13,9 @@ public static partial class AuthValidator
         "localhost",
     };
 
+    /// <summary>The longest an email address can be (RFC 5321).</summary>
+    public const int MaxEmailLength = 254;
+
     public static string? ValidateLoginEmail(string? email)
     {
         var value = (email ?? "").Trim().ToLowerInvariant();

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.RateLimiting;
 using Oms.Api.Security;
 using System.Security.Claims;
+using Oms.Api.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,7 +10,7 @@ namespace Oms.Api.Users;
 [ApiController]
 [Route("api/profile")]
 [Authorize]
-public sealed class ProfileController(UserProfileRepository profiles) : ControllerBase
+public sealed class ProfileController(UserProfileRepository profiles, TokenService tokens) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<ProfileResponse>> Get()
@@ -46,6 +47,10 @@ public sealed class ProfileController(UserProfileRepository profiles) : Controll
             return BadRequest("Missing fields.");
         }
 
+        // The same checks as sign-up.
+        var fieldError = AuthValidator.ValidateName(req.Name) ?? AuthValidator.ValidatePhone(req.PhoneNumber) ?? AuthValidator.ValidateAddress(req.Address);
+        if (fieldError is not null) return BadRequest(fieldError);
+
         try
         {
             await profiles.UpdateProfile(email, req);
@@ -69,8 +74,10 @@ public sealed class ProfileController(UserProfileRepository profiles) : Controll
 
         try
         {
-            await profiles.ChangePassword(email, req);
-            return NoContent();
+            // Every other sign-in of this account stops working; this device gets a fresh token.
+            var stamp = await profiles.ChangePassword(email, req);
+            var role = User.FindFirstValue(ClaimTypes.Role) ?? "";
+            return Ok(new { token = tokens.CreateToken(email, role, stamp) });
         }
         catch (InvalidOperationException ex)
         {

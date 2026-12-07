@@ -24,6 +24,7 @@ public sealed class DashboardRepository(IDbConnectionFactory db)
               totalPrice AS TotalPrice,
               orderStatus AS OrderStatus,
               paymentMethod AS PaymentMethod,
+              paymentStatus AS PaymentStatus,
               email AS Email,
               shipmethod AS ShipMethod
             FROM "Order"

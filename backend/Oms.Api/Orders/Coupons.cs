@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.RateLimiting;
 using Oms.Api.Security;
+using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 using Dapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using Oms.Api.Data;
 using Oms.Api.Models;
 
@@ -67,6 +69,8 @@ public sealed partial class CouponRepository(IDbConnectionFactory db)
         return await conn.ExecuteAsync("DELETE FROM coupon WHERE code = @code;", new { code }) > 0;
     }
 
+    public const string NotValidMessage = "This discount code is not valid.";
+
     /// <summary>Works out the discount a code gives on a cart subtotal (in riyals, like all prices).</summary>
     public async Task<CouponResult> Evaluate(string? rawCode, decimal subtotal)
     {
@@ -80,8 +84,11 @@ public sealed partial class CouponRepository(IDbConnectionFactory db)
             FROM coupon WHERE code = @code;
             """, new { code });
 
-        if (c is null || !c.Active) return new(code, 0, 0, "This discount code is not valid.");
-        if (c.ExpiresAt is { } exp && exp < DateTime.UtcNow) return new(code, 0, 0, "This discount code has expired.");
+        if (c is null || !c.Active) return new(code, 0, 0, NotValidMessage);
+        // A private code is only for the people it was given to: once expired, it answers like a code
+        // that doesn't exist, so guessing can't confirm it was ever real.
+        if (c.ExpiresAt is { } exp && exp < DateTime.UtcNow)
+            return new(code, 0, 0, c.IsPublic ? "This discount code has expired." : NotValidMessage);
         if (subtotal < c.MinSubtotal)
             return new(code, 0, 0, $"This code needs a cart total of at least SAR {c.MinSubtotal:F2}.");
 
@@ -90,10 +97,43 @@ public sealed partial class CouponRepository(IDbConnectionFactory db)
     }
 }
 
+/// <summary>
+/// Per-account limit on wrong discount codes (at the code check and at checkout), so private codes
+/// can't be found by trying many guesses, whatever address the requests come from.
+/// A correct code does not reset the count, or a known public code could be used to keep guessing.
+/// </summary>
+public sealed class CouponGuessThrottle(ILogger<CouponGuessThrottle> logger)
+{
+    public const int MaxWrong = 10;
+    public static readonly TimeSpan Window = TimeSpan.FromHours(1);
+    public const string LockedMessage = "Too many wrong discount codes. Please try again in an hour.";
+
+    private readonly ConcurrentDictionary<string, (int Count, DateTime Since)> wrong = new(StringComparer.OrdinalIgnoreCase);
+
+    public bool IsLocked(string account)
+    {
+        if (!wrong.TryGetValue(account, out var w)) return false;
+        if (DateTime.UtcNow - w.Since > Window)
+        {
+            wrong.TryRemove(account, out _);
+            return false;
+        }
+        return w.Count >= MaxWrong;
+    }
+
+    public void Failed(string account)
+    {
+        var now = DateTime.UtcNow;
+        var w = wrong.AddOrUpdate(account, (1, now), (_, old) => now - old.Since > Window ? (1, now) : (old.Count + 1, old.Since));
+        if (w.Count == MaxWrong)
+            logger.LogWarning("Discount codes locked for an hour for {Account} after {Count} wrong codes", account, w.Count);
+    }
+}
+
 /// <summary>Customers check a code before placing the order (the checkout checks it again).</summary>
 [ApiController]
 [Route("api/coupons")]
-public sealed class CouponsController(CouponRepository coupons) : ControllerBase
+public sealed class CouponsController(CouponRepository coupons, CouponGuessThrottle guesses) : ControllerBase
 {
     [EnableRateLimiting(RateLimits.Forms)]
     [HttpPost("check")]
@@ -101,9 +141,17 @@ public sealed class CouponsController(CouponRepository coupons) : ControllerBase
     public async Task<ActionResult<CouponCheckResponse>> Check([FromBody] CouponCheckRequest req)
     {
         if (req.Subtotal <= 0) return BadRequest("Your cart is empty.");
+        var account = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub") ?? "";
+        if (guesses.IsLocked(account))
+            return StatusCode(StatusCodes.Status429TooManyRequests, CouponGuessThrottle.LockedMessage);
+
         var r = await coupons.Evaluate(req.Code, req.Subtotal);
         if (r.Code is null) return BadRequest("Enter a discount code.");
-        if (!r.Ok) return BadRequest(r.Error);
+        if (!r.Ok)
+        {
+            guesses.Failed(account);
+            return BadRequest(r.Error);
+        }
         return Ok(new CouponCheckResponse(r.Code, r.Percent, r.Discount));
     }
 }

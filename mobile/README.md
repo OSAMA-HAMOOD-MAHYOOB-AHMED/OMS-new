@@ -27,7 +27,7 @@ The current server is shown at the bottom of the Profile screen.
    ```powershell
    docker compose up -d postgres mailpit
    cd backend/Oms.Api
-   $env:PORT=8080; dotnet run --no-launch-profile
+   $env:PORT=8080; $env:ASPNETCORE_ENVIRONMENT="Development"; dotnet run --no-launch-profile
    ```
 2. Start the app (from `mobile/`):
    ```powershell

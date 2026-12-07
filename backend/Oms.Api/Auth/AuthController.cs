@@ -8,6 +8,7 @@ namespace Oms.Api.Auth;
 
 [ApiController]
 [EnableRateLimiting(RateLimits.Auth)]
+[RequestSizeLimit(RateLimits.AuthBodyBytes)]
 [Route("api/auth")]
 public sealed class AuthController(UserRepository users, TokenService tokens, EmailVerificationService verification, LoginThrottle throttle, ILogger<AuthController> logger) : ControllerBase
 {
@@ -44,9 +45,13 @@ public sealed class AuthController(UserRepository users, TokenService tokens, Em
         var addressError = AuthValidator.ValidateAddress(address);
         if (addressError is not null) return BadRequest(addressError);
 
+        // Hashed in every case, so the time taken doesn't show whether the email already has an account.
+        var passwordHash = BCrypt.Net.BCrypt.HashPassword(password);
+
+        // An email that already has an account gets the same answer as a new one; its owner is told by email.
         var existing = await users.GetByEmail(email);
-        if (existing is not null)
-            return Conflict("Email already registered.");
+        if (existing is not null && existing.EmailVerified)
+            return await AlreadyRegistered(existing);
 
         var row = new UserRow
         {
@@ -55,25 +60,35 @@ public sealed class AuthController(UserRepository users, TokenService tokens, Em
             PhoneNumber = phone,
             Address = address,
             Role = role,
-            Password = BCrypt.Net.BCrypt.HashPassword(password),
+            Password = passwordHash,
             EmailVerified = false,
             VerificationToken = null,
             VerificationTokenExpires = null
         };
 
-        var ok = await users.Create(row);
+        // An unverified account proves nothing about who owns the mailbox, so a new sign-up replaces it.
+        var ok = existing is null
+            ? await users.Create(row)
+            : await users.ReplaceUnverifiedRegistration(row);
         if (!ok)
-            return Conflict("Email already registered.");
+            return existing is not null ? await AlreadyRegistered(existing) : Conflict("Email already registered.");
 
         // The account is saved even if the email service is down; the customer can ask for the link again.
         var sent = await verification.TrySendVerificationEmailAsync(email, name, logger);
 
-        return Ok(new RegisterResponse(
-            email,
-            sent
-                ? "Account created. We sent a verification link to your email. Please verify before signing in."
-                : "Account created, but we couldn't send the verification email right now. Use \"Resend verification email\" in a few minutes.",
-            true));
+        return Ok(new RegisterResponse(email, sent ? SignupSentMessage : SignupNotSentMessage, true));
+    }
+
+    private const string SignupSentMessage =
+        "Account created. We sent a verification link to your email. Please verify before signing in.";
+    private const string SignupNotSentMessage =
+        "Account created, but we couldn't send the verification email right now. Use \"Resend verification email\" in a few minutes.";
+
+    /// <summary>The same answer as a successful sign-up; the real owner gets an email instead.</summary>
+    private async Task<ActionResult<RegisterResponse>> AlreadyRegistered(UserRow existing)
+    {
+        await verification.NotifyAlreadyRegisteredAsync(existing.Email, existing.Name);
+        return Ok(new RegisterResponse(existing.Email, SignupSentMessage, true));
     }
 
     [HttpPost("login")]
@@ -81,6 +96,8 @@ public sealed class AuthController(UserRepository users, TokenService tokens, Em
     {
         var login = (req.Email ?? "").Trim().ToLowerInvariant();
         var password = (req.Password ?? "").Trim();
+        // No email address or phone number is longer than this; refusing early keeps junk out of the throttle.
+        if (login.Length > AuthValidator.MaxEmailLength) return BadRequest("Enter a valid email address or phone number.");
 
         // Customers can sign in with their email or the phone number on their account.
         UserRow? user;
@@ -88,10 +105,7 @@ public sealed class AuthController(UserRepository users, TokenService tokens, Em
         {
             var digits = new string(login.Where(char.IsDigit).ToArray());
             if (digits.Length < 8) return BadRequest("Enter a valid email address or phone number.");
-            var matches = await users.GetByPhoneDigits(digits);
-            // A number shared by two accounts can't tell them apart: ask for the email instead.
-            if (matches.Count > 1) return BadRequest("This phone number is on more than one account. Please sign in with your email.");
-            user = matches.FirstOrDefault();
+            user = await users.GetByPhoneDigits(digits);
         }
         else
         {
@@ -124,16 +138,34 @@ public sealed class AuthController(UserRepository users, TokenService tokens, Em
             });
         }
 
-        var token = tokens.CreateToken(user.Email, user.Role);
+        var token = tokens.CreateToken(user.Email, user.Role, user.SecurityStamp);
         return Ok(new AuthResponse(token, user.Email, user.Role, user.EmailVerified));
     }
 
-    [HttpGet("verify-email")]
-    public async Task<ActionResult<VerifyEmailResponse>> VerifyEmail([FromQuery] string token)
+    // The link alone is not enough: the password chosen at sign-up must be entered too. Otherwise anyone
+    // could sign up with someone else's email, and that person's click would activate the stranger's account.
+    [HttpPost("verify-email")]
+    public async Task<ActionResult<VerifyEmailResponse>> VerifyEmail([FromBody] VerifyEmailRequest req)
     {
-        var success = await verification.VerifyAsync(token);
-        if (!success)
-            return BadRequest(new VerifyEmailResponse(false, "Invalid or expired verification link. Request a new one from the sign-in page."));
+        const string invalidLink = "Invalid or expired verification link. Request a new one from the sign-in page.";
+        var user = await verification.FindByTokenAsync(req.Token);
+        if (user is null)
+            return BadRequest(new VerifyEmailResponse(false, invalidLink));
+
+        if (throttle.IsLocked(user.Email))
+            return StatusCode(StatusCodes.Status429TooManyRequests, new VerifyEmailResponse(false, LoginThrottle.LockedMessage));
+
+        if (!BCrypt.Net.BCrypt.Verify((req.Password ?? "").Trim(), user.Password))
+        {
+            throttle.Failed(user.Email, RateLimits.ClientIp(HttpContext));
+            return BadRequest(new VerifyEmailResponse(false,
+                "Wrong password. Enter the password you chose when you created this account."));
+        }
+        throttle.Succeeded(user.Email);
+
+        // Only this link: a newer sign-up for the same email in the meantime makes it stale.
+        if (!await users.MarkEmailVerifiedWithToken(user.Email, req.Token!.Trim()))
+            return BadRequest(new VerifyEmailResponse(false, invalidLink));
 
         return Ok(new VerifyEmailResponse(true, "Email verified successfully. You can now sign in."));
     }

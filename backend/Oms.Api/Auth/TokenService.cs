@@ -10,14 +10,16 @@ public sealed class TokenService(IOptions<JwtOptions> jwtOptions)
 {
     private readonly JwtOptions _jwt = jwtOptions.Value;
 
-    public string CreateToken(string email, string role)
+    /// <param name="stamp">The account's current session stamp (see <see cref="SessionStamp"/>).</param>
+    public string CreateToken(string email, string role, string stamp)
     {
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, email),
             new(JwtRegisteredClaimNames.Email, email),
             new(ClaimTypes.NameIdentifier, email),
-            new(ClaimTypes.Role, role)
+            new(ClaimTypes.Role, role),
+            new(SessionStamp.ClaimType, stamp)
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.SigningKey));

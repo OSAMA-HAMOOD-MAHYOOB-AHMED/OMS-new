@@ -27,7 +27,7 @@ services:
       ConnectionStrings__OmsDb: Host=postgres;Port=5432;Database=oms;Username=postgres;Password=postgres;
       Jwt__Issuer: oms
       Jwt__Audience: oms
-      Jwt__SigningKey: CHANGE_ME_IN_PROD_please_use_env_or_secret_store
+      Jwt__SigningKey: ${Jwt__SigningKey:?Set Jwt__SigningKey in .env to a random secret of at least 32 characters (see .env.example)}
       App__FrontendUrl: ${App__FrontendUrl:-http://localhost:5173}
       Smtp__Enabled: ${Smtp__Enabled:-true}
       Smtp__Host: ${Smtp__Host:-mailpit}

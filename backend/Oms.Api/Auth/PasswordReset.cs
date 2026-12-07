@@ -88,7 +88,7 @@ public sealed class PasswordResetService(IDbConnectionFactory db, UserRepository
 
         var hash = BCrypt.Net.BCrypt.HashPassword(newPassword);
         await conn.ExecuteAsync("""
-            UPDATE "User" SET password = @hash, emailverified = TRUE WHERE email = @email;
+            UPDATE "User" SET password = @hash, emailverified = TRUE, securitystamp = md5(random()::text || clock_timestamp()::text) WHERE email = @email;
             UPDATE password_reset SET usedat = NOW() WHERE email = @email AND usedat IS NULL;
             """, new { hash, email = row.Email });
         return null;
@@ -100,6 +100,7 @@ public sealed class PasswordResetService(IDbConnectionFactory db, UserRepository
 
 [ApiController]
 [EnableRateLimiting(RateLimits.Auth)]
+[RequestSizeLimit(RateLimits.AuthBodyBytes)]
 [Route("api/auth")]
 public sealed class PasswordResetController(PasswordResetService resets) : ControllerBase
 {

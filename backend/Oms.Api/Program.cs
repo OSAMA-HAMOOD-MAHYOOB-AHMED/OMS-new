@@ -54,6 +54,7 @@ builder.Services.AddSingleton<Oms.Api.Catalog.ProductPhotoRepository>();
 builder.Services.AddSingleton<Oms.Api.Auth.PasswordResetService>();
 builder.Services.AddSingleton<Oms.Api.Catalog.SiteSettingsRepository>();
 builder.Services.AddSingleton<Oms.Api.Orders.CouponRepository>();
+builder.Services.AddSingleton<Oms.Api.Orders.CouponGuessThrottle>();
 builder.Services.AddSingleton<Oms.Api.Orders.ShopperRepository>();
 builder.Services.AddSingleton<Oms.Api.Orders.DeliveryService>();
 // SMS / WhatsApp: no provider yet, so customer messages go by email (see CustomerMessenger.cs).
@@ -90,6 +91,8 @@ builder.Services.AddSingleton<IEmailSender>(sp =>
 
 var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()
                  ?? throw new InvalidOperationException("Missing Jwt configuration.");
+// Refuse to start with a missing, weak or publicly known signing key: anyone holding it could mint Admin tokens.
+JwtOptions.EnsureSafeSigningKey(jwtOptions.SigningKey, builder.Environment.IsDevelopment());
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -107,9 +110,11 @@ builder.Services
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SigningKey)),
             ClockSkew = TimeSpan.FromMinutes(2)
         };
+        // A token stops working once its account is deleted or its password is changed or reset.
+        options.Events = new JwtBearerEvents { OnTokenValidated = SessionStamp.ValidateAsync };
     });
 builder.Services.AddAuthorization();
-builder.Services.AddOmsRateLimits();
+builder.Services.AddOmsRateLimits(builder.Configuration);
 
 // Don't announce the server software in every answer.
 builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
@@ -117,6 +122,7 @@ builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 var app = builder.Build();
 
 var demoSeedEnabled = builder.Configuration.GetValue("DemoSeed:Enabled", true);
+await SessionStamp.EnsureSchemaAsync(app);
 await DemoUserSeeder.SeedAsync(app, demoSeedEnabled);
 await Oms.Api.Catalog.ProductSeeder.SeedAsync(app);
 await Oms.Api.Catalog.ProductImageRepository.EnsureSchemaAsync(app);
@@ -130,6 +136,10 @@ await Oms.Api.Catalog.ProductPhotoRepository.EnsureSchemaAsync(app);
 await Oms.Api.Catalog.StarterGallery.AddOnceAsync(app);
 await Oms.Api.Catalog.ArabicDescriptions.FillOnceAsync(app);
 await Oms.Api.Auth.PasswordResetService.EnsureSchemaAsync(app);
+await EmailVerificationService.EnsureSchemaAsync(app);
+await Oms.Api.Users.UserProfileRepository.RemoveLeftoversAsync(app);
+// Last: lock every table to this API (row-level security, no Supabase anon/authenticated access).
+await Oms.Api.Data.DatabaseLockdown.EnsureAsync(app);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

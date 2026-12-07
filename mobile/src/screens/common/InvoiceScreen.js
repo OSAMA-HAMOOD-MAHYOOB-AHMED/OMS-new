@@ -12,10 +12,15 @@ import { colors, fonts, radius } from '../../theme'
 import { formatDate, isPickupOrder, paymentMethodLabel } from '../../utils/format'
 import { logo } from '../../utils/images'
 
-// Card orders are paid at checkout; cash orders only once delivered.
+// A test-card order took no money: never shown as paid.
+function isTest(inv) {
+  return String(inv.paymentStatus || '').toLowerCase() === 'test'
+}
+
+// Card orders are paid at checkout (unless it was a test card); cash orders only once delivered.
 function isPaid(inv) {
   const status = String(inv.paymentStatus || '').toLowerCase()
-  if (inv.paymentMethod !== 'Cash') return status !== 'failed'
+  if (inv.paymentMethod !== 'Cash') return status !== 'failed' && status !== 'test'
   return String(inv.orderStatus || '').toLowerCase() === 'delivered' || status === 'completed' || status === 'paid'
 }
 
@@ -74,7 +79,7 @@ export default function InvoiceScreen({ route }) {
             <Text style={styles.heroAmount}>{format(inv.totalPrice)}</Text>
           </View>
           <View style={[styles.payBadge, !paid && styles.payBadgeDue]}>
-            <Text style={[styles.payBadgeText, !paid && { color: colors.goldText }]}>{tp(paid ? 'PAID' : 'PAYMENT DUE ON DELIVERY')}</Text>
+            <Text style={[styles.payBadgeText, !paid && { color: colors.goldText }]}>{tp(paid ? 'PAID' : isTest(inv) ? 'TEST CARD · NOT PAID' : 'PAYMENT DUE ON DELIVERY')}</Text>
           </View>
         </View>
       </View>
@@ -87,8 +92,8 @@ export default function InvoiceScreen({ route }) {
         <Row label={tp('Date')} value={formatDate(inv.orderDate, true)} />
         <Row label={tp('Customer')} value={inv.customerName} />
         <Row label={tp('Email')} value={inv.email} />
-        <Row label={tp('Payment')} value={tp(paymentMethodLabel(inv.paymentMethod))} />
-        <Row label={tp('Payment status')} value={tp(paid ? 'Paid' : 'Due on delivery')} />
+        <Row label={tp('Payment')} value={tp(paymentMethodLabel(inv.paymentMethod, inv.paymentStatus))} />
+        <Row label={tp('Payment status')} value={tp(paid ? 'Paid' : isTest(inv) ? 'Not paid (test card)' : 'Due on delivery')} />
         {inv.transactionReference ? <Row label={tp('Transaction')} value={inv.transactionReference} /> : null}
       </Card>
 
